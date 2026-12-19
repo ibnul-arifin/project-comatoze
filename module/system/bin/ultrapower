@@ -444,13 +444,15 @@ ban_cmd(){
 ntf_wd(){
   echo $$ > $DIR/ntf.pid; _n=0
   while :; do
-    sleep 15
+    sleep 5
     [ -f $DIR/skip ] && continue
     [ -d /data/data/com.comatoze ] || continue
     _n=$((_n+1))
     if [ -z "$(pidof com.comatoze 2>/dev/null)" ]; then
       am start-foreground-service -n com.comatoze/.StatusService >/dev/null 2>&1; glog "penjaga notif: app mati -> dihidupkan lagi"
-    elif [ $((_n % 4)) = 0 ] && ! dumpsys notification 2>/dev/null | grep -q 'NotificationRecord.*pkg=com.comatoze'; then
+    elif [ $((_n % 3)) = 0 ] && ! dumpsys activity services com.comatoze 2>/dev/null | grep -q 'ServiceRecord.*StatusService'; then
+      am start-foreground-service -n com.comatoze/.StatusService >/dev/null 2>&1; glog "penjaga notif: service mati (app masih hidup) -> dihidupkan lagi"
+    elif [ $((_n % 12)) = 0 ] && ! dumpsys notification 2>/dev/null | grep -q 'NotificationRecord.*pkg=com.comatoze'; then
       am start-foreground-service -n com.comatoze/.StatusService -a REPOST >/dev/null 2>&1; glog "penjaga notif: notifikasi hilang -> dipasang ulang"
     fi
   done
@@ -3437,7 +3439,7 @@ case "$1" in
   gdiag) gdiag;;
   ver) ver_check;;
   fixboot) fixboot;;
-  rec) rec "$2" "$3" "$4";;
+  rec) rec "$2" "$3" "$4" "$5";;
   rec_run) exec $RS rec_run "$2";;
   chg_wd) chg_wd;;
   chgreset) chg_reset;;

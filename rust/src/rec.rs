@@ -36,7 +36,8 @@ fn finish(tmp: &str, ts: u64, md: &str, tf: i32) {
     let n = u.len();
     if n < 20 {
         let _ = fs::remove_file(tmp);
-        glog("rekam FPS dibuang (data valid <20 dtk; layer game tidak terbaca?)");
+        let pos = rows.iter().filter(|r| r.f[1] > 0).count();
+        glog(&format!("rekam FPS dibuang: baris={} valid={} positif={} (butuh >=20; lihat fps.dbg)", text.lines().count(), n, pos));
         return;
     }
     let mut fs_: Vec<i64> = u.iter().map(|r| r.f[1]).collect();
@@ -188,6 +189,17 @@ pub fn rec_run(pkg: &str) {
                 fps10 = n as i64 * 1000 / dt;
                 if r.per > 0 {
                     hz = (2_000_000_000 / r.per as i64 + 1) / 2;
+                }
+                // latency kosong terus (umum di Android 15/17): pakai timestats sebagai sumber FPS
+                if zc >= 3 {
+                    let f = ts_src.sample();
+                    if f > 0 {
+                        fps10 = f * 10;
+                        n = f as u32;
+                    }
+                    if zc == 15 {
+                        fps::diag(pkg, true);
+                    }
                 }
             }
             None => {

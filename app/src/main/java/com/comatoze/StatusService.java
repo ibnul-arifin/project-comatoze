@@ -251,6 +251,7 @@ public class StatusService extends Service {
     private void render(String[] a) {
         if (a.length < 10) return;
         String mode = a[1];
+        try { if (mode != null && mode.matches("perf|plite|balance|eco")) getSharedPreferences("tile", MODE_PRIVATE).edit().putString("mode", mode).apply(); } catch (Throwable ignored) { }
         boolean game = "1".equals(a[2]);
         boolean thermalOff = "1".equals(a[3]);
         String pkg = a[4];

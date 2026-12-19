@@ -3,6 +3,9 @@ package com.comatoze;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -153,6 +156,7 @@ public final class SwipePanel {
             syncFast();
         } else {
             closePanel();
+            hideFwBar();
             hideEdge();
             hideCross();
             hideChip();
@@ -185,7 +189,7 @@ public final class SwipePanel {
             path.close();
             int a = accColor(accResolved(ctx));
             p.setStyle(Paint.Style.FILL);
-            p.setShadowLayer(dp(4), dir * dp(1), dp(1.5f), 0x99000000);
+            p.setShadowLayer(dp(4), dir * dp(1), dp(1) * 1.5f, 0x99000000);
             p.setShader(new android.graphics.LinearGradient(xe, 0, xo, 0, Color.argb(235, Color.red(a) * 3 / 4, Color.green(a) * 3 / 4, Color.blue(a) * 3 / 4), Color.argb(255, Math.min(255, Color.red(a) + 40), Math.min(255, Color.green(a) + 40), Math.min(255, Color.blue(a) + 40)), android.graphics.Shader.TileMode.CLAMP));
             c.drawPath(path, p);
             p.clearShadowLayer(); p.setShader(null);
@@ -214,9 +218,16 @@ public final class SwipePanel {
             final int hh = dp(100);
             final WindowManager.LayoutParams lp = new WindowManager.LayoutParams(dp(26), hh, overlayType(),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-                            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                     PixelFormat.TRANSLUCENT);
             lp.gravity = Gravity.TOP | (right ? Gravity.END : Gravity.START);
+            lp.x = 0;
+            // landscape: tempel sampai ujung layar, termasuk area poni/cutout
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 30) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+                else if (android.os.Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            } catch (Throwable ignored) { }
             lp.y = edgeY(hh);
             final int need = dp(18);
             final Runnable lift = new Runnable() { @Override public void run() { v.moving = true; v.lifted = true; v.invalidate(); try { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); } catch (Throwable ignored) { } } };
@@ -544,6 +555,79 @@ public final class SwipePanel {
         for (String x : l) { if (b.length() > 0) b.append(','); b.append(x); }
         ctx.getSharedPreferences(PREF, 0).edit().putString("fw_list", b.toString()).apply();
     }
+    // ---------------------------------------------------------------- kontrol jendela mengambang
+    private final java.util.HashMap<String, String> fwIcons = new java.util.HashMap<String, String>();
+    private int fwLevel = 1;                       // 0 kecil, 1 sedang, 2 besar
+    private View fwBar;
+    private static final float[] FW_SCALE = {0.45f, 0.62f, 0.8f};
+
+    /** Perintah shell: cari task id paket p lalu jalankan aksi. Upaya terbaik; hasilnya tergantung ROM. */
+    private void fwDo(String p, String act) {
+        if (p == null || !p.matches("[A-Za-z0-9._]+")) return;
+        int[] sc = screenSize();
+        int w, h, l, t;
+        String body;
+        String tid = "T=$(dumpsys activity recents 2>/dev/null | grep \"A=[0-9]*:" + p + " \" | head -n 1 | sed -n 's/.*#\\([0-9]*\\) .*/\\1/p'); [ -n \"$T\" ] || exit 0; ";
+        if ("full".equals(act)) {
+            body = "am task set-windowing-mode $T 1 >/dev/null 2>&1; am start -n $(cmd package resolve-activity --brief " + p + " | tail -n 1) --windowingMode 1 >/dev/null 2>&1";
+        } else if ("min".equals(act)) {
+            w = dp(150); h = dp(110); l = sc[0] - w - dp(8); t = sc[1] - h - dp(80);
+            body = "am task resize $T " + l + " " + t + " " + (l + w) + " " + (t + h) + " >/dev/null 2>&1";
+        } else {
+            if ("big".equals(act)) fwLevel = Math.min(2, fwLevel + 1);
+            else if ("small".equals(act)) fwLevel = Math.max(0, fwLevel - 1);
+            w = Math.round(sc[0] * FW_SCALE[fwLevel]); h = Math.round(sc[1] * FW_SCALE[fwLevel]);
+            l = (sc[0] - w) / 2; t = (sc[1] - h) / 3;
+            body = "am task resize $T " + l + " " + t + " " + (l + w) + " " + (t + h) + " >/dev/null 2>&1";
+        }
+        sh.send("( " + tid + body + " ) </dev/null >/dev/null 2>&1");
+    }
+
+    private void hideFwBar() {
+        try { if (fwBar != null) wm().removeView(fwBar); } catch (Throwable ignored) { }
+        fwBar = null;
+    }
+
+    private void showFwBar(final String p) {
+        hideFwBar();
+        try {
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setPadding(dp(8), dp(4), dp(8), dp(4));
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(0xF01B1D24); g.setCornerRadius(dp(22)); g.setStroke(dp(1), 0x33A6B7FF);
+            row.setBackground(g);
+            String[] lb = {"\u2212", "+", "\u2013", "\u2922", "\u2715"};
+            final String[] ac = {"small", "big", "min", "full", "x"};
+            for (int i = 0; i < lb.length; i++) {
+                final String a = ac[i];
+                TextView b = new TextView(ctx);
+                b.setText(lb[i]); b.setTextColor(0xFFA6B7FF); b.setTextSize(17); b.setGravity(Gravity.CENTER);
+                row.addView(b, new LinearLayout.LayoutParams(dp(38), dp(34)));
+                b.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+                    if ("x".equals(a)) { hideFwBar(); return; }
+                    fwDo(p, a);
+                    if ("full".equals(a)) hideFwBar();
+                } });
+            }
+            final WindowManager.LayoutParams lp = new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, overlayType(),
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
+            lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            lp.y = dp(36);
+            // geser bar dengan menahan di sela tombol
+            row.setOnTouchListener(new View.OnTouchListener() {
+                float oy; int sy;
+                @Override public boolean onTouch(View v, MotionEvent e) {
+                    if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { oy = e.getRawY(); sy = lp.y; return true; }
+                    if (e.getActionMasked() == MotionEvent.ACTION_MOVE) { lp.y = Math.max(0, sy + Math.round(e.getRawY() - oy)); try { wm().updateViewLayout(v, lp); } catch (Throwable ignored) { } }
+                    return true;
+                }
+            });
+            wm().addView(row, lp);
+            fwBar = row;
+        } catch (Throwable ignored) { }
+    }
+
     private String fwJson(java.util.List<String> l) {
         try {
             android.content.pm.PackageManager pm = ctx.getPackageManager();
@@ -998,7 +1082,29 @@ public final class SwipePanel {
                 String c = li.getComponent().flattenToShortString();
                 sh.send("settings put global enable_freeform_support 1; settings put global force_resizable_activities 1; "
                         + "am start -n " + c + " --windowingMode 5 >/dev/null 2>&1 || cmd activity start-activity -n " + c + " --windowingMode 5 >/dev/null 2>&1");
+                fwLevel = 1;
+                final String pp = p;
+                ui.postDelayed(new Runnable() { @Override public void run() { showFwBar(pp); } }, 900);
             } catch (Throwable ignored) { }
+        }
+        /** Ikon aplikasi (PNG 48px, base64) untuk rail & daftar pilih. */
+        @JavascriptInterface public String fwIcon(String p) {
+            if (p == null || !p.matches("[A-Za-z0-9._]+")) return "";
+            try {
+                String hit = fwIcons.get(p);
+                if (hit != null) return hit;
+                android.graphics.drawable.Drawable d = ctx.getPackageManager().getApplicationIcon(p);
+                int sz = dp(40);
+                android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(sz, sz, android.graphics.Bitmap.Config.ARGB_8888);
+                Canvas cv = new Canvas(b);
+                d.setBounds(0, 0, sz, sz);
+                d.draw(cv);
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                b.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, bo);
+                String r = "data:image/png;base64," + android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP);
+                fwIcons.put(p, r);
+                return r;
+            } catch (Throwable t) { return ""; }
         }
         /** Mulai/berhenti rekam layar untuk game yang sedang di depan. */
         @JavascriptInterface public void scrToggle() { scrToggleNow(); }

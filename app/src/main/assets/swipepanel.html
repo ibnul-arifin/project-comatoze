@@ -1178,6 +1178,19 @@
         .fw-tx span { display: block; font-size: 9px; color: var(--md-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .fw-x { width: 28px; height: 28px; border-radius: 999px; flex: none; border: 0; color: #fff; font-size: 14px; font-weight: 800; background: #343D5C var(--cap-grad); box-shadow: var(--cap-3d); }
         .fw-empty { font-size: 10.5px; color: var(--md-on-surface-variant); padding: 10px 4px; text-align: center; }
+
+        .gs-rail-sep { height: 1px; margin: 2px 8px; background: var(--gs-line); flex: none; }
+        .gs-rail-lbl { font-size: 8.5px; font-weight: 700; text-align: center; color: var(--md-on-surface-variant); flex: none; }
+        .gs-rail-plus { font-size: 22px; font-weight: 600; height: 36px !important; flex: none; display: flex; align-items: center; justify-content: center; }
+        .gs-rail-apps { display: flex; flex-direction: column; gap: 6px; max-height: 132px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; flex: none; align-items: center; }
+        .gs-rail-apps::-webkit-scrollbar { display: none; }
+        .fw-app { position: relative; width: 38px; height: 38px; flex: none; border-radius: 12px; border: 0; padding: 0; background: var(--gs-sub); display: flex; align-items: center; justify-content: center; }
+        .fw-app img { width: 30px; height: 30px; border-radius: 8px; }
+        .fw-app i { position: absolute; top: -3px; right: -3px; width: 15px; height: 15px; border-radius: 999px; background: #343D5C; color: #fff; font: 700 9px/15px sans-serif; text-align: center; font-style: normal; }
+        #fwPickOv { position: absolute; left: 62px; right: 6px; top: 6px; bottom: 6px; z-index: 30; padding: 10px; border-radius: 22px; background: var(--gs-card); border: 1px solid var(--gs-line); box-shadow: 0 10px 30px rgba(0,0,0,.6); display: flex; flex-direction: column; }
+        #fwPickOv.hidden { display: none; }
+        #fwPickOv .fw-scroll { flex: 1; max-height: none; }
+        .fw-av img { width: 100%; height: 100%; border-radius: 999px; }
     </style>
 </head>
 <body>
@@ -1214,12 +1227,10 @@
                 <span class="text-[9.5px] font-semibold">Thermal</span>
             </button>
 
-            <button id="tabBtnFloat" type="button" class="gs-nav-btn" data-tab="float" title="Floating">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="5" width="13" height="10" rx="2"></rect><rect x="9" y="10" width="12" height="9" rx="2" fill="currentColor" fill-opacity=".18"></rect>
-                </svg>
-                <span class="text-[9.5px] font-semibold">Floating</span>
-            </button>
+<div class="gs-rail-sep"></div>
+            <div class="gs-rail-lbl">Apps</div>
+            <button id="fwAdd" type="button" class="gs-nav-btn gs-rail-plus" title="Tambah aplikasi floating" aria-label="Tambah aplikasi floating">+</button>
+            <div id="fwRail" class="gs-rail-apps"></div>
 
         </nav>
 
@@ -1415,6 +1426,13 @@
                         <div class="min-w-0"><div class="text-[11px] font-bold leading-tight truncate">Overlay FPS</div></div>
                     </button>
 
+                    <button id="boxFeatureRec" type="button" class="gs-feature-box px-2.5 py-2 flex items-center gap-2 text-left cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" style="color: var(--md-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+                        </svg>
+                        <div class="min-w-0"><div id="boxRecLbl" class="text-[11px] font-bold leading-tight truncate">Record</div></div>
+                    </button>
+
                     <button id="boxFeatureFpsgo" type="button" class="gs-feature-box px-2.5 py-2 flex items-center gap-2 text-left cursor-pointer">
                         <svg class="w-4 h-4 shrink-0" style="color: var(--md-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m12 14 4-4"></path>
@@ -1427,19 +1445,13 @@
                 </div>
             </div>
 
-            <!-- ================= TAB: FLOATING WINDOWS APP ================= -->
-            <div id="panelTabFloat" class="gs-tab-panel hidden space-y-2">
-                <div class="gs-surface-block" style="padding:8px 10px;">
-                    <div style="display:flex;align-items:center;gap:8px;">
-                        <div style="flex:1;min-width:0;">
-                            <div class="text-[11px] font-bold" id="fwTitle">Aplikasi jendela mengambang</div>
-                            <div class="text-[9.5px]" id="fwCount" style="color: var(--md-on-surface-variant);">0/10</div>
-                        </div>
-                        <button id="fwAdd" type="button" class="gs-pill-btn active" style="width:34px;height:34px;border-radius:999px;font-size:20px;line-height:1;padding:0;flex:none;" aria-label="Tambah aplikasi">+</button>
-                    </div>
-                    <div id="fwList" class="fw-scroll"></div>
-                    <div id="fwPick" class="fw-scroll hidden"></div>
+            <!-- Pemilih aplikasi floating -->
+            <div id="fwPickOv" class="hidden">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="flex:1;min-width:0;"><div class="text-[11px] font-bold">Tambah aplikasi floating</div><div class="text-[9.5px]" id="fwCount" style="color: var(--md-on-surface-variant);">0/10</div></div>
+                    <button id="fwClose" type="button" class="fw-x" aria-label="Tutup">✕</button>
                 </div>
+                <div id="fwPick" class="fw-scroll"></div>
             </div>
 
             <!-- ================= SUBMENU: OVERLAY FPS ================= -->
@@ -1916,35 +1928,33 @@
             }
 
             // ---------- Floating windows app: daftar putih maks 10, dibuka sebagai jendela mengambang ----------
-            const FW = { list: [], apps: null, pick: false };
+            const FW = { list: [], apps: null, pick: false, ic: {} };
             const fwEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-            const fwRow = (a, x) => '<div class="fw-row" data-p="' + fwEsc(a.p) + '"><div class="fw-av">' + fwEsc((a.l || a.p).trim().charAt(0).toUpperCase() || '?') + '</div><div class="fw-tx"><b>' + fwEsc(a.l) + '</b><span>' + fwEsc(a.p) + '</span></div>' + (x ? '<button type="button" class="fw-x" data-x="' + fwEsc(a.p) + '" aria-label="Hapus">✕</button>' : '') + '</div>';
+            function fwIc(p) { if (!(p in FW.ic)) { let v = ''; try { v = SPB.fwIcon(p) || ''; } catch (_) { } FW.ic[p] = v; } return FW.ic[p]; }
+            const fwRow = (a) => { const ic = fwIc(a.p); return '<div class="fw-row" data-p="' + fwEsc(a.p) + '"><div class="fw-av">' + (ic ? '<img src="' + ic + '" alt="">' : fwEsc((a.l || a.p).trim().charAt(0).toUpperCase() || '?')) + '</div><div class="fw-tx"><b>' + fwEsc(a.l) + '</b><span>' + fwEsc(a.p) + '</span></div></div>'; };
             function fwLoad() { try { FW.list = JSON.parse(SPB.fwList() || '[]'); } catch (e) { FW.list = []; } fwRender(); }
             function fwRender() {
-                const list = document.getElementById('fwList'), pick = document.getElementById('fwPick');
+                const rail = document.getElementById('fwRail'), pick = document.getElementById('fwPick'), ov = document.getElementById('fwPickOv');
+                if (!rail) return;
                 document.getElementById('fwCount').textContent = FW.list.length + '/10 aplikasi';
-                document.getElementById('fwTitle').textContent = FW.pick ? 'Pilih aplikasi' : 'Aplikasi jendela mengambang';
-                const add = document.getElementById('fwAdd'); add.textContent = FW.pick ? '✕' : '+';
-                list.classList.toggle('hidden', FW.pick); pick.classList.toggle('hidden', !FW.pick);
-                if (!FW.pick) {
-                    list.innerHTML = FW.list.length ? FW.list.map((a) => fwRow(a, true)).join('') : '<div class="fw-empty">Belum ada aplikasi. Ketuk + untuk menambah (maks 10).</div>';
-                } else {
+                rail.innerHTML = FW.list.map((a) => { const ic = fwIc(a.p); return '<button type="button" class="fw-app" data-p="' + fwEsc(a.p) + '" title="' + fwEsc(a.l) + '">' + (ic ? '<img src="' + ic + '" alt="">' : fwEsc((a.l || '?').charAt(0))) + '<i data-x="' + fwEsc(a.p) + '">✕</i></button>'; }).join('');
+                ov.classList.toggle('hidden', !FW.pick);
+                if (FW.pick) {
                     const have = new Set(FW.list.map((a) => a.p));
                     const rows = (FW.apps || []).filter((a) => !have.has(a.p));
-                    pick.innerHTML = rows.length ? rows.map((a) => fwRow(a, false)).join('') : '<div class="fw-empty">Tidak ada aplikasi lain.</div>';
+                    pick.innerHTML = rows.length ? rows.map((a) => fwRow(a)).join('') : '<div class="fw-empty">Tidak ada aplikasi lain.</div>';
                 }
             }
             function bindFw() {
                 document.getElementById('fwAdd')?.addEventListener('click', () => {
-                    if (!FW.pick) {
-                        if (FW.list.length >= 10) { toast('Maksimal 10 aplikasi'); return; }
-                        if (!FW.apps) { try { FW.apps = JSON.parse(SPB.fwApps() || '[]'); } catch (e) { FW.apps = []; } }
-                    }
-                    FW.pick = !FW.pick; fwRender();
+                    if (FW.list.length >= 10) { toast('Maksimal 10 aplikasi'); return; }
+                    if (!FW.apps) { try { FW.apps = JSON.parse(SPB.fwApps() || '[]'); } catch (e) { FW.apps = []; } }
+                    FW.pick = true; fwRender();
                 });
-                document.getElementById('fwList')?.addEventListener('click', (e) => {
+                document.getElementById('fwClose')?.addEventListener('click', () => { FW.pick = false; fwRender(); });
+                document.getElementById('fwRail')?.addEventListener('click', (e) => {
                     const x = e.target.closest('[data-x]');
-                    if (x) { try { FW.list = JSON.parse(SPB.fwDel(x.dataset.x) || '[]'); } catch (_) { } fwRender(); return; }
+                    if (x) { e.stopPropagation(); try { FW.list = JSON.parse(SPB.fwDel(x.dataset.x) || '[]'); } catch (_) { } fwRender(); return; }
                     const r = e.target.closest('[data-p]');
                     if (r) { toast('Membuka jendela mengambang…'); try { SPB.fwOpen(r.dataset.p); } catch (_) { } setTimeout(closeP, 350); }
                 });
@@ -1955,6 +1965,8 @@
                     FW.pick = false; fwRender();
                 });
                 document.getElementById('fovRec')?.addEventListener('click', () => { try { SPB.scrToggle(); } catch (_) { } });
+                document.getElementById('boxFeatureRec')?.addEventListener('click', () => { try { SPB.scrToggle(); } catch (_) { } toast('Perekam layar…'); });
+                fwLoad();
             }
 
             function setActiveTab(tabName) {
@@ -1968,9 +1980,6 @@
                 const panelFitur = document.getElementById('panelTabFitur');
                 const panelCrosshair = document.getElementById('panelTabCrosshair');
                 const panelThermal = document.getElementById('panelTabThermal');
-                const panelFloat = document.getElementById('panelTabFloat');
-                if (panelFloat) panelFloat.classList.toggle('hidden', tabName !== 'float');
-                if (tabName === 'float') fwLoad();
 
                 if (panelFitur) panelFitur.classList.toggle('hidden', tabName !== 'fitur');
                 if (panelCrosshair) panelCrosshair.classList.toggle('hidden', tabName !== 'crosshair');
@@ -1979,7 +1988,7 @@
                 // Tab Crosshair & Tab Thermal menyembunyikan statusBarRow agar fokus ke fitur masing-masing
                 const statusBarRow = document.getElementById('statusBarRow');
                 if (statusBarRow) {
-                    statusBarRow.classList.toggle('hidden', tabName === 'crosshair' || tabName === 'thermal' || tabName === 'float');
+                    statusBarRow.classList.toggle('hidden', tabName === 'crosshair' || tabName === 'thermal');
                 }
             }
 
@@ -2314,6 +2323,9 @@
                     const on = +p[14] === 1, st0 = +p[15] || 0;
                     const b = document.getElementById('fovRec'), inf = document.getElementById('fovRecInfo');
                     if (b) { b.textContent = on ? 'Stop' : 'Mulai'; b.classList.toggle('active', on); }
+                    const bt = document.getElementById('boxFeatureRec'), bl = document.getElementById('boxRecLbl');
+                    if (bt) bt.classList.toggle('active', on);
+                    if (bl) bl.textContent = on ? 'Stop rekam' : 'Record';
                     if (inf) inf.textContent = on ? 'Merekam… ' + Math.max(0, Math.floor(Date.now() / 1000 - st0)) + ' dtk' : 'Ketuk chip di layar atau tombol ini';
                 }
                 if (!locked('mode', 0) && ID_MODE[p[1]] && ID_MODE[p[1]] !== state.mode) setMode(ID_MODE[p[1]]);

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:padding="8dp"
+    android:background="@drawable/widget_bg" android:gravity="center">
+    <TextView android:id="@+id/wm_perf" style="@style/WmBtn" android:text="Performa"/>
+    <TextView android:id="@+id/wm_plite" style="@style/WmBtn" android:text="Lite"/>
+    <TextView android:id="@+id/wm_balance" style="@style/WmBtn" android:text="Seimbang"/>
+    <TextView android:id="@+id/wm_eco" style="@style/WmBtn" android:text="Eco"/>
+</LinearLayout>
