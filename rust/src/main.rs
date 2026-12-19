@@ -2,6 +2,7 @@
 mod fps;
 mod game;
 mod rec;
+mod scr;
 mod status;
 mod sys;
 mod util;
@@ -14,10 +15,12 @@ fn main() {
         "statloop" => status::statloop(),
         "statline" => println!("{}", status::statline(sys::bat_level(), sys::gpu_dir().as_deref())),
         "rec_run" => rec::rec_run(arg(2)),
+        "scrrec" => scr::scrrec(arg(2)),
+        "scrtoggle" => scr::toggle(arg(2)),
         "gamefg" => game::gamefg(),
         "version" => println!("ultrapowerd {}", env!("CARGO_PKG_VERSION")),
         _ => {
-            eprintln!("pakai: ultrapowerd fastloop [paket] | statloop | statline | rec_run <paket> | gamefg | version");
+            eprintln!("pakai: ultrapowerd fastloop [paket] | statloop | statline | rec_run <paket> | scrrec <paket> | scrtoggle <paket> | gamefg | version");
             std::process::exit(2);
         }
     }

@@ -81,8 +81,10 @@ pub fn statline(bat: i64, gdir: Option<&str>) -> String {
         rt = read_i64(&dpath("rec_on")).unwrap_or(0);
     }
     let pg = (exists(&dpath("pguard")) && !th_off) as i32;
+    let scr_alive = read_i64(&dpath("scr.pid")).map(pid_alive).unwrap_or(false);
+    let scr_t = if scr_alive { read_i64(&dpath("scr_on")).unwrap_or(0) } else { 0 };
     format!(
-        "ST|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
+        "ST|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
         m,
         ing,
         therm,
@@ -95,7 +97,9 @@ pub fn statline(bat: i64, gdir: Option<&str>) -> String {
         rs,
         rf,
         rt,
-        pg
+        pg,
+        scr_alive as i32,
+        scr_t
     )
 }
 

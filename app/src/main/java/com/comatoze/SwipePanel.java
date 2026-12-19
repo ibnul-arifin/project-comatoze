@@ -92,6 +92,8 @@ public final class SwipePanel {
     private final ExecutorService cmdPool = Executors.newFixedThreadPool(2);
     private WindowManager wm;
     private volatile boolean inGame;
+    private int outMiss;
+    private String chipSig = "";
     private volatile String pkg = "";
     private volatile String lastSt = "";
     private EdgeView edge;
@@ -121,7 +123,8 @@ public final class SwipePanel {
         lastSt = line == null ? "" : line;
         ui.post(new Runnable() {
             @Override public void run() {
-                inGame = g;
+                // penanda game bisa berkedip sesaat: baru dianggap keluar game setelah 3 status berturut-turut kosong (~6 dtk)
+                if (g) { outMiss = 0; inGame = true; } else if (++outMiss >= 3) inGame = false;
                 FpsChip ch0 = chip; if (ch0 != null) ch0.setSt(lastSt);
                 if (g && pk.length() > 0) pkg = pk;
                 update();
@@ -159,18 +162,36 @@ public final class SwipePanel {
     }
 
     // ---------------------------------------------------------------- gagang tepi
+    /** Gagang tepi: tab tebal yang menjorok keluar dari sisi layar; dua sudut luar melengkung tajam, bagian tengah lurus. */
     private final class EdgeView extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF r = new RectF();
+        private final android.graphics.Path path = new android.graphics.Path();
         private final boolean right;
-        EdgeView(Context c, boolean right) { super(c); this.right = right; }
+        boolean lifted, moving;
+        EdgeView(Context c, boolean right) { super(c); this.right = right; setLayerType(LAYER_TYPE_SOFTWARE, null); }
         @Override protected void onDraw(Canvas c) {
             int w = getWidth(), h = getHeight();
-            float pw = dp(4), ph = Math.min(h, dp(72));
-            float x = right ? w - pw - dp(2) : dp(2);
-            r.set(x, (h - ph) / 2f, x + pw, (h + ph) / 2f);
-            p.setColor(0x66FFFFFF);
-            c.drawRoundRect(r, pw / 2f, pw / 2f, p);
+            float th = dp(11), len = Math.min(h - dp(4), dp(80)), rad = dp(9);
+            float y0 = (h - len) / 2f, y1 = y0 + len;
+            float xe = right ? w : 0, xo = right ? w - th : th;          // xe = tepi layar, xo = sisi luar tab
+            float dir = right ? -1 : 1;
+            path.reset();
+            path.moveTo(xe, y0);
+            path.lineTo(xo - dir * rad, y0);
+            path.quadTo(xo, y0, xo, y0 + rad);                           // sudut melengkung 1
+            path.lineTo(xo, y1 - rad);                                   // sisi lurus
+            path.quadTo(xo, y1, xo - dir * rad, y1);                     // sudut melengkung 2
+            path.lineTo(xe, y1);
+            path.close();
+            int a = accColor(accResolved(ctx));
+            p.setStyle(Paint.Style.FILL);
+            p.setShadowLayer(dp(4), dir * dp(1), dp(1.5f), 0x99000000);
+            p.setShader(new android.graphics.LinearGradient(xe, 0, xo, 0, Color.argb(235, Color.red(a) * 3 / 4, Color.green(a) * 3 / 4, Color.blue(a) * 3 / 4), Color.argb(255, Math.min(255, Color.red(a) + 40), Math.min(255, Color.green(a) + 40), Math.min(255, Color.blue(a) + 40)), android.graphics.Shader.TileMode.CLAMP));
+            c.drawPath(path, p);
+            p.clearShadowLayer(); p.setShader(null);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f, dp(1)));
+            p.setColor(lifted ? 0xFFFFFFFF : 0x66FFFFFF);
+            c.drawPath(path, p);
         }
         @Override protected void onLayout(boolean changed, int l, int t, int rr, int b) {
             super.onLayout(changed, l, t, rr, b);
@@ -181,30 +202,57 @@ public final class SwipePanel {
     }
 
     @SuppressLint("ClickableViewAccessibility")
+    private int edgeY(int hh) {
+        int[] sc = screenSize();
+        return Math.round((sc[1] - hh) * ctx.getSharedPreferences(PREF, 0).getInt("edge_y", 500) / 1000f);
+    }
+
     private void showEdge() {
         try {
             final boolean right = side(ctx) == 1;
             final EdgeView v = new EdgeView(ctx, right);
-            final WindowManager.LayoutParams lp = new WindowManager.LayoutParams(dp(18), dp(220), overlayType(),
+            final int hh = dp(100);
+            final WindowManager.LayoutParams lp = new WindowManager.LayoutParams(dp(26), hh, overlayType(),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                             | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                     PixelFormat.TRANSLUCENT);
-            lp.gravity = Gravity.CENTER_VERTICAL | (right ? Gravity.END : Gravity.START);
+            lp.gravity = Gravity.TOP | (right ? Gravity.END : Gravity.START);
+            lp.y = edgeY(hh);
             final int need = dp(18);
+            final Runnable lift = new Runnable() { @Override public void run() { v.moving = true; v.lifted = true; v.invalidate(); try { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); } catch (Throwable ignored) { } } };
             v.setOnTouchListener(new View.OnTouchListener() {
                 float dx, dy; boolean fired;
                 @Override public boolean onTouch(View view, MotionEvent e) {
                     switch (e.getActionMasked()) {
-                        case MotionEvent.ACTION_DOWN: dx = e.getRawX(); dy = e.getRawY(); fired = false; return true;
+                        case MotionEvent.ACTION_DOWN: dx = e.getRawX(); dy = e.getRawY(); fired = false; v.moving = false; ui.postDelayed(lift, 380); return true;
                         case MotionEvent.ACTION_MOVE: {
+                            if (v.moving) {
+                                // tahan lalu geser: pindahkan gagang ke mana saja di tepi (sisi kiri/kanan ikut posisi jari)
+                                int[] sc = screenSize();
+                                lp.y = Math.max(0, Math.min(sc[1] - hh, Math.round(e.getRawY() - hh / 2f)));
+                                lp.gravity = Gravity.TOP | (e.getRawX() > sc[0] / 2f ? Gravity.END : Gravity.START);
+                                try { wm().updateViewLayout(v, lp); } catch (Throwable ignored) { }
+                                return true;
+                            }
+                            if (Math.hypot(e.getRawX() - dx, e.getRawY() - dy) > dp(8)) ui.removeCallbacks(lift);
                             if (fired) return true;
                             float mx = e.getRawX() - dx;
                             float inward = right ? -mx : mx;
                             if (inward > need && Math.abs(e.getRawY() - dy) < inward * 1.5f) { fired = true; openPanel(); }
                             return true;
                         }
-                        case MotionEvent.ACTION_UP:
-                            if (!fired && Math.hypot(e.getRawX() - dx, e.getRawY() - dy) < dp(6)) openPanel();   // ketuk gagang = buka juga
+                        case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL:
+                            ui.removeCallbacks(lift);
+                            if (v.moving) {
+                                v.moving = false; v.lifted = false;
+                                int[] sc = screenSize();
+                                boolean nr = (lp.gravity & Gravity.END) == Gravity.END;
+                                ctx.getSharedPreferences(PREF, 0).edit().putInt("edge_y", Math.round(1000f * lp.y / Math.max(1, sc[1] - hh))).putInt("side", nr ? 1 : 0).apply();
+                                v.invalidate();
+                                if (nr != right) { hideEdge(); update(); }
+                                return true;
+                            }
+                            if (e.getActionMasked() == MotionEvent.ACTION_UP && !fired && Math.hypot(e.getRawX() - dx, e.getRawY() - dy) < dp(6)) openPanel();   // ketuk gagang = buka juga
                             return true;
                         default: return true;
                     }
@@ -441,7 +489,7 @@ public final class SwipePanel {
             try {
                 AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
                 int mx = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-                o.put("vol", Math.round(100f * am.getStreamVolume(AudioManager.STREAM_MUSIC) / mx));
+                o.put("vol", Math.round(100f * (float) Math.pow(am.getStreamVolume(AudioManager.STREAM_MUSIC) / (float) mx, 1 / 1.6)));
             } catch (Throwable ignored) { }
             v.evaluateJavascript("window.SP_INIT&&window.SP_INIT(" + o.toString() + ")", null);
         } catch (Throwable ignored) { }
@@ -484,7 +532,38 @@ public final class SwipePanel {
     private int fovMask() { int m = fovInt("fov_mask", 1, 31); return m < 1 ? 1 : m; }
     private FpsChip chip;
 
+    // ---------------------------------------------------------------- daftar putih floating app + rekam layar
+    private java.util.ArrayList<String> fwGet() {
+        java.util.ArrayList<String> l = new java.util.ArrayList<String>();
+        String s = ctx.getSharedPreferences(PREF, 0).getString("fw_list", "");
+        for (String x : s.split(",")) if (x.length() > 0 && l.size() < 10) l.add(x);
+        return l;
+    }
+    private void fwPut(java.util.ArrayList<String> l) {
+        StringBuilder b = new StringBuilder();
+        for (String x : l) { if (b.length() > 0) b.append(','); b.append(x); }
+        ctx.getSharedPreferences(PREF, 0).edit().putString("fw_list", b.toString()).apply();
+    }
+    private String fwJson(java.util.List<String> l) {
+        try {
+            android.content.pm.PackageManager pm = ctx.getPackageManager();
+            org.json.JSONArray a = new org.json.JSONArray();
+            for (String p : l) {
+                String n = p;
+                try { n = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(p, 0))); } catch (Throwable ignored) { }
+                a.put(new JSONObject().put("p", p).put("l", n));
+            }
+            return a.toString();
+        } catch (Throwable t) { return "[]"; }
+    }
+    private void scrToggleNow() {
+        final String pk = pkg;
+        if (pk == null || !pk.matches("[A-Za-z0-9._]+")) return;
+        sh.send(Root.RS + " scrtoggle " + pk + " >/dev/null 2>&1");
+    }
+
     private void hideChip() {
+        chipSig = "";
         if (chip == null) return;
         try { wm().removeView(chip); } catch (Throwable ignored) { }
         chip = null;
@@ -496,8 +575,13 @@ public final class SwipePanel {
         return new int[]{dm.widthPixels, dm.heightPixels};
     }
 
-    private void updateChip() {
-        if (!want() || !fovOn(ctx)) { hideChip(); return; }
+    private void updateChip() { updateChip(false); }
+
+    private void updateChip(boolean force) {
+        if (!want() || !fovOn(ctx)) { chipSig = ""; hideChip(); return; }
+        final String sig = fovJson() + accResolved(ctx);
+        if (!force && chip != null && sig.equals(chipSig)) return;   // tidak ada perubahan: jangan sentuh jendela (mencegah chip melompat saat digeser)
+        chipSig = sig;
         try {
             boolean add = chip == null;
             if (add) chip = new FpsChip(ctx);
@@ -505,14 +589,14 @@ public final class SwipePanel {
             boolean lock = ctx.getSharedPreferences(PREF, 0).getBoolean("fov_lock", false);
             int flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                     | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-                    | (lock ? WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE : 0);
+                   ;
             WindowManager.LayoutParams lp = add ? new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.WRAP_CONTENT, overlayType(), flags, PixelFormat.TRANSLUCENT)
                     : (WindowManager.LayoutParams) chip.getLayoutParams();
             lp.flags = flags;
             lp.gravity = Gravity.TOP | Gravity.START;
             if (android.os.Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            chip.place(lp);
+            if (!chip.dragging) chip.place(lp);
             if (add) wm().addView(chip, lp); else wm().updateViewLayout(chip, lp);
         } catch (Throwable t) { chip = null; }
     }
@@ -538,6 +622,9 @@ public final class SwipePanel {
         private final android.graphics.RectF rf = new android.graphics.RectF();
         private float scale = 1f, dx0, dy0;
         private boolean dragging;
+        private int zeroRun;
+        private boolean scrOn, moved;
+        private long downT;
 
         FpsChip(Context c) {
             super(c);
@@ -561,6 +648,8 @@ public final class SwipePanel {
                 int nc = Math.max(0, Math.min(100, Math.round(Float.parseFloat(p[1]))));
                 int ng = Math.round(Float.parseFloat(p[2]));
                 ng = ng < 0 ? -1 : Math.min(100, ng);
+                // FPS 0 sesaat (layer ganti/frame telat) tidak langsung jadi "--": tahan nilai terakhir ~3 dtk
+                if (nf == 0 && fps > 0 && ++zeroRun < 6) nf = fps; else if (nf > 0) zeroRun = 0;
                 if (nf != fps || nc != cpu || ng != gpu) { fps = nf; cpu = nc; gpu = ng; invalidate(); }
             } catch (Throwable ignored) { }
         }
@@ -571,7 +660,8 @@ public final class SwipePanel {
                 String[] p = line.trim().split("\\|");
                 if (p.length < 9 || !p[0].equals("ST")) return;
                 float nt = Float.parseFloat(p[7]); int nb = Math.max(0, Math.min(100, Math.round(Float.parseFloat(p[8]))));
-                if (nt != tmp || nb != bat) { tmp = nt; bat = nb; invalidate(); }
+                boolean sr = p.length > 14 && "1".equals(p[14]);
+                if (nt != tmp || nb != bat || sr != scrOn) { tmp = nt; bat = nb; scrOn = sr; invalidate(); }
             } catch (Throwable ignored) { }
         }
 
@@ -601,8 +691,11 @@ public final class SwipePanel {
             WindowManager.LayoutParams lp = (WindowManager.LayoutParams) getLayoutParams();
             if (lp == null) return false;
             switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN: dragging = true; dx0 = e.getRawX() - lp.x; dy0 = e.getRawY() - lp.y; return true;
+                case MotionEvent.ACTION_DOWN: dragging = true; moved = false; downT = System.currentTimeMillis(); dx0 = e.getRawX() - lp.x; dy0 = e.getRawY() - lp.y; return true;
                 case MotionEvent.ACTION_MOVE: {
+                    if (ctx.getSharedPreferences(PREF, 0).getBoolean("fov_lock", false)) return true;
+                    if (Math.abs(e.getRawX() - dx0 - lp.x) > dp(6) || Math.abs(e.getRawY() - dy0 - lp.y) > dp(6)) moved = true;
+                    if (!moved) return true;
                     int[] sc = screenSize();
                     lp.x = Math.max(0, Math.min(sc[0] - getWidth(), Math.round(e.getRawX() - dx0)));
                     lp.y = Math.max(0, Math.min(sc[1] - getHeight(), Math.round(e.getRawY() - dy0)));
@@ -611,6 +704,8 @@ public final class SwipePanel {
                 }
                 case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL: {
                     dragging = false;
+                    if (e.getActionMasked() == MotionEvent.ACTION_UP && !moved && System.currentTimeMillis() - downT < 450) { scrToggleNow(); return true; }
+                    if (!moved) return true;
                     int[] sc = screenSize();
                     int rw = Math.max(1, sc[0] - getWidth()), rh = Math.max(1, sc[1] - getHeight());
                     ctx.getSharedPreferences(PREF, 0).edit().putInt("fov_fx", Math.round(1000f * lp.x / rw)).putInt("fov_fy", Math.round(1000f * lp.y / rh)).apply();
@@ -623,7 +718,7 @@ public final class SwipePanel {
         private float f(float v) { return dp(1) * v * scale; }
         private float depth() { return style == 1 ? 0 : f(3); }
         private void paints() {
-            if (style == 1) { val.setTextSize(f(11.5f)); lab.setTextSize(f(10.5f)); }
+            if (style == 1) { val.setTextSize(f(12.5f)); lab.setTextSize(f(11f)); val.setFontFeatureSettings("tnum"); lab.setFontFeatureSettings("tnum"); }
             else { val.setTextSize(f(12.5f)); lab.setTextSize(f(7.5f)); }
         }
         private int[] bits() {
@@ -654,21 +749,67 @@ public final class SwipePanel {
                 default: return val.measureText("99°C");
             }
         }
-        private float sep() { return style == 0 ? f(11) : f(10); }
+        private float sep() { return style == 0 ? f(11) : f(18); }
+
+        // gaya 0 = kotak membulat ringkas: tiap metrik satu sel (angka di atas, label kecil di bawah), maksimal 2-3 kolom
+        private int cols(int n) { return n <= 1 ? 1 : (n <= 4 ? 2 : 3); }
+        @Override public void draw(Canvas c) {
+            super.draw(c);
+            if (scrOn) {   // titik merah = sedang merekam layar
+                fill.setStyle(Paint.Style.FILL); fill.setShader(null);
+                fill.setColor(0xFFFFFFFF); c.drawCircle(getWidth() - f(6), f(6), f(4.6f), fill);
+                fill.setColor(0xFFFF3B30); c.drawCircle(getWidth() - f(6), f(6), f(3.4f), fill);
+            }
+        }
+        private float cellW() { return Math.max(val.measureText("100%"), lab.measureText("SUHU")) + f(10); }
+        private float cellH() { Paint.FontMetrics a = val.getFontMetrics(), b = lab.getFontMetrics(); return (a.descent - a.ascent) + (b.descent - b.ascent) + f(8); }
+        private void boxPaints() { boolean one = bits().length == 1; val.setTextSize(f(one ? 22f : 14f)); lab.setTextSize(f(one ? 9f : 8f)); }
 
         @Override protected void onMeasure(int wms, int hms) {
             paints();
             int[] k = bits();
+            if (style == 0) {
+                boxPaints();
+                int c = cols(k.length), r = (k.length + c - 1) / c;
+                setMeasuredDimension((int) Math.ceil(cellW() * c + f(8)), (int) Math.ceil(cellH() * r + f(8) + depth()));
+                return;
+            }
             Paint.FontMetrics fm = val.getFontMetrics();
-            float th = fm.descent - fm.ascent, w = f(style == 0 ? 10 : 13) * 2, h;
+            float th = fm.descent - fm.ascent, w = f(style == 0 ? 10 : 16) * 2, h;
             for (int i = 0; i < k.length; i++) w += segW(k[i]) + (i > 0 ? sep() : 0);
-            h = style == 0 ? th + f(10) + depth() : th + f(11);
+            h = style == 0 ? th + f(10) + depth() : th + f(14);
             setMeasuredDimension((int) Math.ceil(w), (int) Math.ceil(h));
+        }
+
+        private void drawBox(Canvas c, int[] k) {
+            boxPaints();
+            float w = getWidth(), d = depth(), h = getHeight() - d, r = f(16);
+            fill.setStyle(Paint.Style.FILL); fill.setShader(null);
+            rf.set(0, d, w, h + d); fill.setColor(0xFF000000); c.drawRoundRect(rf, r, r, fill);
+            rf.set(0, d + f(1.8f), w, h + d + f(1.4f)); fill.setColor(0x55000000); c.drawRoundRect(rf, r, r, fill);
+            rf.set(0, 0, w, h);
+            fill.setShader(new android.graphics.LinearGradient(0, 0, 0, h, 0xFF3C4044, 0xFF0C0D0F, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRoundRect(rf, r, r, fill); fill.setShader(null);
+            fill.setStyle(Paint.Style.STROKE); fill.setStrokeWidth(Math.max(1f, f(1)));
+            fill.setColor(0x38FFFFFF); rf.set(f(0.8f), f(0.8f), w - f(0.8f), h - f(0.8f)); c.drawRoundRect(rf, r, r, fill);
+            fill.setStyle(Paint.Style.FILL);
+            int cn = cols(k.length);
+            float cw = cellW(), ch = cellH();
+            Paint.FontMetrics a = val.getFontMetrics(), b = lab.getFontMetrics();
+            val.setTextAlign(Paint.Align.CENTER); lab.setTextAlign(Paint.Align.CENTER);
+            for (int i = 0; i < k.length; i++) {
+                float cx = f(4) + cw * (i % cn) + cw / 2f, top = f(4) + ch * (i / cn);
+                val.setColor(k[i] == 0 ? acc : 0xFFFFFFFF); lab.setColor(0xFF9AA0A6);
+                c.drawText(valueOf(k[i]), cx, top + f(2) - a.ascent, val);
+                c.drawText(LB0[k[i]], cx, top + f(2) + (a.descent - a.ascent) + f(1) - b.ascent, lab);
+            }
+            val.setTextAlign(Paint.Align.LEFT); lab.setTextAlign(Paint.Align.LEFT);
         }
 
         @Override protected void onDraw(Canvas c) {
             paints();
             int[] k = bits();
+            if (style == 0) { drawBox(c, k); return; }
             float w = getWidth(), d = depth(), h = getHeight() - d, r = style == 1 ? h / 2f : f(11);
             Paint.FontMetrics fm = val.getFontMetrics();
             float base = h / 2f - (fm.ascent + fm.descent) / 2f, cy = h / 2f;
@@ -684,17 +825,17 @@ public final class SwipePanel {
                 fill.setColor(0xCC000000); rf.set(0, 0, w, h); c.drawRoundRect(rf, r, r, fill);
                 fill.setStyle(Paint.Style.FILL);
             } else {                                            // kapsul info
-                rf.set(0, 0, w, h); fill.setColor(0xE0181A20); c.drawRoundRect(rf, r, r, fill);
-                fill.setStyle(Paint.Style.STROKE); fill.setStrokeWidth(Math.max(1f, f(0.8f))); fill.setColor(0x26FFFFFF);
+                rf.set(0, 0, w, h); fill.setColor(0xE61D2230); c.drawRoundRect(rf, r, r, fill);
+                fill.setStyle(Paint.Style.STROKE); fill.setStrokeWidth(Math.max(1f, f(0.8f))); fill.setColor(0x14FFFFFF);
                 rf.set(f(0.4f), f(0.4f), w - f(0.4f), h - f(0.4f)); c.drawRoundRect(rf, r, r, fill);
                 fill.setStyle(Paint.Style.FILL);
             }
-            float x = f(style == 0 ? 10 : 13), pad = f(3);
+            float x = f(style == 0 ? 10 : 16), pad = f(3);
             for (int i = 0; i < k.length; i++) {
                 int q = k[i];
                 if (i > 0) {
-                    fill.setColor(0x33FFFFFF); fill.setStrokeWidth(Math.max(1f, f(1)));
-                    c.drawLine(x - sep() / 2f, h * 0.28f, x - sep() / 2f, h * 0.72f, fill);
+                    fill.setStyle(Paint.Style.FILL); fill.setColor(0xFF7F869A);
+                    c.drawCircle(x - sep() / 2f, cy, f(1.7f), fill);
                 }
                 float sw = segW(q);
                 if (style == 0) {
@@ -703,7 +844,7 @@ public final class SwipePanel {
                 } else if (q == 0) {
                     val.setColor(acc); c.drawText(valueOf(0) + " FPS", x, base, val);
                 } else {
-                    lab.setColor(0xFF9AA0A6); val.setColor(0xFFFFFFFF);
+                    lab.setColor(0xFFA3A8BA); val.setColor(0xFFFFFFFF);
                     float xx = x;
                     if (q == 1) {
                         c.drawText("C", xx, base, lab); xx += lab.measureText("C") + pad;
@@ -769,6 +910,10 @@ public final class SwipePanel {
                     }
                 } catch (Throwable ignored) { }
                 try { if (p != null) p.destroy(); } catch (Throwable ignored) { }
+                // sampler mati sendiri (bukan dihentikan): nyalakan lagi supaya chip/panel tidak beku
+                if (gen == fastGen) ui.postDelayed(new Runnable() { @Override public void run() {
+                    if (gen == fastGen) { fastPk = null; syncFast(); }
+                } }, 1500);
             }
         }).start();
     }
@@ -816,11 +961,50 @@ public final class SwipePanel {
             ctx.getSharedPreferences(PREF, 0).edit().putBoolean("fov_on", on)
                     .putInt("fov_style", Math.max(0, Math.min(1, style))).putInt("fov_size", Math.max(0, Math.min(2, size)))
                     .putInt("fov_mask", Math.max(1, Math.min(31, mask))).putBoolean("fov_lock", lock).apply();
-            ui.post(new Runnable() { @Override public void run() { updateChip(); syncFast(); } });
+            ui.post(new Runnable() { @Override public void run() { updateChip(true); syncFast(); } });
         }
+        // ---- Floating windows app (daftar putih maks 10) ----
+        @JavascriptInterface public String fwList() { return fwJson(fwGet()); }
+        @JavascriptInterface public String fwApps() {
+            try {
+                android.content.pm.PackageManager pm = ctx.getPackageManager();
+                android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER);
+                java.util.TreeMap<String, String> m = new java.util.TreeMap<String, String>();
+                for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(it, 0)) {
+                    String p = r.activityInfo.packageName;
+                    if (p.equals(ctx.getPackageName())) continue;
+                    m.put(String.valueOf(r.loadLabel(pm)).toLowerCase(java.util.Locale.ROOT) + "|" + p, p);
+                }
+                java.util.ArrayList<String> ps = new java.util.ArrayList<String>(m.values());
+                return fwJson(ps);
+            } catch (Throwable t) { return "[]"; }
+        }
+        @JavascriptInterface public String fwAdd(String p) {
+            java.util.ArrayList<String> l = fwGet();
+            if (p != null && p.matches("[A-Za-z0-9._]+") && !l.contains(p) && l.size() < 10) { l.add(p); fwPut(l); }
+            return fwJson(l);
+        }
+        @JavascriptInterface public String fwDel(String p) {
+            java.util.ArrayList<String> l = fwGet();
+            l.remove(p); fwPut(l);
+            return fwJson(l);
+        }
+        /** Buka app sebagai jendela mengambang (freeform). Butuh ROM yang mendukung windowingMode 5. */
+        @JavascriptInterface public void fwOpen(String p) {
+            if (p == null || !p.matches("[A-Za-z0-9._]+")) return;
+            try {
+                android.content.Intent li = ctx.getPackageManager().getLaunchIntentForPackage(p);
+                if (li == null || li.getComponent() == null) return;
+                String c = li.getComponent().flattenToShortString();
+                sh.send("settings put global enable_freeform_support 1; settings put global force_resizable_activities 1; "
+                        + "am start -n " + c + " --windowingMode 5 >/dev/null 2>&1 || cmd activity start-activity -n " + c + " --windowingMode 5 >/dev/null 2>&1");
+            } catch (Throwable ignored) { }
+        }
+        /** Mulai/berhenti rekam layar untuk game yang sedang di depan. */
+        @JavascriptInterface public void scrToggle() { scrToggleNow(); }
         @JavascriptInterface public void fovReset() {
             ctx.getSharedPreferences(PREF, 0).edit().putInt("fov_fx", 500).putInt("fov_fy", 0).apply();
-            ui.post(new Runnable() { @Override public void run() { updateChip(); } });
+            ui.post(new Runnable() { @Override public void run() { updateChip(true); } });
         }
         @JavascriptInterface public void close() {
             ui.post(new Runnable() { @Override public void run() { closePanel(); update(); } });
@@ -834,7 +1018,7 @@ public final class SwipePanel {
                 try {
                     AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
                     int mx = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(mx * Math.max(0, Math.min(100, pct)) / 100f), 0);
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(mx * (float) Math.pow(Math.max(0, Math.min(100, pct)) / 100f, 1.6)), 0);
                 } catch (Throwable ignored) { }
             } });
         }

@@ -3130,22 +3130,35 @@ esac; }
 REC=$DIR/rec
 rec_want(){ _rg=; read -r _rg < $DIR/ingame 2>/dev/null; case "$(getcfg GPR_$_rg)" in off) return 1;; on) return 0;; esac; cfgv F_fpsrec; [ "$CV" != off ]; }
 rec_kick(){ [ -f $DIR/ingame ] || return 0; _kp=; read -r _kp < $DIR/ingame; [ -n "$_kp" ] && bgx rec_run "$_kp"; return 0; }
+rec_vrm(){ [ -f "$1" ] || return 0; while read -r _vp; do case $_vp in /sdcard/Movies/Comatoze/*.mp4) rm -f "$_vp";; esac; done < "$1"; rm -f "$1"; }
 rec(){ case $1 in
   stop) [ -f $DIR/rec_on ] && : > $DIR/rec_stop; echo "OK|rekaman dihentikan";;
   apps) _o=; for _d in $REC/*/; do [ -d "$_d" ] || continue; _p=$(basename $_d); _c=$(ls $_d*.meta 2>/dev/null | wc -l); [ "${_c:-0}" -gt 0 ] || continue
       _l=$(ls -t $_d*.meta | head -n 1); _o="$_o$_p~$_c~$(basename $_l .meta);"; done; echo "RA|${_o%;}";;
   list) case $2 in *[!A-Za-z0-9._]*|'') echo "ERR|paket tidak valid"; return;; esac
-      _o=; for _m in $(ls -t $REC/$2/*.meta 2>/dev/null); do _o="$_o$(cat $_m);"; done; echo "RL|${_o%;}";;
+      _o=; for _m in $(ls -t $REC/$2/*.meta 2>/dev/null); do _v=; [ -f ${_m%.meta}.vid ] && _v='~1'; _o="$_o$(cat $_m)$_v;"; done; echo "RL|${_o%;}";;
   get) case $2$3 in *[!A-Za-z0-9._]*|'') echo "ERR|id tidak valid"; return;; esac
       [ -f $REC/$2/$3.meta ] || { echo "ERR|rekaman tidak ada"; return; }
       _c=$(getprop ro.soc.model); [ -z "$_c" ] && _c=$(getprop ro.hardware.chipname); [ -z "$_c" ] && _c=$(getprop ro.board.platform)
       echo "RG|$(cat $REC/$2/$3.meta)|$(getprop ro.product.model)~$_c~$(getprop ro.build.version.release)~$(uname -r)|$(awk -F, -v M=300 '{n++; a[n]=$1; f[n]=$2; t[n]=$3; h[n]=$4}
         END{if(n<=M){for(i=1;i<=n;i++)printf "%d,%d,%d,%d;", a[i],f[i],t[i],h[i]}
-        else{b=n/M; for(k=0;k<M;k++){lo=int(k*b)+1; hi=int((k+1)*b); if(hi<lo)hi=lo; c=0; sf=0; st=0; for(i=lo;i<=hi;i++){c++; sf+=f[i]; st+=t[i]} printf "%d,%d,%d,%d;", a[lo], sf/c, st/c, h[lo]}}}' $REC/$2/$3.csv)";;
+        else{b=n/M; for(k=0;k<M;k++){lo=int(k*b)+1; hi=int((k+1)*b); if(hi<lo)hi=lo; c=0; sf=0; st=0; for(i=lo;i<=hi;i++){c++; sf+=f[i]; st+=t[i]} printf "%d,%d,%d,%d;", a[lo], sf/c, st/c, h[lo]}}}' $REC/$2/$3.csv)|$(head -n 1 $REC/$2/$3.vid 2>/dev/null)~$(wc -l < $REC/$2/$3.vid 2>/dev/null)";;
   del) case $2$3 in *[!A-Za-z0-9._]*|'') echo "ERR|id tidak valid"; return;; esac
-      rm -f $REC/$2/$3.meta $REC/$2/$3.csv; echo "OK|rekaman dihapus";;
+      rec_vrm $REC/$2/$3.vid; rm -f $REC/$2/$3.meta $REC/$2/$3.csv; echo "OK|rekaman dihapus";;
+  play) case $2$3 in *[!A-Za-z0-9._]*|'') echo "ERR|id tidak valid"; return;; esac
+      _vf=$(sed -n "$((${4:-1}))p" $REC/$2/$3.vid 2>/dev/null); [ -f "$_vf" ] || { echo "ERR|video tidak ada"; return; }
+      am start -a android.intent.action.VIEW -d "file://$_vf" -t video/mp4 -f 0x10000000 >/dev/null 2>&1 && echo "OK|membuka video" || echo "ERR|tidak ada pemutar video";;
+  vdel) case $2$3 in *[!A-Za-z0-9._]*|'') echo "ERR|id tidak valid"; return;; esac
+      rec_vrm $REC/$2/$3.vid; echo "OK|video dihapus";;
+  scfg) if [ -n "$2" ]; then
+        case "$2$3$4" in *[!0-9]*) echo "ERR|angka tidak valid"; return;; esac
+        [ "$2" = 720 ] || [ "$2" = 1080 ] || { echo "ERR|720 atau 1080"; return; }
+        [ "$3" -ge 30 ] && [ "$3" -le 120 ] || { echo "ERR|fps 30-120"; return; }
+        [ "$4" -ge 6 ] && [ "$4" -le 36 ] || { echo "ERR|bitrate 6-36"; return; }
+        setcfg REC_RES $2; setcfg REC_FPS $3; setcfg REC_MBPS $4; fi
+      echo "RC|$(getcfg REC_RES)|$(getcfg REC_FPS)|$(getcfg REC_MBPS)";;
   delall) case $2 in *[!A-Za-z0-9._]*|'') echo "ERR|paket tidak valid"; return;; esac
-      rm -rf $REC/$2; echo "OK|semua rekaman dihapus";;
+      for _vv in $REC/$2/*.vid; do [ -f "$_vv" ] && rec_vrm "$_vv"; done; rm -rf $REC/$2; echo "OK|semua rekaman dihapus";;
   *) echo "ERR|perintah rec tidak dikenal";;
 esac; }
 UEB=/data/media/0/Android/data

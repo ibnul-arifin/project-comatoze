@@ -1168,6 +1168,16 @@
         .fov-card.sel { border-color: var(--md-primary); background: var(--md-primary-container); }
         .fov-s0 { box-shadow: var(--cap-3d); }
         #fpsOvView button[id=fovBack] { background: var(--gs-sub) var(--cap-grad) !important; border-radius: 999px; box-shadow: var(--cap-3d); }
+
+        .fw-scroll { max-height: 138px; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .fw-scroll.hidden { display: none; }
+        .fw-row { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 6px 4px 4px; border-radius: 999px; background: var(--gs-card); border: 1px solid var(--gs-line); flex: none; cursor: pointer; }
+        .fw-av { width: 32px; height: 32px; border-radius: 999px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--md-on-primary); background: var(--md-primary) var(--cap-grad); box-shadow: var(--cap-3d); }
+        .fw-tx { flex: 1; min-width: 0; line-height: 1.15; }
+        .fw-tx b { display: block; font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .fw-tx span { display: block; font-size: 9px; color: var(--md-on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .fw-x { width: 28px; height: 28px; border-radius: 999px; flex: none; border: 0; color: #fff; font-size: 14px; font-weight: 800; background: #343D5C var(--cap-grad); box-shadow: var(--cap-3d); }
+        .fw-empty { font-size: 10.5px; color: var(--md-on-surface-variant); padding: 10px 4px; text-align: center; }
     </style>
 </head>
 <body>
@@ -1202,6 +1212,13 @@
                     <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
                 </svg>
                 <span class="text-[9.5px] font-semibold">Thermal</span>
+            </button>
+
+            <button id="tabBtnFloat" type="button" class="gs-nav-btn" data-tab="float" title="Floating">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="13" height="10" rx="2"></rect><rect x="9" y="10" width="12" height="9" rx="2" fill="currentColor" fill-opacity=".18"></rect>
+                </svg>
+                <span class="text-[9.5px] font-semibold">Floating</span>
             </button>
 
         </nav>
@@ -1410,12 +1427,34 @@
                 </div>
             </div>
 
+            <!-- ================= TAB: FLOATING WINDOWS APP ================= -->
+            <div id="panelTabFloat" class="gs-tab-panel hidden space-y-2">
+                <div class="gs-surface-block" style="padding:8px 10px;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="flex:1;min-width:0;">
+                            <div class="text-[11px] font-bold" id="fwTitle">Aplikasi jendela mengambang</div>
+                            <div class="text-[9.5px]" id="fwCount" style="color: var(--md-on-surface-variant);">0/10</div>
+                        </div>
+                        <button id="fwAdd" type="button" class="gs-pill-btn active" style="width:34px;height:34px;border-radius:999px;font-size:20px;line-height:1;padding:0;flex:none;" aria-label="Tambah aplikasi">+</button>
+                    </div>
+                    <div id="fwList" class="fw-scroll"></div>
+                    <div id="fwPick" class="fw-scroll hidden"></div>
+                </div>
+            </div>
+
             <!-- ================= SUBMENU: OVERLAY FPS ================= -->
             <div id="fpsOvView" class="gs-tab-panel hidden space-y-2">
                 <div class="flex items-center justify-between gap-2 gs-surface-block px-2 py-1.5">
                     <button id="fovBack" type="button" class="w-7 h-7 rounded-full text-xs font-bold cursor-pointer flex items-center justify-center shrink-0" style="background: var(--md-surface-container-highest);" aria-label="Kembali ke Game Space">&lt;</button>
                     <span class="text-[11px] font-bold" style="flex:1;min-width:0;">Overlay FPS</span>
                     <button id="fovSwitch" type="button" class="gs-switch" role="switch" aria-checked="false" aria-label="Saklar Overlay FPS"><span class="gs-switch-knob"></span></button>
+                </div>
+                <div class="gs-surface-block" style="display:flex;align-items:center;gap:8px;">
+                    <div style="flex:1;min-width:0;">
+                        <div class="text-[11px] font-bold">Rekam layar</div>
+                        <div class="text-[9.5px]" id="fovRecInfo" style="color: var(--md-on-surface-variant);">Ketuk chip di layar atau tombol ini</div>
+                    </div>
+                    <button id="fovRec" type="button" class="gs-pill-btn" style="flex:none;padding:0 14px;height:32px;border-radius:999px;">Mulai</button>
                 </div>
                 <div class="gs-surface-block">
                     <div class="text-[10px] font-semibold mb-1" style="color: var(--md-on-surface-variant);">Tampilan</div>
@@ -1657,16 +1696,22 @@
                     } catch (e) { }
                 }, 90);
             }
-            let sliderT = {};
+            // throttle: kirim langsung, lalu paling sering tiap 60 ms (nilai terakhir selalu terkirim)
+            const sliderT = {}, sliderQ = {};
+            function sendSlider(key) {
+                try {
+                    if (key === 'brightness') SPB.bright(state.brightness <= 0 ? 1 : Math.max(1, Math.round(255 * Math.pow(state.brightness / 100, 2.2))));
+                    else SPB.vol(state.volume);
+                } catch (e) { }
+            }
             function pushSlider(key) {
                 if (!live || (key !== 'brightness' && key !== 'volume')) return;
-                clearTimeout(sliderT[key]);
+                if (sliderT[key]) { sliderQ[key] = true; return; }
+                sendSlider(key);
                 sliderT[key] = setTimeout(() => {
-                    try {
-                        if (key === 'brightness') SPB.bright(Math.round(state.brightness * 2.55));
-                        else SPB.vol(state.volume);
-                    } catch (e) { }
-                }, 110);
+                    sliderT[key] = 0;
+                    if (sliderQ[key]) { sliderQ[key] = false; sendSlider(key); }
+                }, 60);
             }
             function closeP() {
                 const c = document.getElementById('gameSpaceContainer');
@@ -1732,7 +1777,7 @@
 
             function syncSlidersUI() {
                 const sliders = [
-                    { key: 'brightness', min: 10, max: 100, val: state.brightness, suffix: '%', fillId: 'brightnessFill', thumbId: 'brightnessThumb', labelId: 'brightnessLabel' },
+                    { key: 'brightness', min: 0, max: 100, val: state.brightness, suffix: '%', fillId: 'brightnessFill', thumbId: 'brightnessThumb', labelId: 'brightnessLabel' },
                     { key: 'volume', min: 0, max: 100, val: state.volume, suffix: '%', fillId: 'volumeFill', thumbId: 'volumeThumb', labelId: 'volumeLabel' },
                     { key: 'crosshairSize', min: 14, max: 56, val: state.crosshairSize, suffix: 'px', fillId: 'crosshairSizeFill', thumbId: 'crosshairSizeThumb', labelId: 'crosshairSizeLabel' },
                     { key: 'crosshairOpacity', min: 15, max: 100, val: state.crosshairOpacity, suffix: '%', fillId: 'crosshairOpacityFill', thumbId: 'crosshairOpacityThumb', labelId: 'crosshairOpacityLabel' }
@@ -1870,6 +1915,48 @@
                 pushXh();
             }
 
+            // ---------- Floating windows app: daftar putih maks 10, dibuka sebagai jendela mengambang ----------
+            const FW = { list: [], apps: null, pick: false };
+            const fwEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            const fwRow = (a, x) => '<div class="fw-row" data-p="' + fwEsc(a.p) + '"><div class="fw-av">' + fwEsc((a.l || a.p).trim().charAt(0).toUpperCase() || '?') + '</div><div class="fw-tx"><b>' + fwEsc(a.l) + '</b><span>' + fwEsc(a.p) + '</span></div>' + (x ? '<button type="button" class="fw-x" data-x="' + fwEsc(a.p) + '" aria-label="Hapus">✕</button>' : '') + '</div>';
+            function fwLoad() { try { FW.list = JSON.parse(SPB.fwList() || '[]'); } catch (e) { FW.list = []; } fwRender(); }
+            function fwRender() {
+                const list = document.getElementById('fwList'), pick = document.getElementById('fwPick');
+                document.getElementById('fwCount').textContent = FW.list.length + '/10 aplikasi';
+                document.getElementById('fwTitle').textContent = FW.pick ? 'Pilih aplikasi' : 'Aplikasi jendela mengambang';
+                const add = document.getElementById('fwAdd'); add.textContent = FW.pick ? '✕' : '+';
+                list.classList.toggle('hidden', FW.pick); pick.classList.toggle('hidden', !FW.pick);
+                if (!FW.pick) {
+                    list.innerHTML = FW.list.length ? FW.list.map((a) => fwRow(a, true)).join('') : '<div class="fw-empty">Belum ada aplikasi. Ketuk + untuk menambah (maks 10).</div>';
+                } else {
+                    const have = new Set(FW.list.map((a) => a.p));
+                    const rows = (FW.apps || []).filter((a) => !have.has(a.p));
+                    pick.innerHTML = rows.length ? rows.map((a) => fwRow(a, false)).join('') : '<div class="fw-empty">Tidak ada aplikasi lain.</div>';
+                }
+            }
+            function bindFw() {
+                document.getElementById('fwAdd')?.addEventListener('click', () => {
+                    if (!FW.pick) {
+                        if (FW.list.length >= 10) { toast('Maksimal 10 aplikasi'); return; }
+                        if (!FW.apps) { try { FW.apps = JSON.parse(SPB.fwApps() || '[]'); } catch (e) { FW.apps = []; } }
+                    }
+                    FW.pick = !FW.pick; fwRender();
+                });
+                document.getElementById('fwList')?.addEventListener('click', (e) => {
+                    const x = e.target.closest('[data-x]');
+                    if (x) { try { FW.list = JSON.parse(SPB.fwDel(x.dataset.x) || '[]'); } catch (_) { } fwRender(); return; }
+                    const r = e.target.closest('[data-p]');
+                    if (r) { toast('Membuka jendela mengambang…'); try { SPB.fwOpen(r.dataset.p); } catch (_) { } setTimeout(closeP, 350); }
+                });
+                document.getElementById('fwPick')?.addEventListener('click', (e) => {
+                    const r = e.target.closest('[data-p]');
+                    if (!r) return;
+                    try { FW.list = JSON.parse(SPB.fwAdd(r.dataset.p) || '[]'); } catch (_) { }
+                    FW.pick = false; fwRender();
+                });
+                document.getElementById('fovRec')?.addEventListener('click', () => { try { SPB.scrToggle(); } catch (_) { } });
+            }
+
             function setActiveTab(tabName) {
                 state.activeTab = tabName;
 
@@ -1881,6 +1968,9 @@
                 const panelFitur = document.getElementById('panelTabFitur');
                 const panelCrosshair = document.getElementById('panelTabCrosshair');
                 const panelThermal = document.getElementById('panelTabThermal');
+                const panelFloat = document.getElementById('panelTabFloat');
+                if (panelFloat) panelFloat.classList.toggle('hidden', tabName !== 'float');
+                if (tabName === 'float') fwLoad();
 
                 if (panelFitur) panelFitur.classList.toggle('hidden', tabName !== 'fitur');
                 if (panelCrosshair) panelCrosshair.classList.toggle('hidden', tabName !== 'crosshair');
@@ -1889,7 +1979,7 @@
                 // Tab Crosshair & Tab Thermal menyembunyikan statusBarRow agar fokus ke fitur masing-masing
                 const statusBarRow = document.getElementById('statusBarRow');
                 if (statusBarRow) {
-                    statusBarRow.classList.toggle('hidden', tabName === 'crosshair' || tabName === 'thermal');
+                    statusBarRow.classList.toggle('hidden', tabName === 'crosshair' || tabName === 'thermal' || tabName === 'float');
                 }
             }
 
@@ -1929,7 +2019,7 @@
             function applySliderValue(sliderKey, clientX, rect) {
                 const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
                 if (sliderKey === 'brightness') {
-                    state.brightness = Math.round(10 + ratio * 90);
+                    state.brightness = Math.round(ratio * 100);
                 } else if (sliderKey === 'volume') {
                     state.volume = Math.round(ratio * 100);
                 } else if (sliderKey === 'crosshairSize') {
@@ -2129,7 +2219,7 @@
             const FOV_NAMES = ['Kotak 3D', 'Kapsul info'];
             function fovPv(i) {
                 if (i === 1) return '<span class="fov-pv fov-s4"><b class="acc"><u data-fov="fps">--</u> FPS</b><small>C</small><em><s data-fov="cbar"></s></em><b data-fov="cpu">0%</b><small>G</small><span class="fov-dot" data-fov="gdot"></span><b data-fov="gpu">0%</b><b data-fov="bat">--</b><b data-fov="tmp">--</b></span>';
-                return '<span class="fov-pv fov-s0"><small>FPS</small><b data-fov="fps">--</b></span>';
+                return '<span class="fov-pv fov-s0" style="flex-direction:column;align-items:center;gap:3px;width:54px;padding:8px 6px;border-radius:16px;"><b data-fov="fps" style="font-size:20px;text-align:center;min-width:0;">--</b><small>FPS</small></span>';
             }
             function fovLive() {
                 document.querySelectorAll('#fpsOvView [data-fov]').forEach((e) => {
@@ -2220,6 +2310,12 @@
                     else if (rs < 2) state.fpsRecordSeconds = 0;
                     syncFpsRecorderUI();
                 }
+                if (p.length > 14) {
+                    const on = +p[14] === 1, st0 = +p[15] || 0;
+                    const b = document.getElementById('fovRec'), inf = document.getElementById('fovRecInfo');
+                    if (b) { b.textContent = on ? 'Stop' : 'Mulai'; b.classList.toggle('active', on); }
+                    if (inf) inf.textContent = on ? 'Merekam… ' + Math.max(0, Math.floor(Date.now() / 1000 - st0)) + ' dtk' : 'Ketuk chip di layar atau tombol ini';
+                }
                 if (!locked('mode', 0) && ID_MODE[p[1]] && ID_MODE[p[1]] !== state.mode) setMode(ID_MODE[p[1]]);
                 renderMeters();
             };
@@ -2247,7 +2343,7 @@
             window.SP_INIT = function (d) {
                 applyAcc(d.acc);
                 parseStatus(d.status || '', 0);
-                if (d.bright) state.brightness = Math.max(10, Math.min(100, Math.round(d.bright / 2.55)));
+                if (d.bright) state.brightness = Math.max(0, Math.min(100, Math.round(100 * Math.pow(Math.max(1, d.bright) / 255, 1 / 2.2))));
                 if (typeof d.vol === 'number') state.volume = d.vol;
                 const x = d.xh || {};
                 if (x.id) {
@@ -2283,6 +2379,7 @@
                 renderCrosshairAll();
                 bindSliders();
                 bindFov();
+                bindFw();
                 bindPanelDrag();
                 initEvents();
                 document.addEventListener('pointerdown', (e) => { if (live && !e.target.closest('#gameSpaceContainer')) closeP(); });

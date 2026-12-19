@@ -1737,7 +1737,11 @@ function prefetchLabels(pkgs){const need=pkgs.filter(p=>!(p in LBL));if(!need.le
 function appIcon(p){return `<div class="ai"><b>${esc((labelOf(p)[0]||'?').toUpperCase())}</b><img src="ksu://icon/${esc(p)}" loading="lazy" alt="" onerror="this.style.display='none'"></div>`;}
 let GDIAG='';
 /* ---- Rekaman FPS (per app) ---- */
-const REC={v:'apps',apps:null,pkg:'',list:null,id:'',det:null,err:false};
+const REC={v:'apps',apps:null,pkg:'',list:null,id:'',det:null,err:false,sc:{res:720,fps:60,mbps:12}};
+async function recLoadCfg(){const r=await run('rec scfg');const o=((r&&r.out)||'').trim().split('|');if(o[0]==='RC'){REC.sc={res:+o[1]||720,fps:+o[2]||60,mbps:+o[3]||12};if(sub==='rec'&&REC.v==='apps')renderSub();}}
+async function recSetCfg(k,v){REC.sc[k]=v;renderSub();const r=await run(`rec scfg ${REC.sc.res} ${REC.sc.fps} ${REC.sc.mbps}`);const o=((r&&r.out)||'').trim().split('|');if(o[0]!=='RC')toast(o[1]||'Gagal menyimpan');}
+async function recPlay(){const r=await run(`rec play ${REC.pkg} ${REC.id} 1`);toast(((r&&r.out)||'').trim().split('|')[1]||'Gagal');}
+async function recVDel(){const r=await run(`rec vdel ${REC.pkg} ${REC.id}`);toast(((r&&r.out)||'').trim().split('|')[1]||'Dihapus');if(REC.det)REC.det.vid=null;if(REC.list)REC.list.forEach(x=>{if(x.id===REC.id)x.vid=false;});renderSub();}
 const recTitle=()=>REC.v==='apps'?'Rekaman FPS':REC.v==='list'?labelOf(REC.pkg):'Detail Rekaman';
 const recDate=ts=>{try{return new Date(ts*1000).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return String(ts);}};
 const recDT=ts=>{try{const d=new Date(ts*1000);return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' • '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}catch(e){return String(ts);}};
@@ -1745,7 +1749,7 @@ const recDur=s=>{s=+s||0;const m=Math.floor(s/60);return m?`${m}m ${String(s%60)
 const r1=v=>((+v||0)/10).toFixed(1);
 const recTmp=v=>v>0?r1(v)+'°':'—';
 const recMode=k=>{const m=(typeof MODES!=='undefined'?MODES:[]).find(x=>x[0]===k);return m?m[2]:(k||'—');};
-function recParse(l){const f=l.split('~');return{id:f[0],du:+f[1],md:f[2],av:+f[3],mn:+f[4],mx:+f[5],med:+f[6],l1:+f[7],l01:+f[8],st:+f[9],hz:+f[10],ta:+f[11],tn:+f[12],tx:+f[13],tr:+f[14],n:+f[15],tf:f[16]==='1'};}
+function recParse(l){const f=l.split('~');return{id:f[0],du:+f[1],md:f[2],av:+f[3],mn:+f[4],mx:+f[5],med:+f[6],l1:+f[7],l01:+f[8],st:+f[9],hz:+f[10],ta:+f[11],tn:+f[12],tx:+f[13],tr:+f[14],n:+f[15],tf:f[16]==='1',vid:f[17]==='1'};}
 function recGo(v){REC.v=v;try{history.pushState({sub:'rec'},'');}catch(e){}renderSub();setBar();window.scrollTo({top:0});}
 function recBack(){if(REC.v==='det'){REC.v='list';recLoadList();}else if(REC.v==='list'){REC.v='apps';recLoadApps();}renderSub();setBar();}
 function recParseApps(o){return (o.split('|')[1]||'').split(';').filter(Boolean).map(x=>{const f=x.split('~');return{p:f[0],c:+f[1],last:+f[2]};}).sort((a,b)=>b.last-a.last);}
@@ -1757,18 +1761,25 @@ async function recLoadApps(){REC.err=false;const c=lsGet('ux_recapps');if(c&&REC
 async function recLoadList(){REC.err=false;const r=await runFast('rec list '+REC.pkg,'rec list '+REC.pkg);const o=((r&&r.out)||'').trim();
  if(!/^RL\|/.test(o)){REC.err=true;if(sub==='rec'&&REC.v==='list')renderSub();return;}
  REC.list=(o.split('|')[1]||'').split(';').filter(Boolean).map(recParse);if(sub==='rec'&&REC.v==='list')renderSub();}
-function recGame(p){REC.v='apps';REC.apps=null;openSub('rec');recLoadApps();recApp(p);}
-function recOpen(){REC.v='apps';REC.apps=null;openSub('rec');recLoadApps();}
+function recGame(p){REC.v='apps';REC.apps=null;openSub('rec');recLoadApps();recLoadCfg();recApp(p);}
+function recOpen(){REC.v='apps';REC.apps=null;openSub('rec');recLoadApps();recLoadCfg();}
 function recApp(p){REC.pkg=p;REC.list=null;recGo('list');recLoadList();}
 async function recDet(id){REC.id=id;REC.det=null;prefetchLabels([REC.pkg]);recGo('det');const r=await execT(BIN+` rec get ${REC.pkg} ${id} </dev/null`,20000);const o=((r&&r.out)||'').trim().split('|');
  if(o[0]!=='RG'){toast(o[1]||'Gagal membaca rekaman');return;}
- REC.det={m:recParse(o[1]),dev:(o[2]||'').split('~'),rows:(o[3]||'').split(';').filter(Boolean).map(x=>x.split(',').map(Number))};
+ const vv=(o[4]||'').split('~');REC.det={m:recParse(o[1]),dev:(o[2]||'').split('~'),rows:(o[3]||'').split(';').filter(Boolean).map(x=>x.split(',').map(Number)),vid:vv[0]?{path:vv[0],n:+vv[1]||1}:null};
  if(sub==='rec'&&REC.v==='det')renderSub();}
 async function recDel(){const r=await run(`rec del ${REC.pkg} ${REC.id}`);toast(((r&&r.out)||'').trim().split('|')[1]||'Dihapus');try{history.back();}catch(e){recBack();}}
 async function recDelAll(){const r=await run('rec delall '+REC.pkg);toast(((r&&r.out)||'').trim().split('|')[1]||'Dihapus');try{history.back();}catch(e){recBack();}}
 function recSub(s){
  if(REC.v==='apps'){
-  const top=`<div class="card">${rowsById(['fpsrec'])}<p class="mu" style="margin:10px 2px 0">Merekam FPS dan suhu tiap 1 detik selama kamu main game di Daftar Game. Bisa dimatikan juga lewat tombol di notifikasi. Sesi di bawah 20 detik dibuang; maksimal 30 rekaman per game.</p></div>`;
+  const sc=REC.sc,ch=(k,v,l)=>`<button class="chip ${sc[k]===v?'on':''}" onclick="recSetCfg('${k}',${v})">${l}</button>`;
+  const top=`<div class="card">${rowsById(['fpsrec'])}<p class="mu" style="margin:10px 2px 0">Merekam FPS dan suhu tiap 1 detik selama kamu main game di Daftar Game. Bisa dimatikan juga lewat tombol di notifikasi. Sesi di bawah 20 detik dibuang; maksimal 30 rekaman per game.</p></div>
+  <div class="card"><div class="msec" style="margin:0 0 4px">Rekam layar (tombol di Overlay FPS)</div>
+   <p class="mu" style="margin:0 2px 8px">Ketuk chip Overlay FPS saat main untuk mulai/berhenti merekam. Videonya masuk ke rekaman FPS game itu dan ke folder Movies/Comatoze.</p>
+   <div class="msec" style="margin:8px 0 0">Resolusi</div><div class="cpre" style="margin:8px 0 0">${ch('res',720,'720p')}${ch('res',1080,'1080p')}</div>
+   <div class="msec" style="margin:14px 0 0">Frame rate</div><div class="cpre" style="margin:8px 0 0">${ch('fps',60,'60 fps')}${ch('fps',90,'90 fps')}${ch('fps',120,'120 fps')}</div>
+   <div class="msec" style="margin:14px 0 0">Bitrate</div><div class="cpre" style="margin:8px 0 0">${[6,12,18,24,30,36].map(v=>ch('mbps',v,v+' Mbps')).join('')}</div>
+   <p class="mu" style="margin:10px 2px 0;font-size:12px">Tanpa suara (screenrecord bawaan Android tidak merekam audio). Kalau ROM menolak setelan (misal 120 fps), modul otomatis turun ke setelan yang didukung. Satu file maksimal 3 menit, lalu lanjut file berikutnya.</p></div>`;
   if(REC.apps===null)return top+(REC.err?'<div class="card"><div class="note">Tidak ada respon dari modul.</div><button class="btn tonal" onclick="recLoadApps();renderSub()">Coba lagi</button></div>':'<div class="card"><div class="note">Memuat…</div></div>');
   if(!REC.apps.length)return top+'<div class="card"><div class="note"><b>Belum ada rekaman.</b> Main game dari Daftar Game minimal 20 detik dengan Rekam FPS menyala; rekaman muncul setelah kamu keluar dari game.</div></div>';
   return top+`<div class="card"><div class="msec" style="margin:0 0 10px">Per aplikasi</div>${REC.apps.map(x=>`<button class="mrow" onclick="recApp('${esc(x.p)}')">${appIcon(x.p)}<div class="tx"><b>${esc(labelOf(x.p))}</b><span>${x.c} rekaman · terakhir ${esc(recDate(x.last))}</span></div></button>`).join('')}</div>`;}
@@ -1776,7 +1787,7 @@ function recSub(s){
   const hd=`<div class="card"><div class="rc-hd">${appIcon(REC.pkg)}<div class="tx"><b>${esc(labelOf(REC.pkg))}</b><span>${esc(REC.pkg)}</span></div></div></div>`;
   if(REC.list===null)return hd+(REC.err?'<div class="card"><div class="note">Tidak ada respon dari modul.</div><button class="btn tonal" onclick="recLoadList();renderSub()">Coba lagi</button></div>':'<div class="card"><div class="note">Memuat…</div></div>');
   if(!REC.list.length)return hd+'<div class="card"><div class="note">Tidak ada rekaman untuk game ini.</div></div>';
-  return hd+`<div class="card">${REC.list.map(m=>`<button class="mrow" onclick="recDet('${esc(m.id)}')"><div class="tx"><b>${esc(recDate(m.id))}</b><span>${recDur(m.du)} · ${esc(recMode(m.md))} · ${m.hz} Hz</span></div><span class="gp-v">${r1(m.av)} FPS</span></button>`).join('')}</div>
+  return hd+`<div class="card">${REC.list.map(m=>`<button class="mrow" onclick="recDet('${esc(m.id)}')"><div class="tx"><b>${esc(recDate(m.id))}</b><span>${recDur(m.du)} · ${esc(recMode(m.md))} · ${m.hz} Hz${m.vid?' · Video':''}</span></div><span class="gp-v">${r1(m.av)} FPS</span></button>`).join('')}</div>
    <button class="btn ghost" style="color:var(--dg)" onclick="recDelAll()">${IC.trash||''} Hapus semua rekaman game ini</button>`;}
  const d=REC.det;if(!d)return '<div class="card"><div class="note">Memuat rekaman…</div></div>';
  const m=d.m,dv=d.dev;const hzT=m.hz||60;
@@ -1797,6 +1808,7 @@ function recSub(s){
  <div class="card"><div class="rd-gh"><b>Session stats</b></div><div class="rd-st">${tiles.map(t=>`<div class="rd-s"><small>${t[0]}</small><b class="${t[2]||''}">${esc(t[1])}</b></div>`).join('')}</div>
   <p class="mu" style="margin:6px 2px 0;font-size:12px">1% / 0.1% LOW = rata-rata FPS dari 1% / 0.1% frame terlama. Stability = 100% dikurangi variasi FPS terhadap rata-rata.</p></div>
  <div class="card"><div class="rd-gh"><b>Perangkat</b></div><div class="rd-dv">${[['Model',IC4.m,dv[0]],['Chipset',IC4.c,dv[1]],['Android',IC4.a,dv[2]?'Android '+dv[2]:''],['Kernel',IC4.k,dv[3]]].map(x=>`<div class="rd-d"><small>${x[0]}</small>${x[1]}<span>${esc(x[2]||'—')}</span></div>`).join('')}</div></div>
+ ${d.vid?`<div class="card"><div class="rd-gh"><b>Video layar</b><span>${d.vid.n} bagian</span></div><p class="mu" style="margin:0 2px 10px;font-size:12px;word-break:break-all">${esc(d.vid.path)}</p><div style="display:flex;gap:8px"><button class="btn tonal" style="flex:1" onclick="recPlay()">Putar</button><button class="btn ghost" style="flex:1;color:var(--dg)" onclick="recVDel()">Hapus video</button></div></div>`:''}
  <button class="rd-del" onclick="recDel()">Hapus rekaman ini</button>`;}
 function recRgb(c){try{const x=document.createElement('canvas').getContext('2d');x.fillStyle=c;const v=x.fillStyle;if(v[0]==='#'){const n=parseInt(v.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}const m=v.match(/\d+/g);return[+m[0],+m[1],+m[2]];}catch(e){return[240,240,240];}}
 function recPaint(ix){const G=REC.geo;if(!G)return;const{g,W,H,L,R,T,B,rows,fmax,tmin,tmax,t0,span,ac,mu,ln,tx}=G,pw=W-L-R,ph=H-T-B;
@@ -1931,7 +1943,7 @@ function pageGame(s){const g=s.games||[];prefetchLabels(g);
  ${foldCards('pg',pgCard(s))}
  ${spoofAppCard(s)}
  ${angleStyleCard(s)}
- <div class="sec">Otomatisasi</div><div class="card">${rowsById(['gameprofile','gamethermal','threadpin','fpsrec','gameclean','gamebypass','preload','gamednd','gamecam','gamecall','fastload'])}</div>`;}
+ <div class="sec">Otomatisasi</div><div class="card">${rowsById(['gameprofile','gamethermal','threadpin','gameclean','gamebypass','preload','gamednd','gamecam','gamecall','fastload'])}</div>`;}
 async function delGame(p){await run('games del '+p);await load();toast('Dihapus');}
 async function gpPick(k,v,el){el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));await run(`gp_cfg ${k} ${v}`);toast('Disimpan');}
 async function gfxPick(k,v,el){el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));toast('Menerapkan…');const r=await run(`gfx_${k==='scale'?'scale':k==='drv'?'driver':'angle'} ${v}`);await load();toast(r.out.trim().startsWith('OK')?(k==='scale'?'Diterapkan':'Diterapkan · UI dimuat ulang'):'Gagal: '+(r.out.split('|')[1]||'tidak ada respon'));}
@@ -3237,6 +3249,7 @@ function swpSub(){
  <div class="msec">Posisi gagang</div><div class="mlist">${mrow('layers','blue','Tepi kiri'+(sd===0?' ✓':''),'Geser dari kiri ke kanan',"swpSide(0)")}${mrow('layers','blue','Tepi kanan'+(sd===1?' ✓':''),'Geser dari kanan ke kiri',"swpSide(1)")}</div>
  <div class="msec">Warna panel</div><div class="mlist">${mrow('display','purple','Ikuti warna manager'+(ac==='auto'?' ✓':''),'Warna panel sama dengan Warna Aksen manager',"swpAcc('auto')")}</div>
  <div class="acs">${ACC_OPTS.map(([k])=>{const c=ACC_SW[k]||ACC_SW.mawar;return `<button class="${ac===k?'on':''}" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}" aria-label="${k}" onclick="swpAcc('${k}')"></button>`;}).join('')}</div>
+ <div class="msec">Gagang panel</div><div class="card"><p class="mu" style="margin:0">Tahan gagang di tepi layar sampai bergetar, lalu geser ke posisi dan sisi (kiri/kanan) yang kamu mau. Posisinya tersimpan.</p></div>
  <div class="msec">Isi panel</div><div class="mlist"><div class="mrow" style="cursor:default">${ico('bolt','purple')}<div class="tx"><b>Mode, monitor, pintasan</b><span>Hemat/Seimbang/Performa, FPS + CPU/GPU, refresh rate, kecerahan, volume, DND, Frame Pacing, bersihkan RAM, crosshair di layar, dan mode thermal.</span></div></div><div class="mrow" style="cursor:default">${ico('activity','teal')}<div class="tx"><b>Catatan</b><span>Gagang hanya muncul di game yang terdaftar di Daftar Game. Bila gestur Kembali sistem bentrok, pilih sisi lain atau ketuk gagangnya. FPS dan CPU/GPU tampil langsung (0,5 dtk) selama panel terbuka; tombol chip "FPS" tetap untuk merekam.</span></div></div>`;}
 const SUBS={
   swp:{t:'Panel Geser Game',f:()=>swpSub()},
@@ -3263,7 +3276,7 @@ const SUBS={
  aud:{t:'Audio Boost',f:s=>audSub(s)},
  gauto:{t:'Otomatisasi Game',f:s=>{const adv=['threadpin','gameclean','gamebypass','preload','fastload','gamecam','gamecall'],n=adv.filter(k=>(s.feat||{})[k]).length;
    return `
-   <div class="card">${rowsById(['gameprofile','gamethermal','gamednd','fpsrec'])}</div>
+   <div class="card">${rowsById(['gameprofile','gamethermal','gamednd'])}</div>
    <div class="msec">Lanjutan</div><details class="card" style="padding:0"><summary style="padding:16px 18px;cursor:pointer;font-weight:600">Bawaan lanjutan${n?` · ${n} aktif`:''}<span style="display:block;font-weight:400;font-size:12.5px;color:var(--mu);margin-top:2px">Lebih tepat diatur per game</span></summary><div style="padding:0 18px 8px">${rowsById(adv)}</div></details>`;}},
  gspoof:{t:'Spoof Perangkat',f:s=>spoofAppCard(s)}
 };

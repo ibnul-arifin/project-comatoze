@@ -70,7 +70,10 @@ pub fn first_layer(pkg: &str) -> Option<String> {
 
 /// Layer yang paling baru menggambar frame; seluruh kandidat dicatat ke fps.dbg.
 pub fn pick(pkg: &str) -> Option<String> {
-    let mut rows: Vec<(u64, u32, String)> = layers(pkg)
+    // SurfaceView lebih dulu supaya tidak terpotong batas 8 kandidat
+    let mut cand = layers(pkg);
+    cand.sort_by_key(|l| !l.starts_with("SurfaceView"));
+    let mut rows: Vec<(u64, u32, String)> = cand
         .into_iter()
         .take(8)
         .map(|c| {
