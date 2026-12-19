@@ -1,0 +1,465 @@
+package com.comatoze;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ApplicationInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.util.HashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Manager Comatoze: WebView yang memuat webroot modul (index.html) langsung dari /data/adb/modules/ultrapower/webroot
+ * lewat root, dengan jembatan `ksu` yang kompatibel (exec + getPackagesInfo + ksu://icon/<paket>).
+ * Jadi tidak perlu lagi KsuWebUI.
+ */
+public class MainActivity extends Activity {
+    private static final String HOST = "comatoze.local";
+    private WebView wv;
+    private WebView gate;
+    private boolean checking = false;
+    private FrameLayout rootView;
+    private final ExecutorService pool = Executors.newCachedThreadPool();
+    private final Handler ui = new Handler(Looper.getMainLooper());
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        try { // ikon & judul di layar Recent: pakai ikon baru (bukan ikon lama dari cache peluncur)
+            Bitmap ic = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.ic_art);
+            if (ic != null) setTaskDescription(new android.app.ActivityManager.TaskDescription("Comatoze", ic, Color.parseColor("#101412")));
+        } catch (Throwable ignore) { }
+        rootView = new FrameLayout(this);
+        rootView.setBackgroundColor(Color.parseColor("#101412"));
+        setContentView(rootView);
+
+        getWindow().setStatusBarColor(Color.parseColor("#080C0A"));
+        getWindow().setNavigationBarColor(Color.parseColor("#080C0A"));
+        if (getSharedPreferences("cz", MODE_PRIVATE).getBoolean("rootok", false)) {
+            // Root pernah diberikan: langsung buka manager, layar pemeriksaan tidak ditampilkan lagi.
+            fast = true;
+            startWeb();
+            checkRoot();
+        } else {
+            ensureGate();
+        }
+    }
+
+    private boolean fast = false;
+    private boolean gateForced = false;
+
+    private void ensureGate() {
+        if (gate != null) return;
+        gate = new WebView(this);
+        gate.setBackgroundColor(Color.parseColor("#080C0A"));
+        gate.getSettings().setJavaScriptEnabled(true);
+        gate.addJavascriptInterface(new GateBridge(), "Gate");
+        gate.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String url) { checkRoot(); }
+        });
+        rootView.addView(gate, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        gate.loadUrl("file:///android_asset/gate.html");
+    }
+
+    private void gateState(final String st) {
+        ui.post(new Runnable() { @Override public void run() { if (gate != null) gate.evaluateJavascript("setState('" + st + "')", null); } });
+    }
+
+    /** Pastikan bebas optimasi baterai: root sudah mencoba (appperm); bila sistem masih membatasi, minta izin resmi (maks. 2 kali). */
+    private void askBackground() {
+        try {
+            final android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm == null || pm.isIgnoringBatteryOptimizations(getPackageName())) return;
+            final android.content.SharedPreferences sp = getSharedPreferences("cz", MODE_PRIVATE);
+            final int n = sp.getInt("bg_asked", 0);
+            if (n >= 2) return;
+            sp.edit().putInt("bg_asked", n + 1).apply();
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    if (isFinishing()) return;
+                    try {
+                        startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                                .setData(Uri.parse("package:" + getPackageName())));
+                    } catch (Throwable e) {
+                        try { startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Throwable ignored) { }
+                    }
+                }
+            });
+        } catch (Throwable ignored) { }
+    }
+
+    private void checkRoot() {
+        if (checking) return;
+        checking = true;
+        if (!fast) gateState("wait");
+        pool.execute(new Runnable() {
+            @Override public void run() {
+                final boolean root = Root.available();
+                if (root && !fast) gateState("mod");
+                final boolean mod = root && Root.exec("test -f " + Root.MOD + "/webroot/index.html").code == 0;
+                if (root && mod) Root.exec(Root.BIN + " appperm");
+                if (root && mod) {
+                    try { startForegroundService(new Intent(MainActivity.this, StatusService.class)); } catch (Throwable ignored) { }
+                }
+                if (root && mod) askBackground();
+                ui.post(new Runnable() {
+                    @Override public void run() {
+                        checking = false;
+                        if (root && mod) getSharedPreferences("cz", MODE_PRIVATE).edit().putBoolean("rootok", true).apply();
+                        if (fast) {
+                            if (root && mod) return;
+                            // Akses root hilang / modul tidak ada: tampilkan layar pemeriksaan sekali, lalu lanjut seperti biasa.
+                            getSharedPreferences("cz", MODE_PRIVATE).edit().putBoolean("rootok", false).apply();
+                            fast = false; gateForced = true;
+                            ensureGate();
+                            return;
+                        }
+                        if (!root) gateState("denied");
+                        else if (!mod) gateState("nomod");
+                        else {
+                            gateState("ok");
+                            ui.postDelayed(new Runnable() { @Override public void run() {
+                                if (wv == null) startWeb();
+                                else if (gateForced) {
+                                    gateForced = false;
+                                    if (gate != null) { rootView.removeView(gate); gate.destroy(); gate = null; }
+                                    wv.reload();
+                                }
+                            } }, 800);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private class GateBridge {
+        @JavascriptInterface public void retry() {
+            ui.post(new Runnable() { @Override public void run() { checkRoot(); } });
+        }
+    }
+
+    private static final int REQ_PICK = 4107;
+    private ValueCallback<Uri[]> fileCb;
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_PICK) {
+            if (fileCb != null) {
+                Uri[] r = null;
+                if (res == RESULT_OK && data != null && data.getData() != null) r = new Uri[]{data.getData()};
+                fileCb.onReceiveValue(r);
+                fileCb = null;
+            }
+            return;
+        }
+        super.onActivityResult(req, res, data);
+    }
+
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
+
+    private void startWeb() {
+        wv = new WebView(this);
+        WebSettings s = wv.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setSupportZoom(false);
+        s.setTextZoom(100);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        wv.setBackgroundColor(Color.TRANSPARENT);
+        wv.addJavascriptInterface(new Bridge(), "ksu");
+        wv.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                return serve(r.getUrl());
+            }
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (HOST.equals(u.getHost())) return false;
+                String sc = u.getScheme();
+                if ("http".equals(sc) || "https".equals(sc) || "tg".equals(sc)) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                }
+                return true;
+            }
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                bars();
+                ui.postDelayed(new Runnable() { @Override public void run() { bars(); } }, 700);
+            }
+        });
+        // Pemilih gambar dari galeri (latar belakang kustom): <input type=file> di WebView butuh ini
+        wv.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) { fileCb.onReceiveValue(null); fileCb = null; }
+                fileCb = cb;
+                try {
+                    Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    String[] acc = p != null ? p.getAcceptTypes() : null;
+                    java.util.ArrayList<String> mt = new java.util.ArrayList<String>();
+                    if (acc != null) for (String t : acc) if (t != null && t.trim().length() > 0) mt.add(t.trim());
+                    boolean vid = mt.size() > 0 && mt.get(0).startsWith("video");
+                    if (mt.size() == 0) { i.setType("image/*"); }
+                    else if (mt.size() == 1) { i.setType(mt.get(0)); }
+                    else { i.setType("*/*"); i.putExtra(Intent.EXTRA_MIME_TYPES, mt.toArray(new String[0])); }
+                    startActivityForResult(Intent.createChooser(i, vid ? "Pilih video" : "Pilih gambar"), REQ_PICK);
+                } catch (Exception e) { fileCb = null; return false; }
+                return true;
+            }
+        });
+        rootView.addView(wv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        wv.loadUrl("https://" + HOST + "/index.html");
+        ui.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (gate != null && !gateForced) { rootView.removeView(gate); gate.destroy(); gate = null; }
+            }
+        }, 900);
+    }
+
+    /** Warna status bar / nav bar mengikuti latar halaman (terang/gelap). */
+    private void bars() {
+        if (wv == null) return;
+        wv.evaluateJavascript("getComputedStyle(document.documentElement).backgroundColor", new android.webkit.ValueCallback<String>() {
+            @Override public void onReceiveValue(String v) {
+                if (v == null) return;
+                Matcher m = Pattern.compile("(\\d+)\\D+(\\d+)\\D+(\\d+)").matcher(v);
+                if (!m.find()) return;
+                int r = Integer.parseInt(m.group(1)), g = Integer.parseInt(m.group(2)), bl = Integer.parseInt(m.group(3));
+                int c = Color.rgb(r, g, bl);
+                boolean light = (0.299 * r + 0.587 * g + 0.114 * bl) > 150;
+                getWindow().setStatusBarColor(c);
+                getWindow().setNavigationBarColor(c);
+                int f = getWindow().getDecorView().getSystemUiVisibility();
+                if (light) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                else f &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                getWindow().getDecorView().setSystemUiVisibility(f);
+            }
+        });
+    }
+
+    private WebResourceResponse notFound() {
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0]));
+    }
+
+    private WebResourceResponse serve(Uri u) {
+        try {
+            String sc = u.getScheme();
+            if ("ksu".equals(sc) && "icon".equals(u.getHost())) {
+                String pkg = u.getLastPathSegment();
+                if (pkg == null || !pkg.matches("[A-Za-z0-9_.]+")) return notFound();
+                byte[] png = icon(pkg);
+                if (png == null) return notFound();
+                return new WebResourceResponse("image/png", null, new ByteArrayInputStream(png));
+            }
+            if ("https".equals(sc) && HOST.equals(u.getHost())) {
+                String p = u.getPath();
+                if (p == null || p.equals("/") || p.isEmpty()) p = "/index.html";
+                if (p.contains("..") || !p.matches("/[A-Za-z0-9_./-]+")) return notFound();
+                Root.Res r = Root.exec("cat " + Root.MOD + "/webroot" + p);
+                if (r.code != 0 || r.raw.length == 0) return notFound();
+                return new WebResourceResponse(mime(p), "utf-8", new ByteArrayInputStream(r.raw));
+            }
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    private static String mime(String p) {
+        String l = p.toLowerCase();
+        if (l.endsWith(".html")) return "text/html";
+        if (l.endsWith(".js")) return "application/javascript";
+        if (l.endsWith(".css")) return "text/css";
+        if (l.endsWith(".png")) return "image/png";
+        if (l.endsWith(".jpg") || l.endsWith(".jpeg")) return "image/jpeg";
+        if (l.endsWith(".svg")) return "image/svg+xml";
+        if (l.endsWith(".json")) return "application/json";
+        return "application/octet-stream";
+    }
+
+    private byte[] icon(String pkg) {
+        try {
+            Drawable d = getPackageManager().getApplicationIcon(pkg);
+            int sz = 96;
+            Bitmap bm = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(bm);
+            d.setBounds(0, 0, sz, sz);
+            d.draw(c);
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            bm.compress(Bitmap.CompressFormat.PNG, 100, bo);
+            return bo.toByteArray();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Jembatan kompatibel KernelSU WebUI: ksu.exec(cmd, optsJson, callbackName) + ksu.getPackagesInfo(json). */
+    private final class Bridge {
+        @JavascriptInterface
+        public void exec(final String cmd, String opts, final String cb) {
+            if (cb == null || !cb.matches("[A-Za-z0-9_]+")) return;
+            pool.execute(new Runnable() {
+                @Override public void run() {
+                    Root.Res r = Root.exec(cmd);
+                    final String js = cb + "(" + r.code + "," + JSONObject.quote(r.out()) + "," + JSONObject.quote(r.err) + ")";
+                    ui.post(new Runnable() { @Override public void run() { if (wv != null) wv.evaluateJavascript(js, null); } });
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getPackagesInfo(String json) {
+            JSONArray out = new JSONArray();
+            try {
+                JSONArray in = new JSONArray(json);
+                PackageManager pm = getPackageManager();
+                for (int i = 0; i < in.length(); i++) {
+                    String p = in.getString(i);
+                    try {
+                        ApplicationInfo ai = pm.getApplicationInfo(p, 0);
+                        JSONObject o = new JSONObject();
+                        o.put("packageName", p);
+                        o.put("appLabel", String.valueOf(pm.getApplicationLabel(ai)));
+                        out.put(o);
+                    } catch (Exception ignored) { }
+                }
+            } catch (Exception ignored) { }
+            return out.toString();
+        }
+
+        /** Panel geser game: 1 = aktif dan izin overlay ada, 0 = mati, -1 = saklar hidup tetapi izin belum diberikan. */
+        @JavascriptInterface
+        public int spState() {
+            if (!SwipePanel.enabled(MainActivity.this)) return 0;
+            return SwipePanel.canDraw(MainActivity.this) ? 1 : -1;
+        }
+
+        @JavascriptInterface
+        public int spSide() { return SwipePanel.side(MainActivity.this); }
+
+        @JavascriptInterface
+        public void spSetSide(int s) { SwipePanel.setSide(MainActivity.this, s); }
+
+        /** Pilihan warna panel: "auto" (ikut manager) atau nama warna manager. */
+        @JavascriptInterface
+        public String spAcc() { return SwipePanel.accChoice(MainActivity.this); }
+
+        @JavascriptInterface
+        public void spSetAcc(String a) { SwipePanel.setAccChoice(MainActivity.this, a); }
+
+        /** Dipanggil UI manager tiap warna aksen manager berubah. */
+        @JavascriptInterface
+        public void spMgrAcc(String a) { SwipePanel.setMgrAcc(MainActivity.this, a); }
+
+        @JavascriptInterface
+        public boolean spSet(final boolean on) {
+            if (!on) { SwipePanel.setEnabled(MainActivity.this, false); spWant = false; return true; }
+            if (SwipePanel.canDraw(MainActivity.this)) { SwipePanel.setEnabled(MainActivity.this, true); return true; }
+            spWant = true;   // minta izin "tampil di atas aplikasi lain"; saklar menyala setelah izin diberikan (lihat onResume)
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    try {
+                        startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                android.net.Uri.parse("package:" + getPackageName())));
+                    } catch (Throwable ignored) {   // layar izin tidak bisa dibuka: coba beri izin lewat root
+                        spWant = false;
+                        pool.execute(new Runnable() { @Override public void run() {
+                            Root.exec("appops set " + getPackageName() + " SYSTEM_ALERT_WINDOW allow");
+                            ui.post(new Runnable() { @Override public void run() {
+                                if (SwipePanel.canDraw(MainActivity.this)) SwipePanel.setEnabled(MainActivity.this, true);
+                                if (wv != null) wv.evaluateJavascript("window.spChanged&&window.spChanged()", null);
+                            } });
+                        } });
+                    }
+                }
+            });
+            return false;
+        }
+
+        @JavascriptInterface
+        public void toast(final String t) {
+            ui.post(new Runnable() { @Override public void run() { Toast.makeText(MainActivity.this, t, Toast.LENGTH_SHORT).show(); } });
+        }
+
+        @JavascriptInterface
+        public void fullScreen(final boolean on) {
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    try {
+                        setRequestedOrientation(on ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                                   : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                        View d = getWindow().getDecorView();
+                        if (on) {
+                            d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+                        } else {
+                            d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                            bars();
+                        }
+                    } catch (Throwable ignored) { }
+                }
+            });
+        }
+
+    }
+
+    private volatile boolean spWant;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (spWant) {
+            spWant = false;
+            if (SwipePanel.canDraw(this)) SwipePanel.setEnabled(this, true);
+            if (wv != null) wv.evaluateJavascript("window.spChanged&&window.spChanged()", null);
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (wv != null && wv.canGoBack()) wv.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    protected void onDestroy() {
+        pool.shutdown();
+        if (wv != null) { wv.destroy(); wv = null; }
+        super.onDestroy();
+    }
+}

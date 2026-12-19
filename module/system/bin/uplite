@@ -1,0 +1,33 @@
+#!/system/bin/sh
+DIR=/data/adb/ultrapower; CFG=$DIR/config; REC=$DIR/rec; UEB=/data/media/0/Android/data
+getcfg(){ v=$(grep "^$1=" $CFG 2>/dev/null | tail -n 1); v=${v#*=}; echo "${v%%=*}"; }
+to(){ if command -v timeout >/dev/null 2>&1; then timeout "$@"; else shift; "$@"; fi; }
+ue_apk(){ for _a in $(pm path "$1" 2>/dev/null | sed 's/^package://'); do tail -c 3000000 "$_a" 2>/dev/null | grep -aq 'libUE4\.so\|libUnreal\.so\|libUE5\.so' && return 0; done; return 1; }
+ue_data(){ [ -d $UEB/$1 ] || return 1
+  [ -d $UEB/$1/files/UnrealGame ] || [ -d $UEB/$1/files/UE4Game ] || [ -d $UEB/$1/files/UE5Game ] && return 0
+  to 3 find $UEB/$1 -maxdepth 4 -type d -name Saved 2>/dev/null | head -n 1 | grep -q .; }
+ue_is(){ _p=$1; _c=$DIR/uec; mkdir -p $_c 2>/dev/null
+  _a=$(pm path "$_p" 2>/dev/null | head -n 1 | sed 's/^package://'); _k=$(stat -c '%s-%Y' "$_a" 2>/dev/null)
+  if [ -n "$_k" ] && [ -f $_c/$_p ]; then read -r _ck _cv < $_c/$_p; [ "$_ck" = "$_k" ] && [ "$_cv" = ue ] && return 0; [ "$_ck" = "$_k" ] && [ "$_cv" = no ] && { ue_data "$_p"; return; }; fi
+  if ue_apk "$_p"; then [ -n "$_k" ] && echo "$_k ue" > $_c/$_p; return 0; fi
+  [ -n "$_k" ] && echo "$_k no" > $_c/$_p
+  ue_data "$_p"; }
+case $1 in
+  ue) [ "$2" = list ] || { echo "ERR|perintah tidak dikenal"; exit 0; }
+    T=$DIR/uel.$$; mkdir -p $T
+    for _p in $(cat $DIR/games.txt 2>/dev/null); do
+      ( if ue_is "$_p"; then echo ue; else echo no; fi > $T/$_p ) &
+    done
+    wait
+    _o=; for _p in $(cat $DIR/games.txt 2>/dev/null); do _k=$(cat $T/$_p 2>/dev/null); [ -n "$_k" ] || _k=no; _o="$_o$_p~$_k~$(getcfg UE_$_p);"; done
+    rm -rf $T; echo "UE|${_o%;}";;
+  rec)
+    case $2 in
+      apps) _o=; for _d in $REC/*/; do [ -d "$_d" ] || continue; _p=$(basename $_d); _c=$(ls $_d*.meta 2>/dev/null | wc -l); [ "${_c:-0}" -gt 0 ] || continue
+          _l=$(ls -t $_d*.meta | head -n 1); _o="$_o$_p~$_c~$(basename $_l .meta);"; done; echo "RA|${_o%;}";;
+      list) case $3 in *[!A-Za-z0-9._]*|'') echo "ERR|paket tidak valid"; exit 0;; esac
+          _o=; for _m in $(ls -t $REC/$3/*.meta 2>/dev/null); do _o="$_o$(cat $_m);"; done; echo "RL|${_o%;}";;
+      *) echo "ERR|perintah tidak dikenal";;
+    esac;;
+  *) echo "ERR|perintah tidak dikenal";;
+esac

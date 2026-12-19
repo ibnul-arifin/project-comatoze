@@ -1,0 +1,65 @@
+name: Build Comatoze v5
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cek sintaks skrip modul
+        run: |
+          sh -n module/system/bin/ultrapower
+          sh -n module/customize.sh
+          sh -n module/service.sh
+          sh -n module/post-fs-data.sh
+          sh -n module/uninstall.sh
+
+      - name: Bangun biner Rust (arm64 Android)
+        run: |
+          rustup target add aarch64-linux-android
+          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          test -d "$NDK" || { echo "NDK tidak ditemukan"; exit 1; }
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
+          cargo build --release --target aarch64-linux-android --manifest-path rust/Cargo.toml
+          mkdir -p module/bin
+          cp rust/target/aarch64-linux-android/release/ultrapowerd module/bin/ultrapowerd
+          file module/bin/ultrapowerd | grep -q "ARM aarch64"
+          ls -l module/bin/ultrapowerd
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Bangun APK manager
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Masukkan APK ke modul
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          echo "APK: $APK"
+          mkdir -p module/apk
+          cp "$APK" module/apk/comatoze.apk
+          unzip -l module/apk/comatoze.apk | grep -E "classes.dex|AndroidManifest"
+          test -f module/zygisk/arm64-v8a.so
+          test -f module/bin/ultrapowerd
+
+      - name: Zip modul siap flash
+        run: |
+          cd module
+          zip -r9 ../Comatoze-v5.zip . -x '*.git*'
+          cd ..
+          unzip -l Comatoze-v5.zip | tail -n 3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Comatoze-v5
+          path: Comatoze-v5.zip
+          if-no-files-found: error

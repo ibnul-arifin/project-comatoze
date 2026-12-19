@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <!-- Viewport responsif agar tampilan nyaman di HP maupun layar lebar -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Panel</title>
+    <style>/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+@layer properties;
+@layer theme, base, components, utilities;
+@layer theme {
+  :root, :host {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+      "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+      "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --spacing: 0.25rem;
+    --text-xs: 0.75rem;
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-extrabold: 800;
+    --tracking-tight: -0.025em;
+    --tracking-wide: 0.025em;
+    --tracking-wider: 0.05em;
+    --leading-tight: 1.25;
+    --radius-lg: 0.5rem;
+    --radius-2xl: 1rem;
+    --default-transition-duration: 150ms;
+    --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+  }
+}
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html, :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+  b, strong {
+    font-weight: bolder;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+  small {
+    font-size: 80%;
+  }
+  sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+  progress {
+    vertical-align: baseline;
+  }
+  summary {
+    display: list-item;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    vertical-align: middle;
+  }
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentcolor;
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+    appearance: button;
+  }
+  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
+    height: auto;
+  }
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+@layer utilities {
+  .visible {
+    visibility: visible;
+  }
+  .relative {
+    position: relative;
+  }
+  .container {
+    width: 100%;
+    @media (width >= 40rem) {
+      max-width: 40rem;
+    }
+    @media (width >= 48rem) {
+      max-width: 48rem;
+    }
+    @media (width >= 64rem) {
+      max-width: 64rem;
+    }
+    @media (width >= 80rem) {
+      max-width: 80rem;
+    }
+    @media (width >= 96rem) {
+      max-width: 96rem;
+    }
+  }
+  .-mt-9 {
+    margin-top: calc(var(--spacing) * -9);
+  }
+  .mt-1\.5 {
+    margin-top: calc(var(--spacing) * 1.5);
+  }
+  .mb-0\.5 {
+    margin-bottom: calc(var(--spacing) * 0.5);
+  }
+  .mb-1\.5 {
+    margin-bottom: calc(var(--spacing) * 1.5);
+  }
+  .mb-2 {
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+  .mb-2\.5 {
+    margin-bottom: calc(var(--spacing) * 2.5);
+  }
+  .ml-auto {
+    margin-left: auto;
+  }
+  .flex {
+    display: flex;
+  }
+  .grid {
+    display: grid;
+  }
+  .hidden {
+    display: none;
+  }
+  .inline-flex {
+    display: inline-flex;
+  }
+  .h-3 {
+    height: calc(var(--spacing) * 3);
+  }
+  .h-4 {
+    height: calc(var(--spacing) * 4);
+  }
+  .h-5 {
+    height: calc(var(--spacing) * 5);
+  }
+  .h-7 {
+    height: calc(var(--spacing) * 7);
+  }
+  .h-16 {
+    height: calc(var(--spacing) * 16);
+  }
+  .w-3 {
+    width: calc(var(--spacing) * 3);
+  }
+  .w-4 {
+    width: calc(var(--spacing) * 4);
+  }
+  .w-5 {
+    width: calc(var(--spacing) * 5);
+  }
+  .w-7 {
+    width: calc(var(--spacing) * 7);
+  }
+  .w-24 {
+    width: calc(var(--spacing) * 24);
+  }
+  .w-full {
+    width: 100%;
+  }
+  .min-w-0 {
+    min-width: 0px;
+  }
+  .flex-1 {
+    flex: 1;
+  }
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+  .transform {
+    transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,);
+  }
+  .cursor-grab {
+    cursor: grab;
+  }
+  .cursor-pointer {
+    cursor: pointer;
+  }
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .items-baseline {
+    align-items: baseline;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .justify-center {
+    justify-content: center;
+  }
+  .gap-0\.5 {
+    gap: calc(var(--spacing) * 0.5);
+  }
+  .gap-1 {
+    gap: var(--spacing);
+  }
+  .gap-1\.5 {
+    gap: calc(var(--spacing) * 1.5);
+  }
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+  :where(.space-y-2 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .overflow-visible {
+    overflow: visible;
+  }
+  .rounded-2xl {
+    border-radius: var(--radius-2xl);
+  }
+  .rounded-full {
+    border-radius: calc(infinity * 1px);
+  }
+  .rounded-lg {
+    border-radius: var(--radius-lg);
+  }
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+  .border-b {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+  }
+  .px-1 {
+    padding-inline: var(--spacing);
+  }
+  .px-2 {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+  .px-2\.5 {
+    padding-inline: calc(var(--spacing) * 2.5);
+  }
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .py-0\.5 {
+    padding-block: calc(var(--spacing) * 0.5);
+  }
+  .py-1\.5 {
+    padding-block: calc(var(--spacing) * 1.5);
+  }
+  .py-2 {
+    padding-block: calc(var(--spacing) * 2);
+  }
+  .pb-2 {
+    padding-bottom: calc(var(--spacing) * 2);
+  }
+  .text-center {
+    text-align: center;
+  }
+  .text-left {
+    text-align: left;
+  }
+  .text-base {
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+  }
+  .text-sm {
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+  .text-xs {
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+  .text-\[9\.5px\] {
+    font-size: 9.5px;
+  }
+  .text-\[9px\] {
+    font-size: 9px;
+  }
+  .text-\[10\.5px\] {
+    font-size: 10.5px;
+  }
+  .text-\[10px\] {
+    font-size: 10px;
+  }
+  .text-\[11px\] {
+    font-size: 11px;
+  }
+  .leading-none {
+    --tw-leading: 1;
+    line-height: 1;
+  }
+  .leading-tight {
+    --tw-leading: var(--leading-tight);
+    line-height: var(--leading-tight);
+  }
+  .font-bold {
+    --tw-font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
+  }
+  .font-extrabold {
+    --tw-font-weight: var(--font-weight-extrabold);
+    font-weight: var(--font-weight-extrabold);
+  }
+  .font-semibold {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
+  .tracking-tight {
+    --tw-tracking: var(--tracking-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  .tracking-wide {
+    --tw-tracking: var(--tracking-wide);
+    letter-spacing: var(--tracking-wide);
+  }
+  .tracking-wider {
+    --tw-tracking: var(--tracking-wider);
+    letter-spacing: var(--tracking-wider);
+  }
+  .uppercase {
+    text-transform: uppercase;
+  }
+  .opacity-50 {
+    opacity: 50%;
+  }
+  .transition-transform {
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .duration-200 {
+    --tw-duration: 200ms;
+    transition-duration: 200ms;
+  }
+  .active\:cursor-grabbing:active {
+    cursor: grabbing;
+  }
+}
+@property --tw-rotate-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-rotate-y {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-rotate-z {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-skew-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-skew-y {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-duration {
+  syntax: "*";
+  inherits: false;
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    *, ::before, ::after, ::backdrop {
+      --tw-rotate-x: initial;
+      --tw-rotate-y: initial;
+      --tw-rotate-z: initial;
+      --tw-skew-x: initial;
+      --tw-skew-y: initial;
+      --tw-space-y-reverse: 0;
+      --tw-border-style: solid;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-duration: initial;
+    }
+  }
+}
+</style>
+    <style>
+        :root {
+            --pr: 189, 197, 246;
+            --md-primary: rgb(var(--pr));
+            --md-on-primary: #2B2E57;
+            --md-primary-container: rgba(var(--pr), 0.16);
+            --md-on-surface: #e6ecea;
+            --md-on-surface-variant: #9aa8a4;
+            --md-surface-container: #181c1f;
+            --md-surface-container-high: #22272b;
+            --md-surface-container-highest: #2c3237;
+            --md-outline-variant: rgba(255, 255, 255, 0.1);
+            --gs-backdrop: #0b0e10;
+        }
+
+        /* Chip status FPS & PACING di baris atas: tanpa border putih, solid 1 warna konsisten */
+        .gs-status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3.5px 9px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            background: var(--md-surface-container-highest);
+            border: none;
+            color: var(--md-on-surface-variant);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+        }
+
+        .gs-status-chip:active {
+            transform: translateY(1px);
+        }
+
+        .gs-status-chip.is-active {
+            background: var(--md-primary-container);
+            border: none;
+            color: var(--md-primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', system-ui, -apple-system, Roboto, sans-serif;
+            background: transparent;
+            color: var(--md-on-surface);
+        }
+
+        /* Latar belakang simulasi game agar pratinjau crosshair dan panel terasa hidup */
+        .game-world-bg {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        /* Bilah tepi (edge handle) yang bisa ditarik atau diklik untuk membuka panel */
+        #edgeHandle {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 14px;
+            height: 78px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(var(--pr), 0.45) 50%, rgba(255,255,255,0.12));
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+            cursor: pointer;
+            z-index: 40;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        #edgeHandle.side-left {
+            left: 6px;
+        }
+
+        #edgeHandle.side-right {
+            right: 6px;
+        }
+
+        #edgeHandle.hidden-handle {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Wadah utama floating panel Game Space */
+        #gameSpaceContainer {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            max-width: calc(100vw - 16px);
+            max-height: calc(100vh - 16px);
+            transition: opacity 0.18s ease, transform 0.26s cubic-bezier(0.22, 0.9, 0.3, 1);
+            will-change: transform, opacity;
+            contain: layout paint;
+        }
+
+        #gameSpaceContainer.is-closed {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -48%) scale(0.97);
+        }
+
+        /* Rail navigasi tab di sisi kiri panel */
+        .gs-nav-rail {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 6px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, #212629 0%, #15181a 100%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow:
+                0 12px 24px rgba(0, 0, 0, 0.65),
+                0 3px 0 #0c0e10,
+                inset 0 1px 1px rgba(255, 255, 255, 0.14),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.55);
+        }
+
+        .gs-nav-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: linear-gradient(180deg, #252b2e 0%, #191d20 100%);
+            color: var(--md-on-surface-variant);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            cursor: pointer;
+            box-shadow:
+                0 3px 0 #0d0f11,
+                0 5px 10px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        .gs-nav-btn:hover {
+            background: linear-gradient(180deg, #2c3337 0%, #1e2326 100%);
+            color: var(--md-on-surface);
+        }
+
+        .gs-nav-btn:active {
+            transform: translateY(2px);
+            box-shadow:
+                0 1px 0 #0d0f11,
+                inset 0 2px 5px rgba(0, 0, 0, 0.55);
+        }
+
+        .gs-nav-btn.active {
+            background: linear-gradient(180deg, color-mix(in srgb, var(--md-primary) 35%, #000) 0%, color-mix(in srgb, var(--md-primary) 22%, #000) 100%);
+            color: var(--md-primary);
+            border-color: rgba(var(--pr), 0.48);
+            box-shadow:
+                0 3px 0 color-mix(in srgb, var(--md-primary) 13%, #000),
+                0 5px 12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22);
+        }
+
+        /* Kartu utama Game Space dengan ukuran ringkas agar tidak memanjang ke bawah */
+        #gameSpaceMainCard {
+            width: min(300px, calc(100vw - 76px));
+            height: min(436px, calc(100vh - 16px));
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 24px;
+            padding: 11px 12px 12px;
+            background: linear-gradient(180deg, #1f2427 0%, #131618 100%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 2px 0 #0b0d0e, inset 0 1px 1px rgba(255, 255, 255, 0.12);
+        }
+
+        #gameSpaceMainCard::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Wadah tiap tab agar ukurannya konsisten dan bisa di-scroll vertikal jika konten melebihi tinggi */
+        .gs-tab-panel {
+            flex: 1 1 auto;
+            min-height: 0;
+            height: 100%;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 1px;
+        }
+
+        .gs-tab-panel::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Chip status FPS & PACING di baris atas */
+        .gs-status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            background: linear-gradient(180deg, #2b3136 0%, #1b1f22 100%);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            color: var(--md-on-surface);
+            cursor: pointer;
+            box-shadow:
+                0 2px 0 #0d0f11,
+                0 4px 8px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .gs-status-chip:active {
+            transform: translateY(1px);
+        }
+
+        .gs-status-chip.is-active {
+            background: linear-gradient(180deg, color-mix(in srgb, var(--md-primary) 37%, #000) 0%, color-mix(in srgb, var(--md-primary) 23%, #000) 100%);
+            border-color: rgba(var(--pr), 0.5);
+            color: var(--md-primary);
+            box-shadow:
+                0 2px 0 color-mix(in srgb, var(--md-primary) 13%, #000),
+                0 4px 8px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .gs-chip-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background-color: var(--md-on-surface-variant);
+        }
+
+        .gs-status-chip.is-active .gs-chip-dot {
+            background-color: var(--md-primary);
+        }
+
+        @keyframes pulseBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.2; transform: scale(0.75); }
+        }
+
+        .gs-chip-dot.blinking {
+            animation: pulseBlink 0.9s infinite ease-in-out;
+        }
+
+        /* Kotak blok permukaan 3D menonjol */
+        .gs-surface-block {
+            background: linear-gradient(180deg, #21262a 0%, #161a1d 100%);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 16px;
+            padding: 8px 9px;
+            box-shadow:
+                0 4px 10px rgba(0, 0, 0, 0.45),
+                0 2px 0 #0d0f11,
+                inset 0 1px 1px rgba(255, 255, 255, 0.1),
+                inset 0 -1px 3px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Pill pemilihan mode performa & refresh rate dengan satu warna konsisten */
+        .gs-pill-track {
+            display: grid;
+            gap: 4px;
+            padding: 3px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #121517 0%, #1d2125 100%);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow:
+                inset 0 2px 5px rgba(0, 0, 0, 0.65),
+                0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+
+        .gs-pill-btn {
+            border: 1px solid transparent;
+            border-radius: 999px;
+            padding: 5px 6px;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--md-on-surface-variant);
+            background: transparent;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+        }
+
+        .gs-pill-btn:hover {
+            color: var(--md-on-surface);
+        }
+
+        .gs-pill-btn.active {
+            background: linear-gradient(180deg, color-mix(in srgb, var(--md-primary) 76%, #fff) 0%, color-mix(in srgb, var(--md-primary) 85%, #000) 100%);
+            color: var(--md-on-primary);
+            font-weight: 700;
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow:
+                0 2px 0 color-mix(in srgb, var(--md-primary) 51%, #000),
+                0 4px 10px rgba(0, 0, 0, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.55);
+        }
+
+        /* Slider tebal 3D menonjol seperti contoh */
+        .gs-slider-wrap {
+            position: relative;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .gs-slider-track {
+            position: relative;
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #101315 0%, #202529 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.7),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+            overflow: visible;
+        }
+
+        .gs-slider-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--md-primary) 72%, #fff) 0%, color-mix(in srgb, var(--md-primary) 85%, #000) 100%);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
+            transition: width 0.05s linear;
+        }
+
+        .gs-slider-thumb {
+            position: absolute;
+            top: 50%;
+            width: 13px;
+            height: 22px;
+            border-radius: 5px;
+            background: linear-gradient(180deg, #ffffff 0%, #cfd8dc 100%);
+            border: 1px solid rgba(0, 0, 0, 0.4);
+            box-shadow:
+                0 2px 0 #78848a,
+                0 4px 8px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 #ffffff;
+            transform: translate(-50%, -50%) skewX(-8deg);
+            pointer-events: none;
+        }
+
+        /* Kotak fitur di tab Fitur (3D menonjol, 2 kolom ke samping, baris berikutnya sejajar di bawah) */
+        .gs-feature-box {
+            border-radius: 14px;
+            background: linear-gradient(180deg, #252b2f 0%, #181c1f 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow:
+                0 3px 0 #0d0f11,
+                0 5px 10px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.11);
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        .gs-feature-box:hover {
+            background: linear-gradient(180deg, #2c3338 0%, #1d2226 100%);
+        }
+
+        .gs-feature-box:active {
+            transform: translateY(2px);
+            box-shadow:
+                0 1px 0 #0d0f11,
+                inset 0 2px 5px rgba(0, 0, 0, 0.55);
+        }
+
+        .gs-feature-box.active {
+            background: linear-gradient(180deg, color-mix(in srgb, var(--md-primary) 36%, #000) 0%, color-mix(in srgb, var(--md-primary) 22%, #000) 100%);
+            border-color: rgba(var(--pr), 0.5);
+            box-shadow:
+                0 3px 0 color-mix(in srgb, var(--md-primary) 13%, #000),
+                0 5px 12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22);
+        }
+
+        /* Galeri ikon crosshair yang bisa di-swipe horizontal */
+        .gs-crosshair-strip {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scroll-snap-type: x proximity;
+            scrollbar-width: none;
+            padding: 2px 1px 4px;
+        }
+
+        .gs-crosshair-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .gs-crosshair-item {
+            flex: 0 0 46px;
+            height: 46px;
+            scroll-snap-align: start;
+            border-radius: 13px;
+            background: linear-gradient(180deg, #252b2f 0%, #181c1f 100%);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow:
+                0 2px 0 #0d0f11,
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+        }
+
+        .gs-crosshair-item:hover {
+            background: linear-gradient(180deg, #2c3338 0%, #1d2226 100%);
+        }
+
+        .gs-crosshair-item:active {
+            transform: translateY(1px);
+        }
+
+        .gs-crosshair-item.active {
+            background: linear-gradient(180deg, color-mix(in srgb, var(--md-primary) 36%, #000) 0%, color-mix(in srgb, var(--md-primary) 22%, #000) 100%);
+            border-color: var(--md-primary);
+            box-shadow:
+                0 2px 0 color-mix(in srgb, var(--md-primary) 13%, #000),
+                inset 0 1px 1px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Kotak pratinjau crosshair */
+        .gs-preview-box {
+            position: relative;
+            width: 100%;
+            height: 118px;
+            border-radius: 15px;
+            background:
+                radial-gradient(circle at center, rgba(255,255,255,0.05), rgba(0,0,0,0.45)),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 16px),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 16px),
+                #0e1113;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Saklar toggle switch 3D di tab Aim */
+        .gs-switch {
+            position: relative;
+            width: 42px;
+            height: 22px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #121517 0%, #24292e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65);
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .gs-switch.is-on {
+            background: linear-gradient(180deg, color-mix(in srgb, var(--md-primary) 76%, #fff) 0%, color-mix(in srgb, var(--md-primary) 85%, #000) 100%);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .gs-switch-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #ffffff 0%, #cfd8dc 100%);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+            transition: transform 0.15s ease;
+        }
+
+        .gs-switch.is-on .gs-switch-knob {
+            transform: translateX(20px);
+        }
+
+        /* Area fitur Aim saat saklar dalam kondisi OFF: menggelap dan tidak bisa dipencet */
+        .gs-aim-controls.is-disabled {
+            opacity: 0.35;
+            filter: grayscale(0.45) brightness(0.75);
+            pointer-events: none;
+        }
+
+        /* Swatch warna template crosshair */
+        .gs-color-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .gs-color-swatch.active {
+            transform: scale(1.14);
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(var(--pr), 0.45);
+        }
+
+        /* Overlay crosshair di tengah layar saat diaktifkan */
+        #screenCrosshairOverlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 30;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #screenCrosshairOverlay.visible {
+            display: flex;
+        }
+
+        /* Kartu lipat accordion khusus tab Thermal */
+        .gs-accordion-content {
+            display: none;
+            padding-top: 8px;
+        }
+
+        .gs-accordion-content.open {
+            display: block;
+        }
+    
+        #gameSpaceContainer.dock-l { left: 10px; transform: translateY(-50%); }
+        #gameSpaceContainer.dock-r { left: auto; right: 10px; transform: translateY(-50%); }
+        #gameSpaceContainer.dock-l.is-closed { transform: translate(calc(-100% - 24px), -50%); }
+        #gameSpaceContainer.dock-r.is-closed { transform: translate(calc(100% + 24px), -50%); }
+        #gameSpaceContainer.is-closed { transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.4, 0, 1, 1); }
+        #gameSpaceContainer.no-anim { transition: none !important; }
+        .fov-card { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:8px 10px; border-radius:14px; background:var(--md-surface-container); border:2px solid transparent; cursor:pointer; text-align:left; color:var(--md-on-surface); }
+        .fov-card.sel { border-color:rgb(var(--pr)); background:rgba(var(--pr), 0.12); }
+        .fov-pv { display:inline-flex; align-items:baseline; gap:4px; padding:5px 10px; color:#fff; line-height:1; white-space:nowrap; }
+        .fov-pv b { font-size:13px; font-weight:800; min-width:1.6em; text-align:left; }
+        .fov-pv small { font-size:7.5px; font-weight:700; color:#9aa0a6; }
+        .fov-pv i { width:1px; height:11px; background:rgba(255,255,255,.2); align-self:center; margin:0 3px; }
+        .fov-s0 { background:linear-gradient(#3c4044,#0c0d0f); border-radius:11px; border:1px solid rgba(0,0,0,.8); box-shadow:0 3px 0 #000, 0 5px 7px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.22); margin-bottom:3px; }
+        .fov-card:has(.fov-s4) { flex-wrap:wrap; }
+        .fov-card .fov-s4 { flex:1 1 100%; justify-content:center; }
+        .fov-s4 { background:rgba(24,26,32,.88); border-radius:999px; padding:5px 10px; gap:5px; font-size:10px; border:1px solid rgba(255,255,255,.15); }
+        .fov-s4 b { font-size:10.5px; font-weight:800; min-width:0; }
+        .fov-s4 small { font-size:9px; color:#9aa0a6; }
+        .fov-s4 .acc { color:rgb(var(--pr)); margin-right:2px; }
+        .fov-s4 em { display:inline-block; width:18px; height:4px; border-radius:2px; background:rgba(255,255,255,.2); align-self:center; overflow:hidden; font-style:normal; }
+        .fov-s4 em s { display:block; height:100%; width:50%; background:rgb(var(--pr)); border-radius:2px; text-decoration:none; }
+        .fov-dot { width:6px; height:6px; border-radius:50%; background:rgb(var(--pr)); align-self:center; }
+        .fov-s4 u { text-decoration:none; }
+        #gsToast { position: fixed; left: 50%; bottom: 14px; transform: translate(-50%, 16px); background: var(--md-surface-container-highest); color: var(--md-on-surface); border-radius: 12px; padding: 7px 12px; font: 600 11px system-ui; opacity: 0; pointer-events: none; transition: .2s; z-index: 80; max-width: 80vw; }
+        #gsToast.show { opacity: 1; transform: translate(-50%, 0); }
+        .gs-feature-box.busy, .gs-pill-btn.busy { opacity: .55; }
+
+        /* ===== Restyle Game Space: permukaan matte bersarang + 1 aksen periwinkle; 3D kapsul hanya untuk kontrol ===== */
+        :root {
+            --pr: 166, 183, 255;
+            --md-primary: #A6B7FF;
+            --md-on-primary: #1A2252;
+            --md-primary-container: #343D5C;
+            --md-on-surface: #ECEEF6;
+            --md-on-surface-variant: #A3A8BA;
+            --md-surface-container: #232631;
+            --md-surface-container-high: #2A2E3A;
+            --md-surface-container-highest: #2A2E3A;
+            --md-outline-variant: rgba(255, 255, 255, 0.08);
+            --gs-root: #121317; --gs-card: #1B1D24; --gs-sub: #232631; --gs-line: rgba(255,255,255,0.08);
+            --cap-grad: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(0,0,0,0.12) 100%);
+            --cap-3d: inset 1.5px 1.5px 0 rgba(255,255,255,0.22), inset -2px -2px 0 rgba(0,0,0,0.40), 0 4px 6px rgba(0,0,0,0.45);
+        }
+        .gs-nav-rail { background: var(--gs-root); border: 1px solid var(--gs-line); border-radius: 28px; box-shadow: none; }
+        #gameSpaceMainCard { background: var(--gs-card); border: 1px solid var(--gs-line); border-radius: 28px; box-shadow: none; }
+        .gs-surface-block { background: var(--gs-sub); border: 1px solid var(--gs-line); border-radius: 24px; box-shadow: none; }
+        .gs-surface-block .rounded-2xl { border-radius: 24px; }
+        /* kapsul 3D: tombol */
+        .gs-nav-btn, .gs-feature-box, .gs-status-chip {
+            border-radius: 999px; border: 0; background: var(--gs-sub) var(--cap-grad); box-shadow: var(--cap-3d);
+        }
+        .gs-nav-btn { width: 50px; height: 50px; }
+        .gs-nav-btn:hover, .gs-feature-box:hover { background: var(--gs-sub) var(--cap-grad); }
+        .gs-nav-btn:active, .gs-feature-box:active, .gs-status-chip:active, .gs-pill-btn:active {
+            transform: translateY(1px); box-shadow: inset 2px 2px 0 rgba(0,0,0,0.40), inset -1.5px -1.5px 0 rgba(255,255,255,0.12), 0 1px 2px rgba(0,0,0,0.4);
+        }
+        .gs-nav-btn.active, .gs-nav-btn[aria-selected="true"], .gs-nav-btn.is-active {
+            color: var(--md-on-primary); background: var(--md-primary) var(--cap-grad); box-shadow: var(--cap-3d);
+        }
+        .gs-feature-box { padding-left: 14px; padding-right: 14px; }
+        .gs-feature-box.active { background: var(--md-primary-container) var(--cap-grad); border: 0; box-shadow: var(--cap-3d); }
+        .gs-status-chip { color: var(--md-on-surface-variant); }
+        .gs-status-chip.is-active { background: var(--md-primary-container) var(--cap-grad); color: var(--md-primary); border: 0; box-shadow: var(--cap-3d); }
+        /* segmented: trek datar cekung, pil aktif 3D */
+        .gs-pill-track { background: var(--gs-root); border: 1px solid var(--gs-line); border-radius: 999px; box-shadow: none; padding: 3px; }
+        .gs-pill-btn { border: 0; color: var(--md-on-surface-variant); }
+        .gs-pill-btn.active { color: var(--md-on-primary); background: var(--md-primary) var(--cap-grad); border: 0; box-shadow: var(--cap-3d); }
+        /* slider: trek datar, thumb kapsul 3D */
+        .gs-slider-track { background: var(--gs-root); border: 1px solid var(--gs-line); box-shadow: none; }
+        .gs-slider-fill { background: var(--md-primary); box-shadow: none; }
+        .gs-slider-thumb { width: 22px; height: 22px; border-radius: 999px; border: 0; transform: translate(-50%, -50%);
+            background: #E8ECFF var(--cap-grad); box-shadow: var(--cap-3d); }
+        /* saklar: knob kapsul 3D */
+        .gs-switch { background: var(--gs-root); border: 1px solid var(--gs-line); box-shadow: none; }
+        .gs-switch.is-on { background: var(--md-primary-container); border-color: var(--gs-line); }
+        .gs-switch-knob { background: #E8ECFF var(--cap-grad); box-shadow: var(--cap-3d); }
+        .gs-switch.is-on .gs-switch-knob { background: var(--md-primary) var(--cap-grad); }
+        /* gauge */
+        .gs-gauge { position: relative; background: var(--gs-card) !important; border: 1px solid var(--gs-line); }
+        .gs-arc-lbl { background: #343D5C !important; color: #C9D3FF !important; }
+        .fov-card { border-radius: 20px; background: var(--gs-card); border: 1px solid var(--gs-line); }
+        .fov-card.sel { border-color: var(--md-primary); background: var(--md-primary-container); }
+        .fov-s0 { box-shadow: var(--cap-3d); }
+        #fpsOvView button[id=fovBack] { background: var(--gs-sub) var(--cap-grad) !important; border-radius: 999px; box-shadow: var(--cap-3d); }
+    </style>
+</head>
+<body>
+    <!-- Wadah utama Game Space -->
+    <div id="gsToast"></div>
+    <div id="gameSpaceContainer" class="is-closed dock-l" role="dialog" aria-label="Game Space">
+        <!-- Rail tab di sebelah kiri -->
+        <nav class="gs-nav-rail" aria-label="Navigasi Tab">
+            <button id="tabBtnFitur" type="button" class="gs-nav-btn active" data-tab="fitur" title="Fitur">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                </svg>
+                <span class="text-[9.5px] font-semibold">Fitur</span>
+            </button>
+
+            <button id="tabBtnCrosshair" type="button" class="gs-nav-btn" data-tab="crosshair" title="Croshair">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="7"></circle>
+                    <line x1="12" y1="2" x2="12" y2="6"></line>
+                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                    <line x1="2" y1="12" x2="6" y2="12"></line>
+                    <line x1="18" y1="12" x2="22" y2="12"></line>
+                </svg>
+                <span class="text-[9.5px] font-semibold">Croshair</span>
+            </button>
+
+            <button id="tabBtnThermal" type="button" class="gs-nav-btn" data-tab="thermal" title="Thermal">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                </svg>
+                <span class="text-[9.5px] font-semibold">Thermal</span>
+            </button>
+
+        </nav>
+
+        <!-- Kartu utama Game Space -->
+        <section id="gameSpaceMainCard">
+            <!-- Header kartu yang dapat di-drag -->
+            <div id="cardDragHeader" class="flex items-center justify-between gap-2 pb-2 mb-2 border-b cursor-grab active:cursor-grabbing" style="border-color: var(--md-outline-variant);">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-lg" style="background: var(--md-primary-container); color: var(--md-primary);">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+                            <path d="M7 12h4"></path>
+                            <path d="M9 10v4"></path>
+                            <circle cx="15.5" cy="11" r="1"></circle>
+                            <circle cx="17.5" cy="13" r="1"></circle>
+                        </svg>
+                    </span>
+                    <span class="text-xs font-bold tracking-tight truncate">Game Space</span>
+                </div>
+            </div>
+            <!-- Baris status atas (disembunyikan otomatis saat di tab Crosshair & Thermal) -->
+            <div id="statusBarRow" class="flex items-center justify-between gap-1.5 mb-2.5">
+                <!-- Info baterai + jam (hanya di tab Fitur, dengan ikon baterai halus seperti referensi) -->
+                <div id="batteryClockGroup" class="flex items-center gap-1.5 text-[10.5px] font-semibold" style="color: var(--md-on-surface-variant);">
+                    <span id="batteryIconText" class="inline-flex items-center gap-1" style="color: var(--md-primary);">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                            <rect x="2" y="6.5" width="17.5" height="11" rx="3.2" stroke="currentColor" stroke-width="1.8"></rect>
+                            <path d="M21.5 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                            <rect x="4.3" y="8.8" width="12.8" height="6.4" rx="1.6" fill="currentColor"></rect>
+                        </svg>
+                        <span id="batteryPercentText">94%</span>
+                    </span>
+                    <span class="opacity-50">•</span>
+                    <span id="clockText">20:03</span>
+                </div>
+
+                <!-- Tombol pill FPS (perekam waktu menit:detik) & PACING -->
+                <div id="topActionChips" class="flex items-center gap-1.5 ml-auto">
+                    <button id="btnFpsRecorder" type="button" class="gs-status-chip" title="Rekam FPS">
+                        <span id="fpsRecordDot" class="gs-chip-dot"></span>
+                        <span id="fpsRecordLabel">FPS</span>
+                    </button>
+
+                    <button id="btnPacingToggle" type="button" class="gs-status-chip is-active" title="Mode Pacing">
+                        <span class="gs-chip-dot"></span>
+                        <span>PACING</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= TAB 1: FITUR ================= -->
+            <div id="panelTabFitur" class="gs-tab-panel space-y-2">
+                <!-- Baris Frame rate & FPS di atas (seperti referensi), lalu grid 2 kolom CPU & GPU di bawah -->
+                <div class="gs-surface-block space-y-2">
+                    <div class="flex items-center justify-between px-1 py-0.5">
+                        <div class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4" style="color: var(--md-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m12 14 4-4"></path>
+                                <path d="M3.34 19a10 10 0 1 1 17.32 0"></path>
+                            </svg>
+                            <span class="text-[11px] font-bold" style="color: var(--md-on-surface);">Frame rate</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-[9.5px] font-bold uppercase tracking-wider" style="color: var(--md-on-surface-variant);">FPS</span>
+                            <span id="fpsValueText" class="text-base font-extrabold leading-none" style="color: var(--md-primary);">118</span>
+                        </div>
+                    </div>
+
+                    <!-- Grid 2 kolom meteran melengkung CPU & GPU seperti referensi -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <!-- CPU Arc (240 derajat, r=34, panjang busur = 240/360 * 2 * pi * 34 = 142.42) -->
+                        <div class="gs-gauge relative py-2 px-2 rounded-2xl flex flex-col items-center justify-center">
+                            <svg class="w-24 h-16 overflow-visible" viewBox="0 0 96 76">
+                                <path d="M 17.09 46.28 A 32 32 0 1 1 78.91 46.28" fill="none" stroke="#2A2E3A" stroke-width="11" stroke-linecap="round"></path>
+                                <path id="cpuArcPath" d="M 17.09 46.28 A 32 32 0 1 1 78.91 46.28" fill="none" stroke="var(--md-primary)" stroke-width="11" stroke-linecap="round" stroke-dasharray="117.29" stroke-dashoffset="42.7"></path>
+                            </svg>
+                            <div class="-mt-9 flex flex-col items-center">
+                                <div class="flex items-baseline gap-0.5">
+                                    <span id="cpuValueText" class="text-sm font-extrabold leading-none">70</span>
+                                    <span class="text-[9.5px] font-semibold" style="color: var(--md-on-surface-variant);">%</span>
+                                </div>
+                                <span class="gs-arc-lbl mt-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-wide">CPU</span>
+                            </div>
+                        </div>
+
+                        <!-- GPU Arc (240 derajat, r=34, panjang busur = 142.42) -->
+                        <div class="gs-gauge relative py-2 px-2 rounded-2xl flex flex-col items-center justify-center">
+                            <svg class="w-24 h-16 overflow-visible" viewBox="0 0 96 76">
+                                <path d="M 17.09 46.28 A 32 32 0 1 1 78.91 46.28" fill="none" stroke="#2A2E3A" stroke-width="11" stroke-linecap="round"></path>
+                                <path id="gpuArcPath" d="M 17.09 46.28 A 32 32 0 1 1 78.91 46.28" fill="none" stroke="#8C9CE6" stroke-width="11" stroke-linecap="round" stroke-dasharray="117.29" stroke-dashoffset="59.8"></path>
+                            </svg>
+                            <div class="-mt-9 flex flex-col items-center">
+                                <div class="flex items-baseline gap-0.5">
+                                    <span id="gpuValueText" class="text-sm font-extrabold leading-none">58</span>
+                                    <span class="text-[9.5px] font-semibold" style="color: var(--md-on-surface-variant);">%</span>
+                                </div>
+                                <span class="gs-arc-lbl mt-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-wide">GPU</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pilihan Mode Performa (1 warna konsisten saat aktif) -->
+                <div class="gs-pill-track grid-cols-3" role="group" aria-label="Mode Performa">
+                    <button type="button" class="gs-pill-btn" data-mode-key="saver">Hemat</button>
+                    <button type="button" class="gs-pill-btn" data-mode-key="balanced">Seimbang</button>
+                    <button type="button" class="gs-pill-btn active" data-mode-key="performance">Performa</button>
+                </div>
+
+                <!-- Pilihan Refresh Rate di bawah mode & di atas slider (hanya angka 60, 90, 120) -->
+                <div class="gs-pill-track grid-cols-3" role="group" aria-label="Refresh Rate">
+                    <button type="button" class="gs-pill-btn" data-hz-value="60">60</button>
+                    <button type="button" class="gs-pill-btn" data-hz-value="90">90</button>
+                    <button type="button" class="gs-pill-btn active" data-hz-value="120">120</button>
+                </div>
+
+                <!-- Slider Kecerahan & Volume (tebal seperti contoh) -->
+                <div class="gs-surface-block space-y-2">
+                    <div>
+                        <div class="flex items-center justify-between text-[10px] font-semibold mb-0.5">
+                            <span style="color: var(--md-on-surface-variant);">Kecerahan</span>
+                            <span id="brightnessLabel">75%</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="shrink-0 flex items-center justify-center" style="color: var(--md-primary);" aria-hidden="true">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="4"></circle>
+                                    <path d="M12 2v2"></path>
+                                    <path d="M12 20v2"></path>
+                                    <path d="m4.93 4.93 1.41 1.41"></path>
+                                    <path d="m17.66 17.66 1.41 1.41"></path>
+                                    <path d="M2 12h2"></path>
+                                    <path d="M20 12h2"></path>
+                                    <path d="m6.34 17.66-1.41 1.41"></path>
+                                    <path d="m19.07 4.93-1.41 1.41"></path>
+                                </svg>
+                            </span>
+                            <div id="brightnessSliderWrap" class="gs-slider-wrap flex-1" data-slider="brightness">
+                                <div class="gs-slider-track">
+                                    <div id="brightnessFill" class="gs-slider-fill" style="width: 75%;"></div>
+                                </div>
+                                <div id="brightnessThumb" class="gs-slider-thumb" style="left: 75%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between text-[10px] font-semibold mb-0.5">
+                            <span style="color: var(--md-on-surface-variant);">Volume</span>
+                            <span id="volumeLabel">65%</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="shrink-0 flex items-center justify-center" style="color: var(--md-primary);" aria-hidden="true">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                                </svg>
+                            </span>
+                            <div id="volumeSliderWrap" class="gs-slider-wrap flex-1" data-slider="volume">
+                                <div class="gs-slider-track">
+                                    <div id="volumeFill" class="gs-slider-fill" style="width: 65%;"></div>
+                                </div>
+                                <div id="volumeThumb" class="gs-slider-thumb" style="left: 65%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid 2 kolom ke samping: tab berikutnya turun ke bawah sejajar -->
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button id="boxFeatureDnd" type="button" class="gs-feature-box px-2.5 py-2 flex items-center gap-2 text-left cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" style="color: var(--md-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <line x1="8" y1="12" x2="16" y2="12"></line>
+                        </svg>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold leading-tight truncate">DND</div>
+                        </div>
+                    </button>
+
+                    <button id="boxFeatureBoost" type="button" class="gs-feature-box px-2.5 py-2 flex items-center gap-2 text-left cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" style="color: var(--md-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path>
+                        </svg>
+                        <div class="min-w-0"><div class="text-[11px] font-bold leading-tight truncate">RAM Cleaner</div></div>
+                    </button>
+
+                    <button id="boxFeatureFov" type="button" class="gs-feature-box px-2.5 py-2 flex items-center gap-2 text-left cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" style="color: var(--md-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="6" width="18" height="12" rx="3"></rect><path d="M7 14v-4l2 2 2-2v4"></path><path d="M15 10h2.5M15 14h1.5"></path>
+                        </svg>
+                        <div class="min-w-0"><div class="text-[11px] font-bold leading-tight truncate">Overlay FPS</div></div>
+                    </button>
+
+                    <button id="boxFeatureFpsgo" type="button" class="gs-feature-box px-2.5 py-2 flex items-center gap-2 text-left cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" style="color: var(--md-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 14 4-4"></path>
+                            <path d="M3.34 19a10 10 0 1 1 17.32 0"></path>
+                        </svg>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold leading-tight truncate">FPSGO</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= SUBMENU: OVERLAY FPS ================= -->
+            <div id="fpsOvView" class="gs-tab-panel hidden space-y-2">
+                <div class="flex items-center justify-between gap-2 gs-surface-block px-2 py-1.5">
+                    <button id="fovBack" type="button" class="w-7 h-7 rounded-full text-xs font-bold cursor-pointer flex items-center justify-center shrink-0" style="background: var(--md-surface-container-highest);" aria-label="Kembali ke Game Space">&lt;</button>
+                    <span class="text-[11px] font-bold" style="flex:1;min-width:0;">Overlay FPS</span>
+                    <button id="fovSwitch" type="button" class="gs-switch" role="switch" aria-checked="false" aria-label="Saklar Overlay FPS"><span class="gs-switch-knob"></span></button>
+                </div>
+                <div class="gs-surface-block">
+                    <div class="text-[10px] font-semibold mb-1" style="color: var(--md-on-surface-variant);">Tampilan</div>
+                    <div id="fovStyles" style="display:flex;flex-direction:column;gap:6px;"></div>
+                </div>
+                <div class="gs-surface-block space-y-2">
+                    <div class="text-[10px] font-semibold" style="color: var(--md-on-surface-variant);">Tampilkan di chip (ukuran menyesuaikan isi)</div>
+                    <div id="fovMetrics" style="display:flex;flex-wrap:wrap;gap:6px;">
+                        <button type="button" class="gs-pill-btn fov-m" data-fov-m="1">FPS</button>
+                        <button type="button" class="gs-pill-btn fov-m" data-fov-m="2">CPU %</button>
+                        <button type="button" class="gs-pill-btn fov-m" data-fov-m="4">GPU %</button>
+                        <button type="button" class="gs-pill-btn fov-m" data-fov-m="8">Baterai</button>
+                        <button type="button" class="gs-pill-btn fov-m" data-fov-m="16">Suhu</button>
+                    </div>
+                    <div class="text-[10px] font-semibold" style="color: var(--md-on-surface-variant);">Posisi: geser chip langsung di layar</div>
+                    <div class="gs-pill-track grid-cols-2" role="group" aria-label="Posisi">
+                        <button type="button" class="gs-pill-btn" id="fovLock">Kunci posisi</button>
+                        <button type="button" class="gs-pill-btn" id="fovReset">Reset posisi</button>
+                    </div>
+                    <div class="text-[10px] font-semibold" style="color: var(--md-on-surface-variant);">Ukuran</div>
+                    <div class="gs-pill-track grid-cols-3" role="group" aria-label="Ukuran">
+                        <button type="button" class="gs-pill-btn" data-fov-size="0">Kecil</button>
+                        <button type="button" class="gs-pill-btn" data-fov-size="1">Sedang</button>
+                        <button type="button" class="gs-pill-btn" data-fov-size="2">Besar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 2: CROSSHAIR ================= -->
+            <div id="panelTabCrosshair" class="gs-tab-panel hidden space-y-2">
+                <!-- Saklar On/Off di atas sebelum fitur penggeser -->
+                <div class="flex items-center justify-between gap-2 gs-surface-block px-3 py-2">
+                    <span class="text-[11px] font-bold" style="color: var(--md-on-surface);">Croshair</span>
+                    <button id="btnToggleCrosshairScreen" type="button" class="gs-switch is-on" role="switch" aria-checked="true" aria-label="Saklar Croshair">
+                        <span class="gs-switch-knob"></span>
+                    </button>
+                </div>
+
+                <!-- Seluruh kontrol di bawah saklar: menggelap dan terkunci saat saklar OFF -->
+                <div id="aimControlsGroup" class="gs-aim-controls space-y-2">
+                    <!-- Baris navigasi: < di ujung kiri, nama crosshair yang sedang dipakai di tengah, > di ujung kanan -->
+                    <div class="flex items-center justify-between gap-2 gs-surface-block px-2 py-1.5">
+                        <button id="btnPrevCrosshair" type="button" class="w-7 h-7 rounded-full text-xs font-bold cursor-pointer flex items-center justify-center shrink-0" style="background: var(--md-surface-container-highest);" aria-label="Croshair Sebelumnya">&lt;</button>
+                        <span id="activeCrosshairNameLabel" class="text-[11px] font-bold tracking-wide text-center truncate" style="color: var(--md-primary);">Plus</span>
+                        <button id="btnNextCrosshair" type="button" class="w-7 h-7 rounded-full text-xs font-bold cursor-pointer flex items-center justify-center shrink-0" style="background: var(--md-surface-container-highest);" aria-label="Croshair Berikutnya">&gt;</button>
+                    </div>
+
+                    <!-- Strip ikon gambar crosshair yang bisa di-swipe kanan-kiri -->
+                    <div id="crosshairIconStrip" class="gs-crosshair-strip" aria-label="Pilihan Gambar Croshair"></div>
+
+                    <!-- Kotak pratinjau crosshair yang diperbesar -->
+                    <div id="crosshairPreviewBox" class="gs-preview-box">
+                        <div id="crosshairPreviewGlyph"></div>
+                    </div>
+
+                    <!-- Pengaturan Ukuran, Keterlihatan, Posisi, dan Template Warna -->
+                    <div class="gs-surface-block space-y-2">
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] font-semibold mb-0.5">
+                                <span style="color: var(--md-on-surface-variant);">Ukuran</span>
+                                <span id="crosshairSizeLabel">28px</span>
+                            </div>
+                            <div id="crosshairSizeSliderWrap" class="gs-slider-wrap" data-slider="crosshairSize">
+                                <div class="gs-slider-track">
+                                    <div id="crosshairSizeFill" class="gs-slider-fill" style="width: 30%;"></div>
+                                </div>
+                                <div id="crosshairSizeThumb" class="gs-slider-thumb" style="left: 30%;"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] font-semibold mb-0.5">
+                                <span style="color: var(--md-on-surface-variant);">Keterlihatan</span>
+                                <span id="crosshairOpacityLabel">95%</span>
+                            </div>
+                            <div id="crosshairOpacitySliderWrap" class="gs-slider-wrap" data-slider="crosshairOpacity">
+                                <div class="gs-slider-track">
+                                    <div id="crosshairOpacityFill" class="gs-slider-fill" style="width: 94%;"></div>
+                                </div>
+                                <div id="crosshairOpacityThumb" class="gs-slider-thumb" style="left: 94%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Menu atur posisi croshair (atas / bawah / kiri / kanan) di atas tab pemilihan warna -->
+                    <div class="gs-surface-block">
+                        <div class="flex items-center justify-between text-[10px] font-semibold mb-1.5">
+                            <span style="color: var(--md-on-surface-variant);">Posisi Croshair</span>
+                            <span id="crosshairPosLabel" style="color: var(--md-primary);">X: 0 • Y: 0</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <button id="btnPosLeft" type="button" class="gs-feature-box flex-1 py-1.5 text-center text-xs font-bold cursor-pointer" title="Geser ke Kiri">&larr;</button>
+                            <button id="btnPosUp" type="button" class="gs-feature-box flex-1 py-1.5 text-center text-xs font-bold cursor-pointer" title="Geser ke Atas">&uarr;</button>
+                            <button id="btnPosDown" type="button" class="gs-feature-box flex-1 py-1.5 text-center text-xs font-bold cursor-pointer" title="Geser ke Bawah">&darr;</button>
+                            <button id="btnPosRight" type="button" class="gs-feature-box flex-1 py-1.5 text-center text-xs font-bold cursor-pointer" title="Geser ke Kanan">&rarr;</button>
+                        </div>
+                    </div>
+
+                    <!-- Template pilihan warna crosshair -->
+                    <div class="gs-surface-block">
+                        <div class="flex items-center justify-between text-[10px] font-semibold mb-1.5">
+                            <span style="color: var(--md-on-surface-variant);">Warna Croshair</span>
+                            <span id="crosshairColorHexLabel" style="color: var(--md-primary);">#A6B7FF</span>
+                        </div>
+                        <div id="crosshairColorPalette" class="flex items-center justify-between gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 3: THERMAL (KHUSUS TERMAL SAJA) ================= -->
+            <div id="panelTabThermal" class="gs-tab-panel hidden space-y-2">
+                <!-- Indikator suhu dengan logo termometer, angka, dan satuan Celsius berdampingan di kiri dalam border 3D ringkas -->
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 gs-surface-block">
+                    <svg class="w-4 h-4 shrink-0" style="color: var(--md-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                    </svg>
+                    <span id="batteryTempValue" class="text-xs font-extrabold leading-none" style="color: var(--md-primary);">36.5°C</span>
+                </div>
+
+                <!-- Kartu lipat (accordion) khusus Thermal Management -->
+                <div class="gs-surface-block">
+                    <button id="thermalAccordionBtn" type="button" class="w-full flex items-center justify-between gap-2 text-left cursor-pointer py-0.5">
+                        <div>
+                            <div class="text-xs font-bold">Thermal Management</div>
+                        </div>
+                        <span id="thermalChevron" class="text-xs font-bold transition-transform duration-200" style="color: var(--md-primary);">▼</span>
+                    </button>
+
+                    <!-- Isi lipatan: pilihan Normal & Extreme seperti pemilihan mode -->
+                    <div id="thermalAccordionContent" class="gs-accordion-content">
+                        <div class="gs-pill-track grid-cols-2" role="group" aria-label="Mode Thermal">
+                            <button type="button" class="gs-pill-btn active" data-thermal-mode="normal">Normal</button>
+                            <button type="button" class="gs-pill-btn" data-thermal-mode="extreme">Extreme</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const CROSSHAIR_STYLES = [
+                { id: 'plus', name: 'Plus' },
+                { id: 'dot', name: 'Titik' },
+                { id: 'circle', name: 'Lingkaran' },
+                { id: 'cross', name: 'Silang' },
+                { id: 'tshape', name: 'T-Scope' },
+                { id: 'diamond', name: 'Berlian' },
+                { id: 'sniper', name: 'Sniper' }
+            ];
+
+            const CROSSHAIR_COLORS = [
+                '#A6B7FF',
+                '#22c55e',
+                '#ef4444',
+                '#facc15',
+                '#38bdf8',
+                '#f472b6',
+                '#ffffff'
+            ];
+
+            const MODES = {
+                saver: { fps: 60, cpu: 42, gpu: 35, temp: 34.8 },
+                balanced: { fps: 90, cpu: 58, gpu: 48, temp: 36.5 },
+                performance: { fps: 118, cpu: 70, gpu: 58, temp: 38.2 }
+            };
+
+            const state = {
+                isOpen: true,
+                dockSide: 'right',
+                activeTab: 'fitur',
+                mode: 'performance',
+                refreshRate: 120,
+                brightness: 75,
+                volume: 65,
+                fps: 0,
+                cpu: 0,
+                gpu: 0,
+                battery: 0,
+                batteryTemp: 0,
+                thermalMode: 'normal',
+                thermalOpen: false,
+                pacingActive: false,
+                fpsRecording: false,
+                fpsRecordSeconds: 0,
+                recStart: 0,
+                dnd: false,
+                boosted: false,
+                fpsgo: false,
+                crosshairEnabled: false,
+                crosshairIndex: 0,
+                crosshairSize: 28,
+                crosshairOpacity: 95,
+                crosshairColor: '#A6B7FF',
+                crosshairOffsetX: 0,
+                crosshairOffsetY: 0
+            };
+
+            const ACCS = {
+                lavender: ['166, 183, 255', '#1A2252'], mawar: ['244, 182, 204', '#4A1B2E'], ungu: ['201, 184, 255', '#2E1F66'],
+                biru: ['141, 180, 255', '#0B2A66'], jingga: ['255, 183, 124', '#4A2400'], hijau: ['155, 214, 160', '#0F3A1A']
+            };
+            function applyAcc(n) {
+                const a = ACCS[n] || ACCS.lavender;
+                document.documentElement.style.setProperty('--pr', a[0]);
+                document.documentElement.style.setProperty('--md-on-primary', a[1]);
+            }
+            let live = false, pid = 0, pend = {}, toastT = 0, xhT = 0, maxCpu = 1, maxGpu = 0, seenGpu = 1, gotFS = false;
+            const busy = {};
+            // Niat pengguna menang atas data status basi: tiap tap dicatat; status yang diambil sebelum tap / <8 dtk sesudahnya diabaikan.
+            const lock = {};
+            const touch = (k) => { lock[k] = Date.now(); };
+            const locked = (k, t0) => { const L = lock[k] || 0; return L > 0 && (Date.now() - L < 8000 || (t0 > 0 && L >= t0)); };
+            function toast(m) {
+                const t = document.getElementById('gsToast'); if (!t) return;
+                t.textContent = m; t.classList.add('show'); clearTimeout(toastT);
+                toastT = setTimeout(() => t.classList.remove('show'), 2200);
+            }
+            window.__spres = (id, r) => { const f = pend[id]; if (f) { delete pend[id]; f(String(r == null ? '' : r).trim()); } };
+            function run(c) {
+                return new Promise((res) => {
+                    const id = ++pid; pend[id] = res;
+                    setTimeout(() => { if (pend[id]) { delete pend[id]; res('ERR|waktu habis'); } }, 45000);
+                    try { SPB.run(id, c); } catch (e) { delete pend[id]; res('ERR|jembatan tidak ada'); }
+                });
+            }
+            const bad = (r) => /^ERR/.test(r);
+            function feat(name, on) { return run('feat ' + name + ' ' + (on ? 'on' : 'off')); }
+            function pushXh() {
+                if (!live) return;
+                clearTimeout(xhT);
+                xhT = setTimeout(() => {
+                    try {
+                        SPB.xh(JSON.stringify({ on: state.crosshairEnabled, i: state.crosshairIndex, id: CROSSHAIR_STYLES[state.crosshairIndex].id,
+                            s: state.crosshairSize, a: state.crosshairOpacity, c: state.crosshairColor, x: state.crosshairOffsetX, y: state.crosshairOffsetY }));
+                    } catch (e) { }
+                }, 90);
+            }
+            let sliderT = {};
+            function pushSlider(key) {
+                if (!live || (key !== 'brightness' && key !== 'volume')) return;
+                clearTimeout(sliderT[key]);
+                sliderT[key] = setTimeout(() => {
+                    try {
+                        if (key === 'brightness') SPB.bright(Math.round(state.brightness * 2.55));
+                        else SPB.vol(state.volume);
+                    } catch (e) { }
+                }, 110);
+            }
+            function closeP() {
+                const c = document.getElementById('gameSpaceContainer');
+                if (c) c.classList.add('is-closed');
+                live = false;
+                setTimeout(() => { try { SPB.close(); } catch (e) { } }, 200);
+            }
+
+            function setText(id, text) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            }
+
+            function updateClock() {
+                try {
+                    const now = new Date();
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const mm = String(now.getMinutes()).padStart(2, '0');
+                    setText('clockText', `${hh}:${mm}`);
+                } catch (_) {
+                    // Abaikan jika gagal membaca waktu sistem
+                }
+            }
+
+            function formatTimer(totalSec) {
+                const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+                const secs = String(totalSec % 60).padStart(2, '0');
+                return `${mins}:${secs}`;
+            }
+
+            function syncFpsRecorderUI() {
+                const btn = document.getElementById('btnFpsRecorder');
+                const dot = document.getElementById('fpsRecordDot');
+                if (btn) btn.classList.toggle('is-active', state.fpsRecording);
+                if (dot) dot.classList.toggle('blinking', state.fpsRecording);
+                setText('fpsRecordLabel', state.fpsRecording ? formatTimer(state.fpsRecordSeconds) : 'FPS');
+            }
+
+            function renderMeters() {
+                setText('fpsValueText', state.fps > 0 ? String(state.fps) : '--');
+                setText('cpuValueText', String(state.cpu));
+                if (!document.getElementById('fpsOvView').classList.contains('hidden')) fovLive();
+                setText('gpuValueText', String(state.gpu));
+                setText('batteryTempValue', state.batteryTemp > 0 ? `${state.batteryTemp.toFixed(1)}°C` : '--');
+                const statusLabel = state.batteryTemp >= 45 ? 'PANAS' : (state.batteryTemp >= 39 ? 'HANGAT' : 'ADEM');
+                setText('thermalBadgeStatus', `${state.battery}% • ${statusLabel}`);
+                setText('batteryPercentText', `${state.battery}%`);
+
+                const arcLength = 117.29;
+                const cpuRatio = Math.max(0, Math.min(1, state.cpu / 100));
+                const gpuRatio = Math.max(0, Math.min(1, state.gpu / 100));
+                const cpuArc = document.getElementById('cpuArcPath');
+                const gpuArc = document.getElementById('gpuArcPath');
+                if (cpuArc) {
+                    cpuArc.setAttribute('stroke-dasharray', String(arcLength));
+                    cpuArc.setAttribute('stroke-dashoffset', String(arcLength * (1 - cpuRatio)));
+                }
+                if (gpuArc) {
+                    gpuArc.setAttribute('stroke-dasharray', String(arcLength));
+                    gpuArc.setAttribute('stroke-dashoffset', String(arcLength * (1 - gpuRatio)));
+                }
+            }
+
+            function syncSlidersUI() {
+                const sliders = [
+                    { key: 'brightness', min: 10, max: 100, val: state.brightness, suffix: '%', fillId: 'brightnessFill', thumbId: 'brightnessThumb', labelId: 'brightnessLabel' },
+                    { key: 'volume', min: 0, max: 100, val: state.volume, suffix: '%', fillId: 'volumeFill', thumbId: 'volumeThumb', labelId: 'volumeLabel' },
+                    { key: 'crosshairSize', min: 14, max: 56, val: state.crosshairSize, suffix: 'px', fillId: 'crosshairSizeFill', thumbId: 'crosshairSizeThumb', labelId: 'crosshairSizeLabel' },
+                    { key: 'crosshairOpacity', min: 15, max: 100, val: state.crosshairOpacity, suffix: '%', fillId: 'crosshairOpacityFill', thumbId: 'crosshairOpacityThumb', labelId: 'crosshairOpacityLabel' }
+                ];
+
+                sliders.forEach((s) => {
+                    const pct = ((s.val - s.min) / (s.max - s.min)) * 100;
+                    const clamped = Math.max(0, Math.min(100, pct));
+                    const fillEl = document.getElementById(s.fillId);
+                    const thumbEl = document.getElementById(s.thumbId);
+                    if (fillEl) fillEl.style.width = `${clamped}%`;
+                    if (thumbEl) thumbEl.style.left = `${clamped}%`;
+                    setText(s.labelId, `${Math.round(s.val)}${s.suffix}`);
+                });
+            }
+
+            function getCrosshairMarkup(styleId, size, color, opacity) {
+                const alpha = Math.max(0.15, Math.min(1, opacity / 100));
+                const s = Math.max(14, size);
+                const half = s / 2;
+                const strokeW = Math.max(1.6, s * 0.08);
+
+                let inner = '';
+                switch (styleId) {
+                    case 'dot':
+                        inner = `<circle cx="${half}" cy="${half}" r="${Math.max(2.4, s * 0.13)}" fill="${color}" />`;
+                        break;
+                    case 'circle':
+                        inner = `<circle cx="${half}" cy="${half}" r="${half * 0.62}" fill="none" stroke="${color}" stroke-width="${strokeW}" />
+                                 <circle cx="${half}" cy="${half}" r="${Math.max(1.5, s * 0.06)}" fill="${color}" />`;
+                        break;
+                    case 'cross':
+                        inner = `<line x1="${half * 0.35}" y1="${half * 0.35}" x2="${s - half * 0.35}" y2="${s - half * 0.35}" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round" />
+                                 <line x1="${s - half * 0.35}" y1="${half * 0.35}" x2="${half * 0.35}" y2="${s - half * 0.35}" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round" />`;
+                        break;
+                    case 'tshape':
+                        inner = `<line x1="${half * 0.25}" y1="${half * 0.55}" x2="${s - half * 0.25}" y2="${half * 0.55}" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round" />
+                                 <line x1="${half}" y1="${half * 0.55}" x2="${half}" y2="${s - half * 0.2}" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round" />`;
+                        break;
+                    case 'diamond':
+                        inner = `<polygon points="${half},${half * 0.25} ${s - half * 0.25},${half} ${half},${s - half * 0.25} ${half * 0.25},${half}" fill="none" stroke="${color}" stroke-width="${strokeW}" />`;
+                        break;
+                    case 'sniper':
+                        inner = `<circle cx="${half}" cy="${half}" r="${half * 0.68}" fill="none" stroke="${color}" stroke-width="${strokeW * 0.85}" />
+                                 <line x1="0" y1="${half}" x2="${s}" y2="${half}" stroke="${color}" stroke-width="${strokeW * 0.75}" />
+                                 <line x1="${half}" y1="0" x2="${half}" y2="${s}" stroke="${color}" stroke-width="${strokeW * 0.75}" />`;
+                        break;
+                    case 'plus':
+                    default:
+                        inner = `<line x1="${half}" y1="${half * 0.2}" x2="${half}" y2="${half * 0.75}" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round" />
+                                 <line x1="${half}" y1="${s - half * 0.75}" x2="${half}" y2="${s - half * 0.2}" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round" />
+                                 <line x1="${half * 0.2}" y1="${half}" x2="${half * 0.75}" y2="${half}" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round" />
+                                 <line x1="${s - half * 0.75}" y1="${half}" x2="${s - half * 0.2}" y2="${half}" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round" />`;
+                        break;
+                }
+
+                return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="opacity:${alpha}; display:block;">${inner}</svg>`;
+            }
+
+            function renderCrosshairIconStrip() {
+                const strip = document.getElementById('crosshairIconStrip');
+                if (!strip) return;
+
+                strip.innerHTML = '';
+                CROSSHAIR_STYLES.forEach((item, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'gs-crosshair-item' + (idx === state.crosshairIndex ? ' active' : '');
+                    btn.title = item.name;
+                    btn.innerHTML = getCrosshairMarkup(item.id, 24, idx === state.crosshairIndex ? state.crosshairColor : '#cfd8dc', 95);
+                    btn.addEventListener('click', () => {
+                        state.crosshairIndex = idx;
+                        renderCrosshairAll();
+                    });
+                    strip.appendChild(btn);
+                });
+            }
+
+            function renderCrosshairColorPalette() {
+                const palette = document.getElementById('crosshairColorPalette');
+                if (!palette) return;
+
+                setText('crosshairColorHexLabel', state.crosshairColor.toUpperCase());
+                palette.innerHTML = '';
+                CROSSHAIR_COLORS.forEach((hex) => {
+                    const sw = document.createElement('button');
+                    sw.type = 'button';
+                    sw.className = 'gs-color-swatch' + (state.crosshairColor.toLowerCase() === hex.toLowerCase() ? ' active' : '');
+                    sw.style.backgroundColor = hex;
+                    sw.title = hex;
+                    sw.addEventListener('click', () => {
+                        state.crosshairColor = hex;
+                        renderCrosshairAll();
+                    });
+                    palette.appendChild(sw);
+                });
+            }
+
+            function renderCrosshairAll() {
+                const activeStyle = CROSSHAIR_STYLES[state.crosshairIndex] || CROSSHAIR_STYLES[0];
+                const markup = getCrosshairMarkup(activeStyle.id, state.crosshairSize, state.crosshairColor, state.crosshairOpacity);
+
+                setText('activeCrosshairNameLabel', activeStyle.name);
+                setText('crosshairPosLabel', `X: ${state.crosshairOffsetX} • Y: ${state.crosshairOffsetY}`);
+
+                const previewGlyph = document.getElementById('crosshairPreviewGlyph');
+                if (previewGlyph) {
+                    previewGlyph.innerHTML = markup;
+                    previewGlyph.style.transform = `translate(${state.crosshairOffsetX}px, ${state.crosshairOffsetY}px)`;
+                }
+
+                const screenGlyph = document.getElementById('screenCrosshairGlyph');
+                if (screenGlyph) {
+                    screenGlyph.innerHTML = markup;
+                    screenGlyph.style.transform = `translate(${state.crosshairOffsetX}px, ${state.crosshairOffsetY}px)`;
+                }
+
+                const overlay = document.getElementById('screenCrosshairOverlay');
+                if (overlay) overlay.classList.toggle('visible', state.crosshairEnabled);
+
+                const toggleSwitch = document.getElementById('btnToggleCrosshairScreen');
+                if (toggleSwitch) {
+                    toggleSwitch.classList.toggle('is-on', state.crosshairEnabled);
+                    toggleSwitch.setAttribute('aria-checked', String(state.crosshairEnabled));
+                }
+
+                const controlsGroup = document.getElementById('aimControlsGroup');
+                if (controlsGroup) {
+                    controlsGroup.classList.toggle('is-disabled', !state.crosshairEnabled);
+                }
+
+                renderCrosshairIconStrip();
+                renderCrosshairColorPalette();
+                syncSlidersUI();
+                pushXh();
+            }
+
+            function setActiveTab(tabName) {
+                state.activeTab = tabName;
+
+                document.querySelectorAll('.gs-nav-btn[data-tab]').forEach((btn) => {
+                    btn.classList.toggle('active', btn.dataset.tab === tabName);
+                });
+
+                document.getElementById('fpsOvView')?.classList.add('hidden');
+                const panelFitur = document.getElementById('panelTabFitur');
+                const panelCrosshair = document.getElementById('panelTabCrosshair');
+                const panelThermal = document.getElementById('panelTabThermal');
+
+                if (panelFitur) panelFitur.classList.toggle('hidden', tabName !== 'fitur');
+                if (panelCrosshair) panelCrosshair.classList.toggle('hidden', tabName !== 'crosshair');
+                if (panelThermal) panelThermal.classList.toggle('hidden', tabName !== 'thermal');
+
+                // Tab Crosshair & Tab Thermal menyembunyikan statusBarRow agar fokus ke fitur masing-masing
+                const statusBarRow = document.getElementById('statusBarRow');
+                if (statusBarRow) {
+                    statusBarRow.classList.toggle('hidden', tabName === 'crosshair' || tabName === 'thermal');
+                }
+            }
+
+            const MODE_ID = { saver: 'eco', balanced: 'balance', performance: 'perf' };
+            const ID_MODE = { eco: 'saver', balance: 'balanced', perf: 'performance', plite: 'balanced' };
+            function setMode(modeKey, user) {
+                if (!MODES[modeKey]) return;
+                const old = state.mode;
+                if (user) touch('mode');
+                state.mode = modeKey;
+                document.querySelectorAll('.gs-pill-btn[data-mode-key]').forEach((btn) => {
+                    btn.classList.toggle('active', btn.dataset.modeKey === modeKey);
+                });
+                if (user && live && old !== modeKey) {
+                    run('mode ' + MODE_ID[modeKey]).then((r) => {
+                        if (bad(r)) { lock.mode = 0; toast('Gagal ganti mode'); setMode(old); }
+                    });
+                }
+            }
+
+            function setRefreshRate(hzVal, user) {
+                const hz = Number(hzVal);
+                if (![60, 90, 120].includes(hz)) return;
+                const old = state.refreshRate;
+                if (user) touch('rhz');
+                state.refreshRate = hz;
+                document.querySelectorAll('.gs-pill-btn[data-hz-value]').forEach((btn) => {
+                    btn.classList.toggle('active', Number(btn.dataset.hzValue) === hz);
+                });
+                if (user && live && old !== hz) {
+                    run('refresh ' + hz).then((r) => {
+                        if (bad(r)) { lock.rhz = 0; toast('Refresh rate gagal'); setRefreshRate(old); }
+                    });
+                }
+            }
+
+            function applySliderValue(sliderKey, clientX, rect) {
+                const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                if (sliderKey === 'brightness') {
+                    state.brightness = Math.round(10 + ratio * 90);
+                } else if (sliderKey === 'volume') {
+                    state.volume = Math.round(ratio * 100);
+                } else if (sliderKey === 'crosshairSize') {
+                    state.crosshairSize = Math.round(14 + ratio * 42);
+                } else if (sliderKey === 'crosshairOpacity') {
+                    state.crosshairOpacity = Math.round(15 + ratio * 85);
+                }
+                syncSlidersUI();
+                renderCrosshairAll();
+                pushSlider(sliderKey);
+            }
+
+            function bindSliders() {
+                let activeSlider = null;
+
+                document.querySelectorAll('.gs-slider-wrap[data-slider]').forEach((wrap) => {
+                    const key = wrap.dataset.slider;
+                    wrap.addEventListener('pointerdown', (e) => {
+                        activeSlider = { key, el: wrap };
+                        wrap.setPointerCapture(e.pointerId);
+                        applySliderValue(key, e.clientX, wrap.getBoundingClientRect());
+                    });
+
+                    wrap.addEventListener('pointermove', (e) => {
+                        if (!activeSlider || activeSlider.el !== wrap) return;
+                        applySliderValue(key, e.clientX, wrap.getBoundingClientRect());
+                    });
+
+                    wrap.addEventListener('pointerup', () => {
+                        activeSlider = null;
+                    });
+                });
+            }
+
+            function bindPanelDrag() {
+                return; // jendela panel sudah ukuran pas, tidak perlu digeser
+
+                const container = document.getElementById('gameSpaceContainer');
+                const handle = document.getElementById('cardDragHeader');
+                if (!container || !handle) return;
+
+                let dragging = false;
+                let offsetX = 0;
+                let offsetY = 0;
+
+                handle.addEventListener('pointerdown', (e) => {
+                    if (e.target.closest('button')) return;
+                    const rect = container.getBoundingClientRect();
+                    container.style.transform = 'none';
+                    container.style.right = 'auto';
+                    container.style.left = `${rect.left}px`;
+                    container.style.top = `${rect.top}px`;
+                    offsetX = e.clientX - rect.left;
+                    offsetY = e.clientY - rect.top;
+                    dragging = true;
+                    handle.setPointerCapture(e.pointerId);
+                });
+
+                handle.addEventListener('pointermove', (e) => {
+                    if (!dragging) return;
+                    const maxX = Math.max(8, window.innerWidth - container.offsetWidth - 8);
+                    const maxY = Math.max(8, window.innerHeight - container.offsetHeight - 8);
+                    const nextX = Math.max(8, Math.min(maxX, e.clientX - offsetX));
+                    const nextY = Math.max(8, Math.min(maxY, e.clientY - offsetY));
+                    container.style.left = `${nextX}px`;
+                    container.style.top = `${nextY}px`;
+                });
+
+                handle.addEventListener('pointerup', () => {
+                    dragging = false;
+                });
+            }
+
+            function setPanelOpen(open) {
+                state.isOpen = open;
+                const container = document.getElementById('gameSpaceContainer');
+                const edgeHandle = document.getElementById('edgeHandle');
+                if (container) container.classList.toggle('is-closed', !open);
+                if (edgeHandle) edgeHandle.classList.toggle('hidden-handle', open);
+            }
+
+            function syncDockSide() {
+                const edgeHandle = document.getElementById('edgeHandle');
+                if (!edgeHandle) return;
+                edgeHandle.classList.toggle('side-left', state.dockSide === 'left');
+                edgeHandle.classList.toggle('side-right', state.dockSide === 'right');
+            }
+
+            function initEvents() {
+                document.querySelectorAll('.gs-nav-btn[data-tab]').forEach((btn) => {
+                    btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+                });
+
+                document.querySelectorAll('.gs-pill-btn[data-mode-key]').forEach((btn) => {
+                    btn.addEventListener('click', () => setMode(btn.dataset.modeKey, true));
+                });
+
+                document.querySelectorAll('.gs-pill-btn[data-hz-value]').forEach((btn) => {
+                    btn.addEventListener('click', () => setRefreshRate(btn.dataset.hzValue, true));
+                });
+
+                function toggleFeat(el, key, name, apply, text) {
+                    el?.addEventListener('click', async () => {
+                        if (!live) return;
+                        const next = !state[key];
+                        touch(name); state[key] = next; apply(next, true);
+                        const r = await feat(name, next);
+                        if (bad(r)) { lock[name] = 0; state[key] = !next; apply(!next, true); toast('Gagal: ' + (r.split('|')[1] || 'perintah ditolak')); }
+                    });
+                }
+                const paintPacing = (on) => document.getElementById('btnPacingToggle')?.classList.toggle('is-active', on);
+                toggleFeat(document.getElementById('btnPacingToggle'), 'pacingActive', 'framepace', paintPacing);
+                const paintRec = () => syncFpsRecorderUI();
+                toggleFeat(document.getElementById('btnFpsRecorder'), 'fpsRecording', 'fpsrec', (on) => { state.fpsRecordSeconds = 0; state.recStart = on ? Date.now() : 0; paintRec(); });
+                const paintDnd = (on) => { document.getElementById('boxFeatureDnd')?.classList.toggle('active', on); };
+                toggleFeat(document.getElementById('boxFeatureDnd'), 'dnd', 'dnd', paintDnd);
+                const paintFpsgo = (on) => { document.getElementById('boxFeatureFpsgo')?.classList.toggle('active', on); };
+                toggleFeat(document.getElementById('boxFeatureFpsgo'), 'fpsgo', 'fpsgooff', paintFpsgo);
+                window.__paint = { paintPacing, paintDnd, paintFpsgo };
+
+                document.getElementById('boxFeatureBoost')?.addEventListener('click', async (e) => {
+                    const el = e.currentTarget;
+                    if (busy.ram || !live) return;
+                    busy.ram = 1; el.classList.add('active', 'busy');
+                    const r = await run('ramc');
+                    busy.ram = 0; el.classList.remove('busy');
+                    toast(bad(r) ? 'RAM gagal dibersihkan' : 'RAM dibersihkan');
+                    setTimeout(() => el.classList.remove('active'), 1800);
+                });
+
+                document.getElementById('btnToggleCrosshairScreen')?.addEventListener('click', () => {
+                    state.crosshairEnabled = !state.crosshairEnabled;
+                    renderCrosshairAll();
+                });
+
+                document.getElementById('btnPrevCrosshair')?.addEventListener('click', () => {
+                    state.crosshairIndex = (state.crosshairIndex - 1 + CROSSHAIR_STYLES.length) % CROSSHAIR_STYLES.length;
+                    renderCrosshairAll();
+                });
+
+                document.getElementById('btnNextCrosshair')?.addEventListener('click', () => {
+                    state.crosshairIndex = (state.crosshairIndex + 1) % CROSSHAIR_STYLES.length;
+                    renderCrosshairAll();
+                });
+
+                // Kontrol posisi croshair: kiri, atas, bawah, kanan
+                document.getElementById('btnPosLeft')?.addEventListener('click', () => {
+                    state.crosshairOffsetX = Math.max(-45, state.crosshairOffsetX - 4);
+                    renderCrosshairAll();
+                });
+
+                document.getElementById('btnPosUp')?.addEventListener('click', () => {
+                    state.crosshairOffsetY = Math.max(-45, state.crosshairOffsetY - 4);
+                    renderCrosshairAll();
+                });
+
+                document.getElementById('btnPosDown')?.addEventListener('click', () => {
+                    state.crosshairOffsetY = Math.min(45, state.crosshairOffsetY + 4);
+                    renderCrosshairAll();
+                });
+
+                document.getElementById('btnPosRight')?.addEventListener('click', () => {
+                    state.crosshairOffsetX = Math.min(45, state.crosshairOffsetX + 4);
+                    renderCrosshairAll();
+                });
+
+                // Accordion Thermal Management
+                document.getElementById('thermalAccordionBtn')?.addEventListener('click', () => {
+                    state.thermalOpen = !state.thermalOpen;
+                    const content = document.getElementById('thermalAccordionContent');
+                    const chevron = document.getElementById('thermalChevron');
+                    if (content) content.classList.toggle('open', state.thermalOpen);
+                    if (chevron) chevron.style.transform = state.thermalOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+                });
+
+                document.querySelectorAll('.gs-pill-btn[data-thermal-mode]').forEach((btn) => {
+                    btn.addEventListener('click', async () => {
+                        const tMode = btn.dataset.thermalMode;
+                        if (tMode === state.thermalMode || !live) return;
+                        const prev = state.thermalMode;
+                        touch('nothermal'); paintThermal(tMode);
+                        const r = await feat('nothermal', tMode === 'extreme');
+                        if (bad(r)) { lock.nothermal = 0; toast('Gagal: ' + (r.split('|')[1] || 'perintah ditolak')); paintThermal(prev); }
+                    });
+                });
+                function paintThermal(tMode) {
+                    state.thermalMode = tMode;
+                    document.querySelectorAll('.gs-pill-btn[data-thermal-mode]').forEach((b2) => {
+                        b2.classList.toggle('active', b2.dataset.thermalMode === tMode);
+                    });
+                }
+                window.__paintThermal = paintThermal;
+            }
+
+            // ===== Overlay FPS: pilih tampilan chip di layar (digambar native oleh Java) =====
+            const F = { on: false, style: 0, size: 1, mask: 1, lock: false };
+            const FOV_NAMES = ['Kotak 3D', 'Kapsul info'];
+            function fovPv(i) {
+                if (i === 1) return '<span class="fov-pv fov-s4"><b class="acc"><u data-fov="fps">--</u> FPS</b><small>C</small><em><s data-fov="cbar"></s></em><b data-fov="cpu">0%</b><small>G</small><span class="fov-dot" data-fov="gdot"></span><b data-fov="gpu">0%</b><b data-fov="bat">--</b><b data-fov="tmp">--</b></span>';
+                return '<span class="fov-pv fov-s0"><small>FPS</small><b data-fov="fps">--</b></span>';
+            }
+            function fovLive() {
+                document.querySelectorAll('#fpsOvView [data-fov]').forEach((e) => {
+                    const k = e.dataset.fov;
+                    if (k === 'fps') e.textContent = state.fps > 0 ? String(state.fps) : '--';
+                    else if (k === 'cpu') e.textContent = state.cpu + '%';
+                    else if (k === 'gpu') e.textContent = state.gpu + '%';
+                    else if (k === 'bat') e.textContent = state.battery > 0 ? state.battery + '%' : '--';
+                    else if (k === 'tmp') e.textContent = state.batteryTemp > 0 ? Math.round(state.batteryTemp) + '°C' : '--';
+                    else if (k === 'cbar') e.style.width = Math.max(8, state.cpu) + '%';
+                    else if (k === 'gdot') e.style.opacity = String(0.35 + 0.65 * state.gpu / 100);
+                });
+            }
+            function fovRender() {
+                const box = document.getElementById('fovStyles');
+                if (box && !box.childElementCount) {
+                    box.innerHTML = FOV_NAMES.map((n, i) => '<button type="button" class="fov-card" data-fov-style="' + i + '"><span class="text-[11px] font-bold">' + n + '</span>' + fovPv(i) + '</button>').join('');
+                    box.querySelectorAll('.fov-card').forEach((b) => b.addEventListener('click', () => { F.style = +b.dataset.fovStyle; fovRender(); fovSend(); }));
+                }
+                document.querySelectorAll('.fov-card').forEach((b) => b.classList.toggle('sel', +b.dataset.fovStyle === F.style));
+                document.querySelectorAll('[data-fov-m]').forEach((b) => b.classList.toggle('active', (F.mask & +b.dataset.fovM) !== 0));
+                document.getElementById('fovLock')?.classList.toggle('active', F.lock);
+                document.querySelectorAll('[data-fov-size]').forEach((b) => b.classList.toggle('active', +b.dataset.fovSize === F.size));
+                const sw = document.getElementById('fovSwitch');
+                if (sw) { sw.classList.toggle('is-on', F.on); sw.setAttribute('aria-checked', F.on ? 'true' : 'false'); }
+                document.getElementById('boxFeatureFov')?.classList.toggle('active', F.on);
+                fovLive();
+            }
+            function fovSend() { try { SPB.fovSet(F.on, F.style, F.size, F.mask, F.lock); } catch (e) { } }
+            function showFov(open) {
+                setActiveTab('fitur');
+                if (!open) return;
+                document.getElementById('panelTabFitur')?.classList.add('hidden');
+                document.getElementById('statusBarRow')?.classList.add('hidden');
+                document.getElementById('fpsOvView')?.classList.remove('hidden');
+                fovRender();
+            }
+            function bindFov() {
+                document.getElementById('boxFeatureFov')?.addEventListener('click', () => showFov(true));
+                document.getElementById('fovBack')?.addEventListener('click', () => showFov(false));
+                document.getElementById('fovSwitch')?.addEventListener('click', () => { F.on = !F.on; fovRender(); fovSend(); });
+                document.querySelectorAll('[data-fov-m]').forEach((b) => b.addEventListener('click', () => { const m = F.mask ^ +b.dataset.fovM; F.mask = m ? m : F.mask; fovRender(); fovSend(); }));
+                document.getElementById('fovLock')?.addEventListener('click', () => { F.lock = !F.lock; fovRender(); fovSend(); });
+                document.getElementById('fovReset')?.addEventListener('click', () => { try { SPB.fovReset(); } catch (e) { } });
+                document.querySelectorAll('[data-fov-size]').forEach((b) => b.addEventListener('click', () => { F.size = +b.dataset.fovSize; fovRender(); fovSend(); }));
+                fovRender();
+            }
+
+            function parseStatus(t, t0) {
+                t.split('\n').forEach((l) => {
+                    const p = l.split('|');
+                    if (p[0] === 'FEAT') {
+                        const on = (p[2] || '').trim() === 'on';
+                        if (locked(p[1], t0)) return;
+                        if (p[1] === 'dnd') { state.dnd = on; window.__paint.paintDnd(on); }
+                        else if (p[1] === 'framepace') { state.pacingActive = on; window.__paint.paintPacing(on); }
+                        else if (p[1] === 'fpsgooff') { state.fpsgo = on; window.__paint.paintFpsgo(on); }
+                        else if (p[1] === 'fpsrec') { state.fpsRecording = on; if (!on) { state.recStart = 0; state.fpsRecordSeconds = 0; } syncFpsRecorderUI(); }
+                        else if (p[1] === 'nothermal') window.__paintThermal(on ? 'extreme' : 'normal');
+                    } else if (p[0] === 'MODE') { if (!locked('mode', t0)) setMode(ID_MODE[(p[1] || '').trim()] || 'balanced'); }
+                    else if (p[0] === 'RHZ') { const h = Math.round(parseFloat(p[1])); if (!locked('rhz', t0) && [60, 90, 120].includes(h)) setRefreshRate(h); }
+                    else if (p[0] === 'CPU') { const m = (+p[4] || 0) / 1000; if (m > maxCpu) maxCpu = m; }
+                    else if (p[0] === 'GPU') {
+                        let g = +p[4] || 0; g = g > 1e7 ? g / 1e6 : (g > 1e4 ? g / 1e3 : g);
+                        if (g > maxGpu) maxGpu = g;
+                    }
+                });
+            }
+            // Status 2 dtk dari layanan: suhu, baterai, mode. (CPU/GPU/FPS datang dari SP_FS, 0,5 dtk.)
+            window.SP_ST = function (line) {
+                const p = String(line).trim().split('|');
+                if (p[0] !== 'ST') return;
+                const c = +p[5] || 0, g = +p[6] || 0;
+                if (!gotFS) { // sampler cepat belum jalan: perkiraan dari frekuensi
+                    if (g > seenGpu) seenGpu = g;
+                    if (c > maxCpu) maxCpu = c;
+                    state.cpu = Math.min(100, Math.round(100 * c / maxCpu));
+                    state.gpu = maxGpu > 0 ? Math.min(100, Math.round(100 * g / maxGpu)) : 0;
+                }
+                state.batteryTemp = +p[7] || 0;
+                state.battery = +p[8] || 0;
+                // Perekam FPS: kebenaran dari modul (10 = 0 mati / 1 siaga / 2 merekam, 12 = waktu mulai epoch). Panel ditutup/dibuka tidak mereset.
+                if (p.length > 12 && !locked('fpsrec', 0)) {
+                    const rs = +p[10] || 0, rt = +p[12] || 0;
+                    state.fpsRecording = rs >= 1;
+                    state.recStart = rs === 2 && rt > 0 ? rt * 1000 : 0;
+                    if (state.recStart) state.fpsRecordSeconds = Math.max(0, Math.floor((Date.now() - state.recStart) / 1000));
+                    else if (rs < 2) state.fpsRecordSeconds = 0;
+                    syncFpsRecorderUI();
+                }
+                if (!locked('mode', 0) && ID_MODE[p[1]] && ID_MODE[p[1]] !== state.mode) setMode(ID_MODE[p[1]]);
+                renderMeters();
+            };
+            // FS|cpuLoad%|gpuLoad%(-1)|cpuMHz|cpuMaxMHz|gpuMHz|fps  -> nilai asli, tiap 0,5 dtk
+            window.SP_FS = function (line) {
+                const p = String(line).trim().split('|');
+                if (p[0] !== 'FS') return;
+                gotFS = true;
+                const cl = +p[1] || 0, gl = +p[2], cm = +p[4] || 0, gh = +p[5] || 0;
+                if (gh > seenGpu) seenGpu = gh;
+                state.cpu = Math.max(0, Math.min(100, Math.round(cl)));
+                state.gpu = gl >= 0 ? Math.min(100, Math.round(gl))
+                    : (maxGpu > 0 ? Math.min(100, Math.round(100 * gh / maxGpu)) : 0);
+                state.fps = Math.max(0, Math.min(240, Math.round(+p[6] || 0)));
+                renderMeters();
+            };
+            window.SP_STATUS = function (t, t0) { parseStatus(String(t || ''), +t0 || 0); renderMeters(); };
+            window.SP_HIDE = function () {
+                live = false;
+                const c = document.getElementById('gameSpaceContainer');
+                if (c) { c.classList.add('no-anim', 'is-closed'); }
+            };
+            window.closeP = closeP;
+
+            window.SP_INIT = function (d) {
+                applyAcc(d.acc);
+                parseStatus(d.status || '', 0);
+                if (d.bright) state.brightness = Math.max(10, Math.min(100, Math.round(d.bright / 2.55)));
+                if (typeof d.vol === 'number') state.volume = d.vol;
+                const x = d.xh || {};
+                if (x.id) {
+                    state.crosshairEnabled = !!x.on;
+                    const i = CROSSHAIR_STYLES.findIndex((q) => q.id === x.id);
+                    state.crosshairIndex = i < 0 ? 0 : i;
+                    state.crosshairSize = x.s || 28; state.crosshairOpacity = x.a || 95;
+                    state.crosshairColor = x.c || '#A6B7FF'; state.crosshairOffsetX = x.x || 0; state.crosshairOffsetY = x.y || 0;
+                }
+                const fv = d.fov || {};
+                F.on = !!fv.on; F.style = (fv.style | 0) > 1 ? 0 : fv.style | 0; F.size = fv.size == null ? 1 : fv.size | 0; F.mask = fv.mask | 0 || 1; F.lock = !!fv.lock;
+                showFov(false); fovRender();
+                const c = document.getElementById('gameSpaceContainer');
+                c.classList.add('no-anim', 'is-closed');
+                c.classList.toggle('dock-l', d.side !== 1);
+                c.classList.toggle('dock-r', d.side === 1);
+                renderCrosshairAll(); syncSlidersUI();
+                if (d.st) window.SP_ST(d.st);
+                renderMeters();
+                live = true;
+                void c.offsetWidth; c.classList.remove('no-anim');
+                requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('is-closed')));
+            };
+
+            window.addEventListener('DOMContentLoaded', () => {
+                updateClock();
+                syncDockSide();
+                setActiveTab(state.activeTab);
+                setMode(state.mode);
+                setRefreshRate(state.refreshRate);
+                syncFpsRecorderUI();
+                syncSlidersUI();
+                renderCrosshairAll();
+                bindSliders();
+                bindFov();
+                bindPanelDrag();
+                initEvents();
+                document.addEventListener('pointerdown', (e) => { if (live && !e.target.closest('#gameSpaceContainer')) closeP(); });
+
+                setInterval(() => {
+                    updateClock();
+                    if (state.fpsRecording) {
+                        state.fpsRecordSeconds = state.recStart ? Math.max(0, Math.floor((Date.now() - state.recStart) / 1000)) : state.fpsRecordSeconds + 1;
+                        syncFpsRecorderUI();
+                    }
+                }, 1000);
+            });
+        })();
+    </script>
+</body>
+</html>
