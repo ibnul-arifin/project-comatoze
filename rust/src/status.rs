@@ -59,7 +59,7 @@ fn heal() {
     }
 }
 
-/// Satu baris ST: ST|mode|ingame|therm|pkg|cpuMHz|gpuMHz|suhu|baterai|charging|rs|rf|rt|pguard
+/// Satu baris ST: ST|mode|ingame|therm|pkg|cpuMHz|gpuMHz|suhu|baterai|charging|rs|rf|rt|pguard|scr|scr_t|ov (0 = overlay dimatikan untuk game ini)
 pub fn statline(bat: i64, gdir: Option<&str>) -> String {
     let mut m = curmode();
     if m.is_empty() {
@@ -83,8 +83,12 @@ pub fn statline(bat: i64, gdir: Option<&str>) -> String {
     let pg = (exists(&dpath("pguard")) && !th_off) as i32;
     let scr_alive = read_i64(&dpath("scr.pid")).map(pid_alive).unwrap_or(false);
     let scr_t = if scr_alive { read_i64(&dpath("scr_on")).unwrap_or(0) } else { 0 };
+    let ov = match pkg.as_deref() {
+        Some(p) if !p.is_empty() && cfg(&format!("GPV_{}", p)) == "off" => 0,
+        _ => 1,
+    };
     format!(
-        "ST|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
+        "ST|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{}",
         m,
         ing,
         therm,
@@ -99,7 +103,8 @@ pub fn statline(bat: i64, gdir: Option<&str>) -> String {
         rt,
         pg,
         scr_alive as i32,
-        scr_t
+        scr_t,
+        ov
     )
 }
 

@@ -238,7 +238,7 @@ public class StatusService extends Service {
         try {
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < a.length; i++) { if (i > 0) sb.append('|'); sb.append(a[i]); }
-            SwipePanel.get(this).onStatus("1".equals(a[2]), a[4], sb.toString());
+            SwipePanel.get(this).onStatus("1".equals(a[2]) && !(a.length > 16 && "0".equals(a[16])), a[4], sb.toString());
         } catch (Throwable ignored) { }
         render(a);
     }
@@ -306,12 +306,12 @@ public class StatusService extends Service {
             for (int i = 0; i < 3; i++) {
                 boolean on = ms[i].equals(mode) || ("plite".equals(mode) && i == 0);
                 rv.setInt(ids[i], "setBackgroundResource", on ? R.drawable.nm_on : R.drawable.nm_off);
-                rv.setTextColor(ids[i], on ? 0xFF121317 : 0xFFC9D3FF);
+                rv.setTextColor(ids[i], on ? 0xFF121317 : 0xFFEEF1FF);
                 rv.setOnClickPendingIntent(ids[i], modePi(ms[i], 1 + i));
             }
             rv.setTextViewText(R.id.nm_th, thermalOff ? "Thermal On" : "Thermal Off");
             rv.setInt(R.id.nm_th, "setBackgroundResource", thermalOff ? R.drawable.nm_on : R.drawable.nm_off);
-            rv.setTextColor(R.id.nm_th, thermalOff ? 0xFF121317 : 0xFFC9D3FF);
+            rv.setTextColor(R.id.nm_th, thermalOff ? 0xFF121317 : 0xFFEEF1FF);
             rv.setOnClickPendingIntent(R.id.nm_th, modePi(thermalOff ? "thon" : "thoff", 4));
             b.setStyle(new Notification.DecoratedCustomViewStyle());
             b.setCustomContentView(rv);

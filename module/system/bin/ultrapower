@@ -16,7 +16,11 @@ rd(){ cat "$1" 2>/dev/null; }
 getcfg(){ v=$(grep "^$1=" $CFG 2>/dev/null); case "$v" in *'
 '*) echo "$v" | cut -d= -f2;; *) v=${v#*=}; echo "${v%%=*}";; esac; }   # 1 fork (sebelumnya 2); hasil sama
 cfgv(){ CV=; [ -f $CFG ] || return 0; while IFS= read -r _l; do case $_l in "$1="*) CV=${_l#*=}; CV=${CV%%=*};; esac; done < $CFG; }   # baca config TANPA fork (hasil di $CV); untuk loop pemantau latar
-setcfg(){ grep -v "^$1=" $CFG > $CFG.t; echo "$1=$2" >> $CFG.t; mv $CFG.t $CFG; }
+cfglk(){ _i=0; while ! mkdir $CFG.lk 2>/dev/null; do _i=$((_i+1)); [ $_i -gt 40 ] && rmdir $CFG.lk 2>/dev/null; sleep 0.05; done; }   # kunci tulis config: dua proses tidak lagi saling menimpa (lost update)
+cfgul(){ rmdir $CFG.lk 2>/dev/null; }
+setcfg(){ cfglk; grep -v "^$1=" $CFG > $CFG.t.$$; echo "$1=$2" >> $CFG.t.$$; mv -f $CFG.t.$$ $CFG; cfgul; }
+cfgdel(){ cfglk; for _k in "$@"; do grep -v "^$_k=" $CFG > $CFG.t.$$ 2>/dev/null; mv -f $CFG.t.$$ $CFG; done; cfgul; }   # hapus kunci persis
+cfgdelp(){ cfglk; for _k in "$@"; do grep -v "^$_k" $CFG > $CFG.t.$$ 2>/dev/null; mv -f $CFG.t.$$ $CFG; done; cfgul; }   # hapus semua kunci berawalan
 setcustom(){ grep -v "^$1|" $CUS > $CUS.t 2>/dev/null; echo "$1|$2" >> $CUS.t; mv $CUS.t $CUS; }
 markcustom(){ [ -z "$NOSAVE" ] && { setcfg MODE custom; setcustom "$1" "$2"; batsaver custom; }; }
 
@@ -2270,7 +2274,7 @@ gp_game(){ # <paket> <mode|-> <hz|->  : simpan profil satu game ("-" = ikut glob
 gpx(){ _gv=$(getcfg "$2_$1"); case $_gv in on|off) echo $_gv; return;; esac; _gv=$(getcfg "$3"); echo ${_gv:-${4:-off}}; }
 gp_opt(){ # <paket> <GPT|GPF|GPC|GPE|GPD|GPR|GPO> <on|off|->  : override per game ('-' = ikut global)
   case $1 in ''|*[!A-Za-z0-9_.]*) echo "ERR|nama paket tidak valid"; return 1;; esac
-  case $2 in GPT|GPF|GPC|GPE|GPD|GPR|GPN|GPO|GPK|GPL|GPB|GPP|GPQ|GPW|GPJ|GPS|GPY) ;; *) echo "ERR|opsi tidak dikenal"; return 1;; esac
+  case $2 in GPT|GPF|GPC|GPE|GPD|GPR|GPN|GPO|GPK|GPL|GPB|GPP|GPQ|GPW|GPJ|GPS|GPY|GPV) ;; *) echo "ERR|opsi tidak dikenal"; return 1;; esac
   case $3 in on|off) setcfg "$2_$1" "$3";; -) setcfg "$2_$1" "";; *) echo "ERR|nilai tidak valid"; return 1;; esac
   game_sync
   if [ "$(cat $DIR/ingame 2>/dev/null)" = "$1" ]; then
@@ -2284,7 +2288,7 @@ gp_opt(){ # <paket> <GPT|GPF|GPC|GPE|GPD|GPR|GPO> <on|off|->  : override per gam
     esac
   fi
   echo OK; }
-gp_any(){ grep -qE '^GP[A-Z]_[A-Za-z0-9_.]+=[a-z0-9]' $CFG 2>/dev/null; }   # ada game yang punya profil sendiri
+gp_any(){ grep -qE '^GP[A-UW-Z]_[A-Za-z0-9_.]+=[a-z0-9]' $CFG 2>/dev/null; }   # ada game yang punya profil sendiri
 gp_leave(){ [ -f $DIR/prof_on ] || return; rm -f $DIR/prof_on; mode_restore; }
 gth_on(){ [ -f $DIR/gth_on ] && return 0; [ "$(getcfg THERMAL)" = off ] && return 0; : > $DIR/gth_on; thermal off temp >/dev/null 2>&1; }
 gth_off(){ [ -f $DIR/gth_on ] || return 0; rm -f $DIR/gth_on; [ "$(getcfg THERMAL)" = off ] || thermal on temp >/dev/null 2>&1; }
@@ -2587,7 +2591,7 @@ gfx_scale(){ # [pkg] percent (1-100, 100 = normal). Tanpa pkg = default utk semu
 }
 gfx_scale_reset(){ # pkg -- hapus override khusus app itu, balik pakai default global
   pkg=$1; [ -z "$pkg" ] && { echo "ERR|pkg kosong"; return 1; }
-  grep -v "^GFXS_$pkg=" $CFG > $CFG.t 2>/dev/null; mv $CFG.t $CFG
+  cfgdel "GFXS_$pkg"
   s=$(getcfg GFX_SCALE); [ -z "$s" ] && s=100
   gfx_scale_one "$pkg" "$s"
   echo OK
@@ -2834,7 +2838,7 @@ tex_feat(){ v=$(getcfg "TEX_$1"); [ -n "$v" ] || return 1
   f=forceTextureLodOffset$l; [ "$st" = pixel ] && f=forceNearestFiltering:forceNearestMipFiltering:$f   # nama resmi FeaturesVk ANGLE
   [ "$st" = blok ] && f=forceNearestFiltering:forceNearestMipFiltering:forceTextureLodOffset4   # Blok (ala Minecraft): texel kotak besar tanpa penghalusan, selalu offset LOD maksimum
   echo $f; }
-tex_forget(){ grep -v "^TEX_$1=" $CFG > $CFG.t 2>/dev/null; mv -f $CFG.t $CFG; grep -v "^TEXA_$1=" $CFG > $CFG.t 2>/dev/null; mv -f $CFG.t $CFG; }
+tex_forget(){ cfgdel "TEX_$1" "TEXA_$1"; }
 ANL=$DIR/angle_last.txt   # catatan penggabungan terakhir (untuk diagnosa)
 angle_write(){ # key nilai -> tulis lalu BACA ULANG; bila beda, coba jalur lain
   sput global "$1" "$2"
@@ -2912,7 +2916,7 @@ tex(){ # set <paket> <1-4> <blur|pixel|blok> | off <paket> | cur <paket>
          if ! grep -qx "$2" $AAP; then new=1; setcfg "TEXA_$2" 1; echo "$2" >> $AAP; fi
          setcfg "TEX_$2" "$3|$4"; echo "$2" > $DIR/tex_cur
          case $4 in blur) sv=$(echo "100 85 68 52" | cut -d' ' -f$3); setcfg "TEXS_$2" 1; gfx_scale "$2" "$sv" >/dev/null 2>&1;;
-           *) if [ "$(getcfg "TEXS_$2")" = 1 ]; then gfx_scale "$2" 100 >/dev/null 2>&1; grep -v "^TEXS_$2=" $CFG > $CFG.t 2>/dev/null; mv -f $CFG.t $CFG; fi;; esac
+           *) if [ "$(getcfg "TEXS_$2")" = 1 ]; then gfx_scale "$2" 100 >/dev/null 2>&1; cfgdel "TEXS_$2"; fi;; esac
          [ "$(getcfg "TEX_$2")" = "$3|$4" ] || setcfg "TEX_$2" "$3|$4"
          [ $new = 1 ] && angle_compose; angle_prop_apply; am force-stop "$2" >/dev/null 2>&1
          [ $new = 1 ] && ui_restart
@@ -2921,7 +2925,7 @@ tex(){ # set <paket> <1-4> <blur|pixel|blok> | off <paket> | cur <paket>
     show) tex_status;;
     off) angle_pkg_ok "$2" || { echo "ERR|nama paket tidak valid"; return 1; }
          auto=$(getcfg "TEXA_$2"); tex_forget "$2"
-         [ "$(getcfg "TEXS_$2")" = 1 ] && { gfx_scale "$2" 100 >/dev/null 2>&1; grep -v "^TEXS_$2=" $CFG > $CFG.t 2>/dev/null; mv -f $CFG.t $CFG; }
+         [ "$(getcfg "TEXS_$2")" = 1 ] && { gfx_scale "$2" 100 >/dev/null 2>&1; cfgdel "TEXS_$2"; }
          if [ "$auto" = 1 ]; then angle_app del "$2" >/dev/null; ui_restart; else angle_prop_apply; am force-stop "$2" >/dev/null 2>&1; fi
          echo OK;;
     cur) angle_pkg_ok "$2" && tex_cur "$2"; echo OK;;
@@ -2972,7 +2976,7 @@ color_set(){ # sat% r% g% b% [kontras% kecerahan% suhu]
   case $_w in -[0-9]*|[0-9]*) ;; *) echo "ERR|suhu tidak valid"; return 1;; esac; [ "$_w" -ge -50 ] && [ "$_w" -le 50 ] || { echo "ERR|suhu -50..50"; return 1; }
   setcfg COL_SAT $1; setcfg COL_R $2; setcfg COL_G $3; setcfg COL_B $4; setcfg COL_CON $_c; setcfg COL_BRI $_l; setcfg COL_WRM $_w; color_apply; echo OK
 }
-color_reset(){ for k in COL_SAT COL_R COL_G COL_B COL_CON COL_BRI COL_WRM; do grep -v "^$k=" $CFG > $CFG.t; mv $CFG.t $CFG; done; color_apply; echo OK; }
+color_reset(){ cfgdel COL_SAT COL_R COL_G COL_B COL_CON COL_BRI COL_WRM; color_apply; echo OK; }
 color_boot(){ [ -n "$(getcfg COL_SAT)$(getcfg COL_R)$(getcfg COL_G)$(getcfg COL_B)$(getcfg COL_CON)$(getcfg COL_BRI)$(getcfg COL_WRM)" ] && color_apply; return 0; }
 dbg_off(){ cmd looper_stats disable >/dev/null 2>&1; dumpsys binder_calls_stats --disable >/dev/null 2>&1; dumpsys binder_calls_stats --disable-detailed-tracking >/dev/null 2>&1; atrace --async_stop >/dev/null 2>&1
   for _t in /sys/kernel/tracing/tracing_on /sys/kernel/debug/tracing/tracing_on /sys/kernel/tracing/buffer_size_kb /sys/kernel/debug/tracing/buffer_size_kb; do [ -w $_t ] && echo 0 > $_t 2>/dev/null; done
@@ -3295,13 +3299,13 @@ status(){
   echo "DNS|$(getcfg DNS)|$(getcfg DNS_H)|$(sget global private_dns_mode)|$(sget global private_dns_specifier)"
   # satu kali baca config untuk semua game (dulu ~15 proses grep per game -> loading awal lama)
   _gl=; [ -f $DIR/games.txt ] && _gl=$(tr "\n" " " < $DIR/games.txt)
-  eval "$(awk -F= -v GL="$_gl" 'BEGIN{n=split(GL,g," ");split("GPT GPF GPC GPE GPD GPR GPN GPO GPK GPL GPB GPP GPQ GPW GPJ GPS GPY",K," ")}
+  eval "$(awk -F= -v GL="$_gl" 'BEGIN{n=split(GL,g," ");split("GPT GPF GPC GPE GPD GPR GPN GPO GPK GPL GPB GPP GPQ GPW GPJ GPS GPY GPV",K," ")}
    NF>=2{v[$1]=$2}
    END{a="";b="";c="";
     for(i=1;i<=n;i++){p=g[i];
      x=v["GFXS_" p]; if(x!="")a=a (a==""?"":",") p ":" x;
      m=v["GPM_" p]; h=v["GPH_" p]; if(m h!="")b=b (b==""?"":",") p "~" m "~" h;
-     s="";e=1;for(j=1;j<=17;j++){y=v[K[j] "_" p];s=s (j>1?"~":"") y;if(y!="")e=0}
+     s="";e=1;for(j=1;j<=18;j++){y=v[K[j] "_" p];s=s (j>1?"~":"") y;if(y!="")e=0}
      if(!e)c=c (c==""?"":",") p ":" s}
     printf "gfxa=\"%s\"; gpa=\"%s\"; gpx_a=\"%s\"\n",a,b,c}' $CFG 2>/dev/null)"
   echo "BSV|$(bs_get)"
@@ -3361,7 +3365,7 @@ boot(){
   g=$(getcfg GSCALE)
   if [ -n "$g" ]; then
     [ "$g" != 100 ] && for p in $(cat $DIR/games.txt 2>/dev/null); do cmd game reset $p >/dev/null 2>&1; done
-    grep -v '^GSCALE=' $CFG > $CFG.t; mv $CFG.t $CFG
+    cfgdel GSCALE
   fi
   rm -f $DIR/adoze.pid $DIR/f2fs.pid $DIR/f2fs.run $DIR/c.* $TS.* $TB.* $PXV $PXV2 $EXV   # sysfs/props baru saja di-reset oleh boot: buang catatan lama
   [ "$(getcfg THERMAL)" = "off" ] && thermal off
@@ -3383,12 +3387,12 @@ boot(){
   color_boot
   dk=$(getcfg DNS); [ -n "$dk" ] && dns_set "$dk" "$(getcfg DNS_H)" >/dev/null
   ( sleep 20; app_perm ) >/dev/null 2>&1 &   # izin latar selalu dipasang ulang tiap boot
-  grep -v -e "^OV_" -e "^REC_" $CFG > $CFG.t 2>/dev/null && mv $CFG.t $CFG
+  cfgdelp OV_ REC_
   rm -f $DIR/ovdiag.txt $DIR/recstop
   [ "$(getcfg IDLE_RAM)" = on ] && { bg idleram_run; bg idleram_fast; }
   [ -f $DIR/fps.pid ] && kill $(cat $DIR/fps.pid) 2>/dev/null; rm -f $DIR/fps.pid $DIR/layers
   [ -d /data/data/com.ultrapower.fps ] && pm uninstall com.ultrapower.fps >/dev/null 2>&1
-  grep -v "^F_fpsoverlay=" $CFG > $CFG.t 2>/dev/null && mv $CFG.t $CFG
+  cfgdel F_fpsoverlay
   m=$(getcfg MODE)
   if [ "$m" = "custom" ]; then
     batsaver custom

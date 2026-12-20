@@ -20,6 +20,6 @@
         <item name="android:textStyle">bold</item>
         <item name="android:singleLine">true</item>
         <item name="android:background">@drawable/nm_off</item>
-        <item name="android:textColor">#FFC9D3FF</item>
+        <item name="android:textColor">#FFEEF1FF</item>
     </style>
 </resources>

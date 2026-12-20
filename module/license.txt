@@ -47,3 +47,5 @@ otomatis terikat dan menyetujui seluruh ketentuan di bawah ini:
 ======================================================================
                      Copyright (c) 2026 ibnul.
 ======================================================================
+
+Credits: T minal (shell root) terinspirasi T-Minal oleh @Gakadaunsername (dipakai atas izin pembuatnya).

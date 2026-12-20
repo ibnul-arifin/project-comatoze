@@ -5,6 +5,7 @@ mod rec;
 mod scr;
 mod status;
 mod sys;
+mod term;
 mod util;
 
 fn main() {
@@ -18,9 +19,18 @@ fn main() {
         "scrrec" => scr::scrrec(arg(2)),
         "scrtoggle" => scr::toggle(arg(2)),
         "gamefg" => game::gamefg(),
+        "term" => match arg(2) {
+            "start" => term::start(arg(3), arg(4), arg(5)),
+            "stop" => term::stop(),
+            "status" => term::status(),
+            "send" => term::send(arg(3)),
+            "read" => term::read_out(arg(3)),
+            _ => std::process::exit(2),
+        },
+        "term_run" => term::run(arg(2), arg(3), arg(4)),
         "version" => println!("ultrapowerd {}", env!("CARGO_PKG_VERSION")),
         _ => {
-            eprintln!("pakai: ultrapowerd fastloop [paket] | statloop | statline | rec_run <paket> | scrrec <paket> | scrtoggle <paket> | gamefg | version");
+            eprintln!("pakai: ultrapowerd fastloop [paket] | statloop | statline | rec_run <paket> | scrrec <paket> | scrtoggle <paket> | gamefg | term start|stop|status|read | version");
             std::process::exit(2);
         }
     }

@@ -232,10 +232,14 @@ public final class SwipePanel {
             final int need = dp(18);
             final Runnable lift = new Runnable() { @Override public void run() { v.moving = true; v.lifted = true; v.invalidate(); try { v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); } catch (Throwable ignored) { } } };
             v.setOnTouchListener(new View.OnTouchListener() {
-                float dx, dy; boolean fired;
+                float dx, dy; boolean fired, drag; android.view.VelocityTracker vt; float lastIn;
                 @Override public boolean onTouch(View view, MotionEvent e) {
                     switch (e.getActionMasked()) {
-                        case MotionEvent.ACTION_DOWN: dx = e.getRawX(); dy = e.getRawY(); fired = false; v.moving = false; ui.postDelayed(lift, 380); return true;
+                        case MotionEvent.ACTION_DOWN:
+                            dx = e.getRawX(); dy = e.getRawY(); fired = false; drag = false; lastIn = 0; v.moving = false; ui.postDelayed(lift, 380);
+                            if (vt != null) vt.recycle();
+                            vt = android.view.VelocityTracker.obtain(); vt.addMovement(e);
+                            return true;
                         case MotionEvent.ACTION_MOVE: {
                             if (v.moving) {
                                 // tahan lalu geser: pindahkan gagang ke mana saja di tepi (sisi kiri/kanan ikut posisi jari)
@@ -245,15 +249,32 @@ public final class SwipePanel {
                                 try { wm().updateViewLayout(v, lp); } catch (Throwable ignored) { }
                                 return true;
                             }
+                            if (vt != null) vt.addMovement(e);
                             if (Math.hypot(e.getRawX() - dx, e.getRawY() - dy) > dp(8)) ui.removeCallbacks(lift);
                             if (fired) return true;
                             float mx = e.getRawX() - dx;
                             float inward = right ? -mx : mx;
-                            if (inward > need && Math.abs(e.getRawY() - dy) < inward * 1.5f) { fired = true; openPanel(); }
+                            if (!drag && inward > dp(8) && Math.abs(e.getRawY() - dy) < inward * 1.5f) {
+                                ui.removeCallbacks(lift);
+                                if (dragBegin()) drag = true;
+                                else if (inward > need) { fired = true; openPanel(); return true; }
+                            }
+                            if (drag) { lastIn = inward; dragMove(inward / ctx.getResources().getDisplayMetrics().density); }
                             return true;
                         }
                         case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL:
                             ui.removeCallbacks(lift);
+                            if (drag) {
+                                drag = false;
+                                float vin = 0;
+                                if (vt != null) { vt.addMovement(e); vt.computeCurrentVelocity(1000); vin = right ? -vt.getXVelocity() : vt.getXVelocity(); }
+                                boolean ok = e.getActionMasked() == MotionEvent.ACTION_UP && (lastIn > dp(110) || vin > dp(450));
+                                dragEnd(ok);
+                                fired = true;
+                                if (vt != null) { vt.recycle(); vt = null; }
+                                return true;
+                            }
+                            if (vt != null) { vt.recycle(); vt = null; }
                             if (v.moving) {
                                 v.moving = false; v.lifted = false;
                                 int[] sc = screenSize();
@@ -470,6 +491,50 @@ public final class SwipePanel {
         } catch (Throwable ignored) { }
     }
 
+
+    // ---- geser mengikuti jari: panel ikut bergerak 1:1 dengan jari (hanya transform di WebView), dilepas = selesai buka / batal
+    private boolean frameQ; private float dragIn;
+    private boolean dragBegin() {
+        if (panel != null || !want() || warm == null || !warmLoaded) return false;
+        try {
+            warm.setVisibility(View.VISIBLE);
+            sendInit(warm, true);
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+    private void dragMove(float inDp) {
+        dragIn = inDp;
+        if (frameQ) return;
+        frameQ = true;
+        android.view.Choreographer.getInstance().postFrameCallback(new android.view.Choreographer.FrameCallback() {
+            @Override public void doFrame(long t) {
+                frameQ = false;
+                WebView w = warm;
+                if (w != null && panel == null) w.evaluateJavascript("window.SP_DRAG&&window.SP_DRAG(" + Math.round(dragIn * 10) / 10f + ")", null);
+            }
+        });
+    }
+    private void dragEnd(boolean commit) {
+        final WebView w = warm;
+        if (w == null) return;
+        w.evaluateJavascript("window.SP_DEND&&window.SP_DEND(" + commit + ")", null);
+        if (commit) {
+            try {
+                hideEdge();
+                setTouchable(w, true);
+                panel = w;
+                syncFast();
+                refreshStatus();
+            } catch (Throwable e) { closePanel(); update(); }
+        } else {
+            ui.postDelayed(new Runnable() { @Override public void run() {
+                if (panel == null && warm == w) {
+                    try { w.evaluateJavascript("window.SP_HIDE&&window.SP_HIDE()", null); w.setVisibility(View.INVISIBLE); } catch (Throwable ignored) { }
+                }
+            } }, 240);
+        }
+    }
+
     private void openPanel() {
         if (panel != null || !want()) return;
         if (warm == null) { pendingOpen = true; preload(); return; }
@@ -485,9 +550,12 @@ public final class SwipePanel {
         } catch (Throwable e) { closePanel(); update(); }
     }
 
-    private void sendInit(WebView v) {
+    private void sendInit(WebView v) { sendInit(v, false); }
+
+    private void sendInit(WebView v, boolean drag) {
         try {
             JSONObject o = new JSONObject();
+            if (drag) o.put("drag", 1);
             o.put("status", statusCache);
             o.put("st", lastSt);
             o.put("side", side(ctx));

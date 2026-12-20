@@ -2368,8 +2368,32 @@
                 if (d.st) window.SP_ST(d.st);
                 renderMeters();
                 live = true;
-                void c.offsetWidth; c.classList.remove('no-anim');
+                void c.offsetWidth;
+                if (d.drag) {   /* geser mengikuti jari: panel mulai di luar layar, SP_DRAG menggesernya */
+                    DRAG.w = c.offsetWidth + 24; DRAG.s = d.side === 1 ? 1 : -1;
+                    c.classList.remove('is-closed'); c.style.opacity = '0';
+                    c.style.transform = 'translate(' + (DRAG.s * DRAG.w) + 'px,-50%)';
+                    live = false;
+                    return;
+                }
+                c.classList.remove('no-anim');
                 requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('is-closed')));
+            };
+            const DRAG = { w: 320, s: -1 };
+            window.SP_DRAG = function (px) {
+                const c = document.getElementById('gameSpaceContainer');
+                if (!c) return;
+                const m = Math.max(0, Math.min(DRAG.w, px));
+                c.style.transform = 'translate(' + Math.round(DRAG.s * (DRAG.w - m)) + 'px,-50%)';
+                c.style.opacity = String(Math.min(1, m / (DRAG.w * 0.45)));
+            };
+            window.SP_DEND = function (commit) {
+                const c = document.getElementById('gameSpaceContainer');
+                if (!c) return;
+                if (!commit) c.classList.add('is-closed');
+                c.classList.remove('no-anim');
+                c.style.transform = ''; c.style.opacity = '';
+                live = !!commit;
             };
 
             window.addEventListener('DOMContentLoaded', () => {
