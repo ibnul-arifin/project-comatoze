@@ -297,10 +297,26 @@ public class StatusService extends Service {
 
         Notification.Builder b = base(title, text);
         if (chg) b.setProgress(100, Math.max(0, Math.min(100, bat)), false);   // bilah progres solid saat mengisi
-        if (!"perf".equals(mode)) b.addAction(act("Performa", "perf", 1));
-        if (!"balance".equals(mode)) b.addAction(act("Seimbang", "balance", 2));
-        if (!"eco".equals(mode)) b.addAction(act("Eco", "eco", 3));
-        b.addAction(act(thermalOff ? "Thermal On" : "Thermal Off", thermalOff ? "thon" : "thoff", 4));
+        try {
+            android.widget.RemoteViews rv = new android.widget.RemoteViews(getPackageName(), R.layout.notif_mode);
+            rv.setTextViewText(R.id.nm_title, title);
+            rv.setTextViewText(R.id.nm_text, text);
+            int[] ids = {R.id.nm_perf, R.id.nm_balance, R.id.nm_eco};
+            String[] ms = {"perf", "balance", "eco"};
+            for (int i = 0; i < 3; i++) {
+                boolean on = ms[i].equals(mode) || ("plite".equals(mode) && i == 0);
+                rv.setInt(ids[i], "setBackgroundResource", on ? R.drawable.nm_on : R.drawable.nm_off);
+                rv.setTextColor(ids[i], on ? 0xFF121317 : 0xFFC9D3FF);
+                rv.setOnClickPendingIntent(ids[i], modePi(ms[i], 1 + i));
+            }
+            rv.setTextViewText(R.id.nm_th, thermalOff ? "Thermal On" : "Thermal Off");
+            rv.setInt(R.id.nm_th, "setBackgroundResource", thermalOff ? R.drawable.nm_on : R.drawable.nm_off);
+            rv.setTextColor(R.id.nm_th, thermalOff ? 0xFF121317 : 0xFFC9D3FF);
+            rv.setOnClickPendingIntent(R.id.nm_th, modePi(thermalOff ? "thon" : "thoff", 4));
+            b.setStyle(new Notification.DecoratedCustomViewStyle());
+            b.setCustomContentView(rv);
+            b.setCustomBigContentView(rv);
+        } catch (Throwable ignored) { }
         try {
             Notification nn = b.build();
             lastNotif = nn;
@@ -353,10 +369,9 @@ public class StatusService extends Service {
         } catch (Throwable ignored) { }
     }
 
-    private Notification.Action act(String label, String m, int code) {
+    private PendingIntent modePi(String m, int code) {
         Intent i = new Intent(this, StatusService.class).setAction("MODE").putExtra("m", m);
-        PendingIntent pi = PendingIntent.getService(this, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_notif), label, pi).build();
+        return PendingIntent.getService(this, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private Notification.Builder base(String title, String text) {

@@ -170,6 +170,7 @@ pub struct Src {
     nl: u32,
     tk: u32,
     fz: u32,
+    hold: i64,
     dbg_done: bool,
     ptf: i64,
     pu: Instant,
@@ -177,7 +178,7 @@ pub struct Src {
 
 impl Src {
     pub fn new(pkg: &str) -> Self {
-        Src { pkg: pkg.to_string(), ts_mode: false, lay: None, last: 0, zc: 0, nl: 0, tk: 0, fz: 0, dbg_done: false, ptf: -1, pu: Instant::now() }
+        Src { pkg: pkg.to_string(), ts_mode: false, lay: None, last: 0, zc: 0, nl: 0, tk: 0, fz: 0, hold: 0, dbg_done: false, ptf: -1, pu: Instant::now() }
     }
 
     pub fn sample(&mut self) -> i64 {
@@ -204,7 +205,7 @@ impl Src {
                     let r = latency(&l, self.last);
                     if r.n == 0 {
                         self.zc += 1;
-                        if self.zc % 6 == 0 {
+                        if self.zc % 3 == 0 {
                             self.lay = None;
                         }
                     } else {
@@ -242,8 +243,14 @@ impl Src {
         fps = fps.min(240);
         if fps > 0 {
             self.fz = 0;
+            self.hold = fps;
         } else {
             self.fz += 1;
+            // frame sesaat kosong (ganti layer / scene diam): tahan nilai terakhir ~5 dtk agar tidak berkedip "--"
+            if self.fz <= 10 && self.hold > 0 {
+                return self.hold;
+            }
+            self.hold = 0;
         }
         if self.fz >= 14 && !self.dbg_done {
             diag(&self.pkg, self.ts_mode);

@@ -557,6 +557,7 @@ public final class SwipePanel {
     }
     // ---------------------------------------------------------------- kontrol jendela mengambang
     private final java.util.HashMap<String, String> fwIcons = new java.util.HashMap<String, String>();
+    private boolean brOk = true, brModeSet;
     private int fwLevel = 1;                       // 0 kecil, 1 sedang, 2 besar
     private View fwBar;
     private static final float[] FW_SCALE = {0.45f, 0.62f, 0.8f};
@@ -1084,7 +1085,8 @@ public final class SwipePanel {
                         + "am start -n " + c + " --windowingMode 5 >/dev/null 2>&1 || cmd activity start-activity -n " + c + " --windowingMode 5 >/dev/null 2>&1");
                 fwLevel = 1;
                 final String pp = p;
-                ui.postDelayed(new Runnable() { @Override public void run() { showFwBar(pp); } }, 900);
+                ui.postDelayed(new Runnable() { @Override public void run() { fwDo(pp, "size"); showFwBar(pp); } }, 1200);
+                ui.postDelayed(new Runnable() { @Override public void run() { fwDo(pp, "size"); } }, 2600);   // ulangi: sebagian ROM baru mengakui task setelah animasi buka
             } catch (Throwable ignored) { }
         }
         /** Ikon aplikasi (PNG 48px, base64) untuk rail & daftar pilih. */
@@ -1117,6 +1119,18 @@ public final class SwipePanel {
         }
         @JavascriptInterface public void bright(final int v) {
             final int n = Math.max(1, Math.min(255, v));
+            // langsung dari dalam proses (tanpa spawn shell) = tanpa delay; shell hanya cadangan bila izin belum ada
+            if (brOk) {
+                try {
+                    android.content.ContentResolver cr = ctx.getContentResolver();
+                    if (!brModeSet) { Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, 0); brModeSet = true; }
+                    Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, n);
+                    return;
+                } catch (Throwable t) {
+                    brOk = false;
+                    sh.send("appops set com.comatoze WRITE_SETTINGS allow >/dev/null 2>&1");
+                }
+            }
             sh.send("settings put system screen_brightness_mode 0; settings put system screen_brightness " + n);
         }
         @JavascriptInterface public void vol(final int pct) {

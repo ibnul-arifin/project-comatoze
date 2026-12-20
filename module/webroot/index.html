@@ -331,9 +331,6 @@ button:active{transform:scale(.97)}
 .mc .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--s3);flex:none;transition:.18s}
 .mc.on{border-color:var(--tone,var(--ac));background:color-mix(in srgb,var(--tone,var(--ac)) 12%,var(--s1))}
 .mc.on .rd{border-color:var(--tone,var(--ac));background:var(--tone,var(--ac));box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--tone,var(--ac)) 12%,var(--s1))}
-.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.ch2{display:inline-flex;align-items:center;gap:8px;background:var(--s1);border-radius:999px;padding:9px 14px;font-size:12.5px;font-weight:600}
-.ch2 i{width:7px;height:7px;border-radius:50%;background:var(--tone,var(--ac));flex:none}
 .seg3{background:var(--s2);border-radius:16px;padding:4px;gap:4px}
 .seg3 .chip{border:0;background:transparent;border-radius:12px;padding:11px 4px}
 .seg3 .chip.on{background:var(--tone,var(--ac));color:var(--on)}
@@ -351,13 +348,6 @@ button:active{transform:scale(.97)}
 .hero2 .core svg{width:50px;height:50px;}
 .hero2 .ht{text-align:center}.hero2 .ht b{display:block;font-size:28px;font-weight:700;letter-spacing:-.4px}
 .hero2 .ht span{display:block;font-size:13px;color:var(--mu);margin-top:4px}
-.mtiles{display:flex;gap:10px;margin:6px 0 4px}
-.mt{position:relative;flex:1;height:92px;border-radius:21px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:600;color:var(--mu);background:var(--s1);border:1.5px solid transparent;transition:background .18s,border-color .18s,color .18s;overflow:visible}
-.mt svg{width:26px;height:26px;color:var(--tone,var(--ac))}
-.mt.on{color:var(--tx);border-color:color-mix(in srgb,var(--tone,var(--ac)) 55%,transparent);background:linear-gradient(155deg,color-mix(in srgb,var(--tone,var(--ac)) 15%,var(--s1)),var(--s1))}
-.mt.on:before{content:"";position:absolute;inset:-8px;border-radius:26px;background:var(--tone,var(--ac));filter:blur(16px);opacity:.3;z-index:0;pointer-events:none}
-.mt span,.mt svg{position:relative;z-index:1}
-.mt.on svg{}
 @keyframes pop{from{transform:scale(.8);opacity:.4}to{transform:none;opacity:1}}
 @keyframes glowPulse{0%,100%{opacity:.28;transform:scale(.96)}50%{opacity:.5;transform:scale(1.06)}}
 @keyframes badgeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -447,6 +437,7 @@ body{padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(112px + env(saf
 .bar .tt{flex:1;min-width:0}
 .bar h1{font-size:32px;font-weight:700;letter-spacing:-.5px;margin:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar.subp h1{font-size:28px}
+.bar .blg{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:none;margin:0 10px 0 4px;box-shadow:0 2px 10px rgba(0,0,0,.4)}.bar .blg[hidden]{display:none}
 .bar .sub-t{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .bar .ib{border:0;background:transparent;width:48px;height:48px;border-radius:50%;color:var(--tx)}
 .bar .ib:active{background:var(--s1)}
@@ -745,6 +736,10 @@ nav button.on .pl{color:var(--icoc)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bgblurimg) center/cover no-repeat;opacity:var(--bgop,.16)}
 :root[data-nobg] body::after{display:none}
 :root:not([data-theme=dark])[data-theme=light] body::after{opacity:.10}
+.rhero .hicw{position:relative;flex:none;display:block}.rhero .pbd{position:absolute;right:-6px;bottom:-6px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ac);color:var(--on);border:2px solid var(--bg);box-shadow:0 3px 10px rgba(0,0,0,.5)}.rhero .pbd svg{width:14px;height:14px}
+.rhero .go.on{background:linear-gradient(100deg,var(--t-teal),var(--ac))}
+.eq{display:inline-flex;align-items:flex-end;gap:3px;height:16px}.eq b{width:3.5px;border-radius:2px;background:currentColor;animation:eqb .9s ease-in-out infinite}.eq b:nth-child(1){height:60%}.eq b:nth-child(2){height:100%;animation-delay:.2s}.eq b:nth-child(3){height:45%;animation-delay:.4s}@keyframes eqb{0%,100%{transform:scaleY(.4);transform-origin:bottom}50%{transform:scaleY(1);transform-origin:bottom}}
+@media (prefers-reduced-motion:reduce){.eq b{animation:none}}
 .bn{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;margin:0 0 14px;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;border:1px solid var(--ln);box-shadow:var(--sh)}
 .bn:before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bnimg,var(--bgimg)) center 30%/cover;transform:scale(1.04);}
 .bn:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 10%,transparent) 0%,color-mix(in srgb,var(--bg) 45%,transparent) 55%,var(--bg) 100%)}
@@ -810,7 +805,6 @@ body::before{background:radial-gradient(80% 34% at 50% -8%,color-mix(in srgb,var
 .dlg:not(.gd) label.on .rad:after{background:var(--tx);inset:4px}
 .dlg:not(.gd) .rad{width:26px;height:26px;border-width:2.5px}
 .dlg:not(.gd) .act{display:none}
-.mtiles{display:none!important}
 .mrow .chp{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px;background:color-mix(in srgb,var(--ac) 18%,var(--s2));color:var(--ac)}
 .acs{display:flex;gap:14px;flex-wrap:wrap;padding:6px 4px 14px}
 .acs button{width:58px;height:58px;border-radius:50%;border:3px solid transparent;padding:0;background:var(--c1);position:relative;overflow:hidden}
@@ -1392,7 +1386,7 @@ window.__BLOCKED=1;document.documentElement.innerHTML=('<head><meta charset="utf
   }else{startDef();autoIn(0);}
 }catch(e){var x=document.getElementById('splash');if(x&&x.parentNode)x.parentNode.removeChild(x);}})();
 </script>
-<header class="bar" id="bar"><button class="ib back" id="back" hidden onclick="closeSub()" aria-label="Kembali"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M11 6l-6 6l6 6"/></svg></button><div class="tt"><h1 id="barT">Comatoze</h1><div class="sub-t" id="sub">Memuat…</div></div><button class="ib" id="btnPwr" onclick="pwrMenu(event)" aria-label="Menu daya"><svg class="i" viewBox="0 0 24 24"><path d="M7 6a7.75 7.75 0 1 0 10 0"/><path d="M12 4l0 8"/></svg></button><div class="pm" id="pm" hidden><button onclick="pwrDo('ref')">Segarkan data</button><button onclick="pwrDo('reboot')">Reboot</button><button onclick="pwrDo('soft')">Soft reboot</button><button onclick="pwrDo('recovery')">Reboot to Recovery</button><button onclick="pwrDo('bootloader')">Reboot to Bootloader</button><button onclick="pwrDo('download')">Reboot to Download</button><button onclick="pwrDo('edl')">Reboot to EDL</button></div></header>
+<header class="bar" id="bar"><button class="ib back" id="back" hidden onclick="closeSub()" aria-label="Kembali"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M11 6l-6 6l6 6"/></svg></button><img class="blg" id="blg" alt="" src="data:image/jpeg;base64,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"><div class="tt"><h1 id="barT">Comatoze</h1><div class="sub-t" id="sub" hidden></div></div><button class="ib" id="btnPwr" onclick="pwrMenu(event)" aria-label="Menu daya"><svg class="i" viewBox="0 0 24 24"><path d="M7 6a7.75 7.75 0 1 0 10 0"/><path d="M12 4l0 8"/></svg></button><div class="pm" id="pm" hidden><button onclick="pwrDo('ref')">Segarkan data</button><button onclick="pwrDo('reboot')">Reboot</button><button onclick="pwrDo('soft')">Soft reboot</button><button onclick="pwrDo('recovery')">Reboot to Recovery</button><button onclick="pwrDo('bootloader')">Reboot to Bootloader</button><button onclick="pwrDo('download')">Reboot to Download</button><button onclick="pwrDo('edl')">Reboot to EDL</button></div></header>
 <div id="p-home" class="page on"></div>
 <div id="p-apps" class="page"></div>
 <div id="p-tweaks" class="page"></div>
@@ -1425,11 +1419,9 @@ const FEATURES=[
  {id:'perfx',hide:1,ic:'activity',tn:'rose',name:'Tweak Ekstra Performa',desc:'Otomatis aktif saat mode Performa dan mati saat pindah mode. Tidak bisa bersamaan dengan Tweak Ekstra Eco (pilih salah satu). Isinya: scheduler tanpa bias hemat energi, thread app di depan dipaksa ke core besar, I/O lebih lancar. Tambahan MediaTek: DRAM/vcore dikunci tinggi (governor DVFSRC performance), GPU Mali selalu menyala (power_policy always_on), pembatas sistem & mode CCI cepat, kompaksi memori dimatikan. Idle dalam CPU hanya dimatikan bila PERF_IDLE=on di config. Dipulihkan persis saat keluar mode Performa. Lebih panas & boros.'},
  {id:'ecox',hide:1,ic:'leaf',tn:'teal',name:'Tweak Ekstra Eco',desc:'Otomatis aktif saat mode Eco dan mati saat pindah mode. Tidak bisa bersamaan dengan Tweak Ekstra Performa (pilih salah satu). Isinya: cluster CPU besar dibatasi 45%, app latar dibatasi, naik clock lebih lambat & turun lebih cepat, scan Wi-Fi/BLE latar dimatikan. Tambahan MediaTek: DRAM/vcore boleh turun (DVFSRC powersave), GPU Mali boleh tidur (coarse_demand), mode CCI normal. Lebih dingin & hemat; dipulihkan persis saat keluar Eco.'},
  {id:'lessdbg',ic:'activity',tn:'teal',name:'Kurangi Overhead Debug',short:'Matikan statistik debug & tracing sistem',desc:'Mematikan pengumpulan statistik debug yang berjalan terus di latar (looper stats, binder calls stats) serta tracing kernel dan perfetto (traced). Tanpa risiko untuk pemakaian biasa; mematikan fitur ini menyalakannya kembali.'},
- {id:'touchboost',ic:'touch',tn:'amber',name:'Boost Touch',short:'Respons sentuh lebih cepat',desc:'Input boost kernel & node touch vendor MediaTek/Oppo/Realme (bila HP mendukung), ramp-up CPU lebih cepat saat disentuh, dan properti HWUI aman. Tanpa lantai clock permanen, jadi tidak membuat HP berat/panas. Dilewati di mode Eco. Langsung aktif tanpa reboot, dipulihkan saat dimatikan.'},
  {id:'bkt',ic:'cpu',tn:'blue',name:'Kernel Tweaks',short:'Scheduler, memori & jaringan lebih responsif',desc:'Porting selektif dari Better Kernel Tweaks (RiProG): tunable scheduler CFS, VM/memori (dirty ratio, swappiness, cache pressure sesuai RAM), BBR + TCP fast open. Node yang tidak ada di kernel kamu dilewati, nilai asli dipulihkan saat dimatikan. Tidak menyentuh governor, GPU, atau IO scheduler (diatur mode Performa/Eco).'},
  {id:'scrollboost',ic:'activity',tn:'blue',name:'Scroll & Render Boost',short:'Scroll, render & animasi UI lebih lancar',desc:'Properti HWUI/SurfaceFlinger: scroll cache penuh, renderer HWUI aktif, input event lebih cepat, CPU/UI thread lebih responsif. Tidak menyentuh clock atau governor, jadi tidak bikin panas. Nilai asli dipulihkan saat dimatikan.'},
  {id:'smooth',ic:'activity',tn:'teal',name:'Anti Kill Proses Latar',short:'Cegah app/game ditutup paksa (Android 12+)',desc:'BRUTAL: juga mematikan pembekuan app cache (freezer) dan menaikkan batas proses cache ke 256. Android 12 ke atas membatasi proses anak (phantom) dan menutup paksa app atau game yang membuatnya, sehingga tiba-tiba keluar atau macet. Fitur ini melonggarkan batas itu. Nilai asli dipulihkan saat dimatikan; di Android 11 ke bawah tidak berefek.'},
- {id:'dnd',ic:'moon',tn:'purple',name:"Don't Disturb",short:'Jangan ganggu sekarang',desc:'Nyalakan mode jangan ganggu sekarang.'},
  {id:'chglock',group:'chg',ic:'bolt',tn:'rose',name:'Kunci Kecepatan Charging',short:'Paksa arus pengisian maksimum',desc:'Paksa node pengisian (charge_control_limit, current_max, charge_type) ke nilai maksimum yang tersedia di HP ini. Ditegaskan ulang tiap siklus pengisian supaya tidak diturunkan kernel. Nilai asli dipulihkan saat dimatikan.'},
  {id:'fastcharge',group:'chg',ic:'bolt',tn:'amber',name:'Fast Charging',short:'Paksa status baterai Good',desc:'Paksa status baterai "Good" & charge_control_limit 0 (metode modul Fast Charging) agar arus tidak diturunkan saat baterai hangat. Hasil tergantung charger & hardware.'},
  {id:'autocut',group:'chg',ic:'battery',tn:'teal',name:'Auto Cut Charging',short:'Berhenti di batas level',desc:'Berhenti mengisi di batas level yang dipilih.'},
@@ -1531,6 +1523,7 @@ function parse(t){
     else if(a[0]==='F2FS')s.f2fs={n:+a[1],t:+a[2],b:+a[3],a:+a[4]};
     else if(a[0]==='RAM')s.ram={pct:+a[1]||0,tot:+a[2]||0,av:+a[3]||0};
     else if(a[0]==='IDLERAM')s.idle={on:a[1]==='on',min:+a[2]||2048,int:+a[3]||5,run:a[4]==='run',last:a[5]||''};
+    else if(a[0]==='PLAY')s.play=a[1]?{p:a[1],t:+a[2]||0}:null;
     else if(a[0]==='GWD')s.gwd={alive:a[1]==='1',ing:a[2]==='1',n:+a[3]||0,last:a[4]||''};
     else if(a[0]==='RATES')s.rates=list(a[1]).map(Number);
     else if(a[0]==='BSV'){s.bsv=a[1]||'';}
@@ -1596,21 +1589,6 @@ const rowsById=(ids,compact)=>ids.map(id=>FEATURES.find(f=>f.id===id)).filter(Bo
 
 /* ---------- BERANDA ---------- */
 const MODE_SHORT={perf:'Clock maksimal untuk game',plite:'Responsif, lebih hemat dari Performa',balance:'Seimbang untuk harian',eco:'Hemat daya dan lebih dingin'};
-function activeChips(s){const f=s.feat||{},c=[],add=(t,tn)=>c.push(`<span class="ch2 tn-${tn}"><i></i>${t}</span>`);
-  if(f.perfx)add('Tweak Ekstra Performa','rose');
-  if(f.ecox)add('Tweak Ekstra Eco','teal');
-  if(f.nothermal)add('Thermal dimatikan','rose');
-  if(f.touchboost)add('Boost Touch','blue');
-  if(f.bkt)add('Kernel Tweaks','blue');
-  if(f.smooth)add('Anti Kill Proses Latar','teal');
-  const sp=(s.spoofApps||[]).filter(x=>x.on).length;if(sp)add('Spoof '+sp+' aplikasi','blue');
-  const an=((s.ang||{}).apps||[]).length;if(an)add('ANGLE '+an+' game','purple');
-  if(f.wifilatency)add('WiFi Low Latency','blue');
-  if(f.dnd)add("Don't Disturb",'purple');
-  if(f.doze)add('Doze','blue');
-  if(f.datasaver)add('Data Saver','teal');
-  if(s.prof)add('Profil Game aktif','amber');
-  return c.length?`<div class="chips2">${c.join('')}</div>`:`<p class="mu" style="margin:0 6px 12px">Belum ada fitur tambahan yang aktif.</p>`;}
 let HSEL='';try{HSEL=localStorage.getItem('rb_sel')||'';}catch(e){}
 let HTOK=0;
 function homeSel(p){
@@ -1635,35 +1613,32 @@ function rbBar(s){const b=s.bat||{},r=s.ram||{pct:0},lv=Math.max(0,Math.min(100,
 const pad2=n=>String(n).padStart(2,'0');
 function rbRail(g,sel){prefetchLabels(g);const i=Math.max(0,g.indexOf(sel))+1;
   return `<div class="dock"><div class="dk-h"><span>GAME LIBRARY</span><i></i><b id="dkn">${g.length?pad2(i)+' / '+pad2(g.length):'00'}</b></div><div class="rail">${g.map(p=>`<button data-p="${esc(p)}" class="${p===sel?'on':''}" onclick="homeSel('${esc(p)}')"><span class="rg">${appIcon(p)}</span><small>${esc(labelOf(p))}</small></button>`).join('')}<button class="add" onclick="openPick()" aria-label="Tambah game"><span class="pl">${IC.plus}</span><small>Tambah</small></button></div></div>`;}
+const playing=(s,p)=>!!(s.play&&s.play.p===p);
+const playT=s=>{const t=Math.max(0,Math.floor(Date.now()/1000-((s.play||{}).t||0))),h=Math.floor(t/3600),m=Math.floor(t%3600/60),c=t%60,z=n=>String(n).padStart(2,'0');return (h?h+':':'')+z(m)+':'+z(c);};
+setInterval(()=>{const e=document.getElementById('plT');if(e&&S&&S.play)e.textContent=playT(S);},1000);
+setInterval(()=>{if(S&&S.play&&tab==='home'&&!sub)loadQuiet();},8000);
 function rbHero(s,sel,anim){
   if(!sel)return `<div class="rhero empty"><div class="hn">Belum ada game</div><div class="hp">Tambahkan game agar bisa dijalankan dan dioptimalkan dari sini.</div><button class="btn tonal" onclick="openPick()">${IC.plus} Tambah game</button></div>`;
   const g=(s.games||[]),ix=Math.max(0,g.indexOf(sel))+1;
   const gp=(s.gprof||{})[sel]||{},m=gp.mode||'',mn={perf:'Performa',plite:'Perf Lite',balance:'Balance',eco:'Eco'}[m]||'Global',sc=(s.gfxApp||{})[sel],tn=m==='perf'?'rose':m==='eco'?'teal':'blue';
   return `<div class="rhero tn-${tn} ${anim||''}"><i class="brk"></i><img class="hbg" src="ksu://icon/${esc(sel)}" alt="" onerror="this.style.display='none'">
    <div class="htag">GAME AKTIF <b>${pad2(ix)}/${pad2(g.length)}</b></div>
-   <div class="hhead"><img class="hic" src="ksu://icon/${esc(sel)}" alt="" onerror="this.style.display='none'"><div class="htx"><div class="hn">${esc(labelOf(sel))}</div><div class="hp">${esc(sel)}</div></div></div>
+   <div class="hhead"><span class="hicw"><img class="hic" src="ksu://icon/${esc(sel)}" alt="" onerror="this.style.display='none'">${playing(s,sel)?`<i class="pbd">${IC.play}</i>`:''}</span><div class="htx"><div class="hn">${esc(labelOf(sel))}</div><div class="hp">${esc(sel)}</div></div></div>
    <div class="hdiv"></div>
    <div class="stats"><div><small>MODE</small><b>${mn}</b></div><div><small>RESOLUSI</small><b>${sc&&sc!==100?sc+'%':'Default'}</b></div><div><small>REFRESH</small><b>${gp.hz?gp.hz+' Hz':'Global'}</b></div></div>
-   <div class="acts"><button class="go" onclick="playGame('${esc(sel)}')"><span style="display:flex;align-items:center;justify-content:center;gap:8px">${IC.play} MULAI GAME</span></button>
+   <div class="acts">${playing(s,sel)?`<button class="go on" onclick="playGame('${esc(sel)}')"><span style="display:flex;align-items:center;justify-content:center;gap:8px"><i class="eq"><b></b><b></b><b></b></i> PLAYING · <span id="plT">${playT(s)}</span></span></button>`:`<button class="go" onclick="playGame('${esc(sel)}')"><span style="display:flex;align-items:center;justify-content:center;gap:8px">${IC.play} MULAI GAME</span></button>`}
     <button class="sq" aria-label="Opsi game" onclick="openSub('app:${esc(sel)}')">${IC.layers}</button></div></div>`;}
 async function cleanNow(){toast('Membersihkan RAM…');const r=await run('qact clean');const o=((r&&r.out)||'').trim();toast(o.startsWith('OK')?'RAM dibersihkan':'Gagal membersihkan');load();}
 function chgCard(s){const b=s.bat||{},st=String(b.st||'');if(!/charg|full/i.test(st))return '';const lv=Math.max(0,Math.min(100,+b.lvl||0)),full=/full/i.test(st),ma=Math.abs(Math.round((+b.cur||0)/ (Math.abs(+b.cur||0)>20000?1000:1))),tp=b.temp?(b.temp/10).toFixed(1):'-';
  return `<div class="chg2"><div class="chg2h"><span class="chg2i">${IC.bolt||''}</span><div><b>${full?'Terisi penuh':'Sedang mengisi'}</b><small>${ma?ma+' mA':'—'} · ${tp}°C</small></div><span class="chg2p">${lv}<i>%</i></span></div><div class="chg2b"><div style="width:${lv}%"></div></div></div>`;}
-function homeBanner(s){const d=s.dev||{};const cur=MODES.find(x=>x[0]===s.mode),n=MODE_NAME[s.mode]||'Manual',gm=(s.games||[]).length;
- return `<div class="bn"><h2>Comatoze</h2><div class="bs">${esc(((s.dev&&s.dev.model)||'')||'Perangkat')} · ${gm} game di daftar</div>
- </div>`+`<div class="sqs"><button class="hl" onclick="modeDlg()"><span class="si">${IC.zap||IC.rocket||''}</span><span><b>Profil Aktif</b><small>${esc(n)}</small></span></button><button onclick="openSub('rec')"><span class="si">${IC.shield||IC.activity||''}</span><span><b>Akses Root</b><small>${s.mode?'Aktif':'Memeriksa…'}</small></span></button></div>
+function homeBanner(s){const d=s.dev||{};const n=MODE_NAME[s.mode]||'Manual';
+ return `<div class="bn"></div>`+`<div class="sqs"><button class="hl" onclick="modeDlg()"><span class="si">${IC.zap||IC.rocket||''}</span><span><b>Profil Aktif</b><small>${esc(n)}</small></span></button><button onclick="openSub('rec')"><span class="si">${IC.shield||IC.activity||''}</span><span><b>Akses Root</b><small>${s.mode?'Aktif':'Memeriksa…'}</small></span></button></div>
  <details class="di"><summary>${IC.info||''}Info Perangkat</summary><div class="dg2"><div><small>Kernel</small><b>${esc(d.kernel||'-')}</b></div><div><small>Perangkat</small><b>${esc(d.model||'-')}</b></div><div><small>Chipset</small><b>${esc(d.soc||'-')}</b></div><div><small>Versi Modul</small><b>${esc(VER)}</b></div></div></details>`;}
 function bsTog(){const n=S.bsv==='1'?'0':'1';S.bsv=n;render();run('bsaver '+n).then(r=>{const m=/BSV\|(\d)/.exec((r&&r.out)||'');if(m){S.bsv=m[1];render();}toast(S.bsv===n?(n==='1'?'Hemat Daya dinyalakan':'Hemat Daya dimatikan'):'Sistem menolak (mungkin sedang mengisi daya)');});}
 function pageHome(s){
   const g=s.games||[];let sel=g.includes(HSEL)?HSEL:(g[0]||'');
-  const cur=MODES.find(x=>x[0]===s.mode);
   return homeBanner(s)+rbBar(s)+rbRail(g,sel)+rbHero(s,sel)+
-  `<div class="sec">Mode global</div>
-  <div class="mtiles">${MODES.map(([k,i,n,t])=>`<button class="mt tn-${t} ${s.mode===k?'on':''}" data-m="${k}" onclick="setMode('${k}')">${IC[i]||''}<span>${n}</span></button>`).join('')}</div>
-  <div class="mu" style="margin:4px 4px 10px" id="h2d">${cur?MODE_SHORT[s.mode]+' · '+hzFor(s,s.mode):'Pengaturan CPU/GPU kustom dari Tweaks › CPU & GPU'}</div>
-  <button class="mrow" style="width:100%;margin:0 0 12px" onclick="bsTog()">${ico('bolt','amber')}<div class="tx"><b>Hemat Daya (sistem)</b><span>${s.bsv==='1'?'Menyala':s.bsv==='0'?'Mati':'Tidak terbaca'} · Eco menyalakan, mode lain mematikan · ketuk untuk ganti</span></div></button>
-  <div class="sec">Sedang aktif</div>
-  ${activeChips(s)}
+  `  <button class="mrow" style="width:100%;margin:0 0 12px" onclick="bsTog()">${ico('bolt','amber')}<div class="tx"><b>Hemat Daya (sistem)</b><span>${s.bsv==='1'?'Menyala':s.bsv==='0'?'Mati':'Tidak terbaca'} · Eco menyalakan, mode lain mematikan · ketuk untuk ganti</span></div></button>
   ${s.mode==='perf'?`<div class="note tn-rose" style="margin:0 0 12px"><b class="dg">Clock dipaksa mentok.</b> ${PERF_NOTE}</div>`:''}
   `;
 }
@@ -2220,9 +2195,6 @@ function coolCard(s){const rem=s.cool||0,on=rem>0;
   ${on?`<div class="note" style="margin-top:14px;text-align:center"><b id="coolT" style="font-size:20px;color:var(--ac)">${fmtCool(rem)}</b><br>Sedang mendinginkan perangkat…</div>
    <button class="btn ghost" onclick="coolStop()">${IC.x} Batalkan</button>`:
   `<button class="btn tonal" onclick="coolStart()">${ico('snow','blue')} Mulai Pendinginan (2 menit)</button>`}</div>`;}
-function killCard(){return `<div class="card tn-rose"><div class="head">${ico('trash','rose')}<div class="tx"><b>Bersihkan RAM</b><span>Tutup app latar belakang</span></div></div>
-  <button class="btn tonal tn-rose" onclick="killAll()">${IC.trash} Tutup Semua Aplikasi</button>
-  </div>`;}
 function cacheCard(){return `<div class="card tn-teal"><div class="head">${ico('data','teal')}<div class="tx"><b>Cache &amp; Penyimpanan</b><span>Cache app dan trim penyimpanan</span></div></div>
   <button class="btn tonal tn-teal" onclick="cacheClean()">${IC.trash} Bersihkan Cache</button>
   <button class="btn ghost" onclick="trimRun()">${IC.bolt} Trim Penyimpanan</button>
@@ -2256,7 +2228,7 @@ function pageFeat(s){const d=s.dev||{};
   <div class="sec">Eksperimental</div><div class="card">${rows('exp')}</div>
   ${foldCards('dns',dnsCard(s))}
   <div class="sec">Memori &amp; Optimasi</div>${memCard(s)}${dramCard(s)}${foldCards('ged',gedCard(s))}
-  <div class="sec">Perawatan</div>${foldCards('dpi',dpiCard(s))}${foldCards('cool',coolCard(s))}${killCard()}${cacheCard()}${foldCards('color',colorCard(s))}
+  <div class="sec">Perawatan</div>${foldCards('dpi',dpiCard(s))}${foldCards('cool',coolCard(s))}${cacheCard()}${foldCards('color',colorCard(s))}
   <div class="sec">Perangkat</div>
   <div class="card"><div class="head">${ico('phone','blue')}<div class="tx"><b>${esc(devName(d))}</b><span>${esc(d.soc||'-')} · Android ${esc(d.android||'-')}</span></div></div>
    <div class="kv" style="margin-top:12px"><span>SoC</span><b>${esc(d.soc||'-')}</b><span>GPU</span><b>${esc(d.gpu||'-')}</b><span>Android</span><b>${esc(d.android||'-')}</b><span>Kernel</span><b>${esc(d.kernel||'-')}</b></div>
@@ -2276,9 +2248,6 @@ async function dpiApply(){
 async function dpiReset(){toast('Mengatur ulang…');await run('dpi_reset');await load();toast('DPI dikembalikan ke default');}
 async function coolStart(){toast('Memulai pendinginan…');await run('cool_start');await load();}
 async function coolStop(){await run('cool_stop');await load();toast('Pendinginan dibatalkan');}
-async function killAll(){
-  toast('Membersihkan RAM…');const r=await run('killall');await load();
-  const n=(r.out.split('|')[1]||'0').trim();toast(n+' aplikasi ditutup');}
 /* Countdown Pendinginan: dihitung per detik di client (bukan nunggu polling), lalu disinkronkan ulang
    ke backend tiap 10 detik supaya tidak ngedrift. Node #coolT di-update langsung tanpa render ulang
    seluruh kartu, biar detiknya jalan mulus. */
@@ -3246,9 +3215,6 @@ function swpSub(){
  const t=spSt(),sd=spSide(),ac=spAcc();
  return `<div class="msec first">Panel Geser Game</div><div class="mlist"><div class="mrow" style="cursor:default">${ico('game','rose')}<div class="tx"><b>Aktifkan panel geser</b><span>Saat game dari Daftar Game dibuka, gagang tipis muncul di tepi layar. Geser ke dalam (atau ketuk gagang) untuk membuka panel.</span></div><label class="sw"><input type="checkbox" ${t!==0?'checked':''} onchange="swpToggle(this.checked)"><i></i></label></div></div>
  ${t===-1?`<div class="msec">Izin</div><div class="mlist"><div class="mrow" style="cursor:default">${ico('display','amber')}<div class="tx"><b>Izin belum diberikan</b><span>Aktifkan "Tampil di atas aplikasi lain" untuk Comatoze, lalu kembali ke sini.</span></div></div></div>`:''}
- <div class="msec">Posisi gagang</div><div class="mlist">${mrow('layers','blue','Tepi kiri'+(sd===0?' ✓':''),'Geser dari kiri ke kanan',"swpSide(0)")}${mrow('layers','blue','Tepi kanan'+(sd===1?' ✓':''),'Geser dari kanan ke kiri',"swpSide(1)")}</div>
- <div class="msec">Warna panel</div><div class="mlist">${mrow('display','purple','Ikuti warna manager'+(ac==='auto'?' ✓':''),'Warna panel sama dengan Warna Aksen manager',"swpAcc('auto')")}</div>
- <div class="acs">${ACC_OPTS.map(([k])=>{const c=ACC_SW[k]||ACC_SW.mawar;return `<button class="${ac===k?'on':''}" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}" aria-label="${k}" onclick="swpAcc('${k}')"></button>`;}).join('')}</div>
  <div class="msec">Gagang panel</div><div class="card"><p class="mu" style="margin:0">Tahan gagang di tepi layar sampai bergetar, lalu geser ke posisi dan sisi (kiri/kanan) yang kamu mau. Posisinya tersimpan.</p></div>
  <div class="msec">Isi panel</div><div class="mlist"><div class="mrow" style="cursor:default">${ico('bolt','purple')}<div class="tx"><b>Mode, monitor, pintasan</b><span>Hemat/Seimbang/Performa, FPS + CPU/GPU, refresh rate, kecerahan, volume, DND, Frame Pacing, bersihkan RAM, crosshair di layar, dan mode thermal.</span></div></div><div class="mrow" style="cursor:default">${ico('activity','teal')}<div class="tx"><b>Catatan</b><span>Gagang hanya muncul di game yang terdaftar di Daftar Game. Bila gestur Kembali sistem bentrok, pilih sisi lain atau ketuk gagangnya. FPS dan CPU/GPU tampil langsung (0,5 dtk) selama panel terbuka; tombol chip "FPS" tetap untuk merekam.</span></div></div>`;}
 const SUBS={
@@ -3265,7 +3231,7 @@ const SUBS={
  ue:{t:'Grafis Unreal Engine',f:s=>ueSub(s)},
  rec:{t:'Rekaman FPS',f:s=>recSub(s)},
  exp:{t:'Eksperimental',f:s=>`<div class="card">${rows('exp')}</div>`},
- care:{t:'Perawatan',f:s=>dpiCard(s)+killCard()+cacheCard()},
+ care:{t:'Perawatan',f:s=>dpiCard(s)+cacheCard()},
   color:{t:'Warna Layar',f:s=>colorSub(s)},
  util:{t:'Utilitas',f:utilSub},
  sys:{t:'Fitur Sistem',f:s=>`<div class="card">${rows('sys')}</div>`},
@@ -3282,7 +3248,7 @@ const SUBS={
 };
 const TAB_T={home:'Comatoze',apps:'Aplikasi',tweaks:'Tweaks',set:'Pengaturan'};
 const subTitle=id=>id==='rec'?recTitle():id.indexOf('app:')===0?labelOf(id.slice(4)):id.indexOf('tex:')===0?'Kualitas Tekstur':((SUBS[id]||{}).t||'');
-function setBar(){const b=$('#bar'),h=$('#barT'),bk=$('#back'),sb=$('#sub');if(!b)return;b.classList.toggle('subp',!!sub);bk.hidden=!sub;h.textContent=sub?subTitle(sub):TAB_T[tab];sb.style.display=(sub||tab!=='home')?'none':'';}
+function setBar(){const b=$('#bar'),h=$('#barT'),bk=$('#back'),sb=$('#sub');if(!b)return;b.classList.toggle('subp',!!sub);bk.hidden=!sub;h.textContent=sub?subTitle(sub):TAB_T[tab];sb.style.display='none';$('#blg').hidden=!!sub;}
 function showPages(){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',sub?e.id==='p-sub':e.id==='p-'+tab));}
 function renderSub(){if(!S||!sub)return;const e=$('#p-sub');let h='';NOFOLD=true;
   if(sub.indexOf('tex:')===0&&e.dataset.tx===sub&&e.firstChild)return;
@@ -3366,7 +3332,7 @@ function spinRefresh(){const b=$('#btnRefresh');if(!b)return;b.classList.remove(
 function animMode(m){
   document.querySelectorAll('#p-home .mt,#p-home .mc,#p-home .mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
   const hh=$('#hero2'),cm=MODES.find(x=>x[0]===m);
-  if(hh&&cm){hh.className='hero2 tn-'+cm[3];hh.querySelector('.core').innerHTML=IC[cm[1]]||'';$('#h2n').textContent=cm[2];$('#h2d').textContent=MODE_SHORT[m]+' · '+hzFor(S||{},m);}
+  if(hh&&cm){hh.className='hero2 tn-'+cm[3];hh.querySelector('.core').innerHTML=IC[cm[1]]||'';const n2=$('#h2n'),d2=$('#h2d');if(n2)n2.textContent=cm[2];if(d2)d2.textContent=MODE_SHORT[m]+' · '+hzFor(S||{},m);}
   const t=$('#heroT'),z=$('#heroHz'),d=$('#heroD');if(!t||!z||!d)return;[t,z,d].forEach(e=>e.classList.add('out'));
   setTimeout(()=>{t.textContent=MODE_NAME[m]||m;z.textContent=hzFor(S||{},m);d.textContent=MODE_DESC[m]||'';[t,z,d].forEach(e=>e.classList.remove('out'));},130);}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.btn');if(!b||b.disabled)return;

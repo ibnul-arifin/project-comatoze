@@ -2996,6 +2996,7 @@ chipz_line(){ echo "CHIPZ|$(grep -qa SOC_MODEL $MODD/zygisk/arm64-v8a.so 2>/dev/
 gw_heal(){ [ -f $DIR/game.pid ] && kill -0 $(cat $DIR/game.pid) 2>/dev/null && return 0; [ -f $DIR/skip ] && return 0; glog "pemantau mati -> dihidupkan lagi"; game_sync; }
 app_perm(){ # beri izin notifikasi + latar ke aplikasi Comatoze tanpa dialog (root)
   pm grant com.comatoze android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  appops set com.comatoze WRITE_SETTINGS allow >/dev/null 2>&1
   for _o in RUN_IN_BACKGROUND RUN_ANY_IN_BACKGROUND START_FOREGROUND; do appops set com.comatoze $_o allow >/dev/null 2>&1; done
   cmd deviceidle whitelist +com.comatoze >/dev/null 2>&1   # baterai: Tanpa batasan
   cmd deviceidle sys-whitelist +com.comatoze >/dev/null 2>&1
@@ -3057,10 +3058,12 @@ ramc(){ (
   DIALER=$(cmd telecom get-default-dialer 2>/dev/null | head -n 1 | sed 's#/.*##')
   TOPAPP=$(dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity|mResumedActivity' | sed -n 's#.* \([A-Za-z0-9_.]*\)/.*#\1#p')
   GAMEP=$(cat $DIR/ingame 2>/dev/null)
+  GAMES=" $(cat $DIR/games.txt 2>/dev/null | tr '\n' ' ') $(game_fg) "   # semua game di daftar & game di depan: tidak pernah disentuh
   pm list packages 2>/dev/null | sed 's/^package://' > $T.pk; : > $T.done
   protected(){ case "$1" in ''|\[*|*/*) return 0;; esac
     echo "$1" | grep -Eq "$CORE" && return 0
     for x in "$LAUNCHER" "$IME" "$TOPAPP" "$DIALER" "$SMSAPP" "$GAMEP"; do [ -n "$x" ] && [ "$1" = "$x" ] && return 0; done
+    case "$GAMES" in *" $1 "*) return 0;; esac
     [ -r "$WL" ] && grep -Fqx "$1" "$WL" 2>/dev/null; }
   vendor(){ echo "$1" | grep -Eq "$VEND"; }
   m=0; pass=1
@@ -3091,8 +3094,6 @@ ramc(){ (
   done
   n=$(sort -u $T.done | wc -l); rm -f $T.ps $T.done
   echo "Dibunuh : $n paket di-force-stop, $m proses lagi dibunuh langsung (3 putaran)"
-  trap 'cmd activity memory-factor reset >/dev/null 2>&1' EXIT
-  cmd activity memory-factor set CRITICAL >/dev/null 2>&1; sleep 3; cmd activity memory-factor reset >/dev/null 2>&1
   pm trim-caches 999G >/dev/null 2>&1
   r=0
   for pd in $PROC/[0-9]*; do
@@ -3299,6 +3300,8 @@ status(){
   echo "GPROF|$gpa"
   echo "GPX|$gpx_a"
   _a=0; [ -f $DIR/game.pid ] && kill -0 $(cat $DIR/game.pid) 2>/dev/null && _a=1
+  _pg=; _pt=; [ -f $DIR/ingame ] && { read -r _pg < $DIR/ingame; _pt=$(stat -c %Y $DIR/ingame 2>/dev/null); }
+  echo "PLAY|$_pg|$_pt"
   echo "GWD|$_a|$([ -f $DIR/ingame ] && echo 1 || echo 0)|$(grep -c . $DIR/games.txt 2>/dev/null || echo 0)|$(tail -n 1 $DIR/game.log 2>/dev/null | tr -d '|')"
   echo "GAMES|$(cat $DIR/games.txt 2>/dev/null | tr '\n' ' ')"
   cl chipz chipz_line
