@@ -127,7 +127,7 @@ public final class SwipePanel {
         ui.post(new Runnable() {
             @Override public void run() {
                 // penanda game bisa berkedip sesaat: baru dianggap keluar game setelah 3 status berturut-turut kosong (~6 dtk)
-                if (g) { outMiss = 0; inGame = true; } else if (++outMiss >= 3) inGame = false;
+                if (g) { outMiss = 0; inGame = true; } else if (++outMiss >= 5) inGame = false;
                 FpsChip ch0 = chip; if (ch0 != null) ch0.setSt(lastSt);
                 if (g && pk.length() > 0) pkg = pk;
                 update();
@@ -495,7 +495,7 @@ public final class SwipePanel {
             o.put("label", label(pkg));
             o.put("acc", accResolved(ctx));
             o.put("xh", xhCfg());
-            o.put("fov", fovJson());
+            o.put("fov", new JSONObject(fovJson()));
             try { o.put("bright", Settings.System.getInt(ctx.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS)); } catch (Throwable ignored) { }
             try {
                 AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
@@ -734,7 +734,7 @@ public final class SwipePanel {
                 int ng = Math.round(Float.parseFloat(p[2]));
                 ng = ng < 0 ? -1 : Math.min(100, ng);
                 // FPS 0 sesaat (layer ganti/frame telat) tidak langsung jadi "--": tahan nilai terakhir ~3 dtk
-                if (nf == 0 && fps > 0 && ++zeroRun < 6) nf = fps; else if (nf > 0) zeroRun = 0;
+                if (nf == 0 && fps > 0 && ++zeroRun < 10) nf = fps; else if (nf > 0) zeroRun = 0;
                 if (nf != fps || nc != cpu || ng != gpu) { fps = nf; cpu = nc; gpu = ng; invalidate(); }
             } catch (Throwable ignored) { }
         }

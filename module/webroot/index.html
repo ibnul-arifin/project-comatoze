@@ -3207,8 +3207,6 @@ function spSide(){try{return spOK()?ksu.spSide():0;}catch(e){return 0;}}
 function spAcc(){try{return spOK()&&typeof ksu.spAcc==='function'?ksu.spAcc():'auto';}catch(e){return 'auto';}}
 function swpSum(){if(!spOK())return 'Tarik panel cepat dari tepi layar saat bermain';const t=spSt();return t===1?('Aktif · gagang di tepi '+(spSide()?'kanan':'kiri')):t===-1?'Menunggu izin tampil di atas aplikasi lain':'Mati · mode, monitor, crosshair & pintasan dari tepi layar';}
 function swpToggle(on){try{const r=ksu.spSet(!!on);if(!on)toast('Panel geser dimatikan');else if(r)toast('Panel geser aktif');else toast('Beri izin "tampil di atas aplikasi lain" untuk Comatoze');}catch(e){toast('Butuh APK Comatoze terbaru');}renderSub();}
-function swpSide(n){try{ksu.spSetSide(n);}catch(e){}renderSub();}
-function swpAcc(k){try{ksu.spSetAcc(k);}catch(e){toast('Butuh APK Comatoze terbaru');}renderSub();}
 window.spChanged=function(){try{renderSub();}catch(e){}};
 function swpSub(){
  if(!spOK())return `<div class="msec first">Panel Geser Game</div><div class="mlist"><div class="mrow" style="cursor:default">${ico('display','amber')}<div class="tx"><b>Butuh APK Comatoze terbaru</b><span>Fitur ini memakai jendela overlay dari aplikasi Comatoze. Flash zip terbaru (modul + APK), lalu buka ulang manager.</span></div></div></div>`;

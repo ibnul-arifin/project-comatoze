@@ -206,11 +206,6 @@ public class StatusService extends Service {
         try { return Integer.parseInt(a[i].trim()); } catch (Exception e) { return 0; }
     }
 
-    private String ghz(int mhz) {
-        if (mhz <= 0) return "—";
-        return mhz >= 1000 ? String.format(java.util.Locale.US, "%.2f GHz", mhz / 1000f) : mhz + " MHz";
-    }
-
     private String appName(String pkg) {
         if (pkg == null || pkg.isEmpty()) return "";
         try {
@@ -251,7 +246,12 @@ public class StatusService extends Service {
     private void render(String[] a) {
         if (a.length < 10) return;
         String mode = a[1];
-        try { if (mode != null && mode.matches("perf|plite|balance|eco")) getSharedPreferences("tile", MODE_PRIVATE).edit().putString("mode", mode).apply(); } catch (Throwable ignored) { }
+        try {
+            if (mode != null && mode.matches("perf|plite|balance|eco")) {
+                android.content.SharedPreferences tp = getSharedPreferences("tile", MODE_PRIVATE);
+                if (!mode.equals(tp.getString("mode", ""))) { tp.edit().putString("mode", mode).apply(); ModeWidget.refresh(this); }
+            }
+        } catch (Throwable ignored) { }
         boolean game = "1".equals(a[2]);
         boolean thermalOff = "1".equals(a[3]);
         String pkg = a[4];

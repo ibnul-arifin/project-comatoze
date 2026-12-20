@@ -2102,14 +2102,6 @@
                 });
             }
 
-            function setPanelOpen(open) {
-                state.isOpen = open;
-                const container = document.getElementById('gameSpaceContainer');
-                const edgeHandle = document.getElementById('edgeHandle');
-                if (container) container.classList.toggle('is-closed', !open);
-                if (edgeHandle) edgeHandle.classList.toggle('hidden-handle', open);
-            }
-
             function syncDockSide() {
                 const edgeHandle = document.getElementById('edgeHandle');
                 if (!edgeHandle) return;
@@ -2365,7 +2357,7 @@
                     state.crosshairSize = x.s || 28; state.crosshairOpacity = x.a || 95;
                     state.crosshairColor = x.c || '#A6B7FF'; state.crosshairOffsetX = x.x || 0; state.crosshairOffsetY = x.y || 0;
                 }
-                const fv = d.fov || {};
+                let fv = d.fov || {}; if (typeof fv === 'string') { try { fv = JSON.parse(fv); } catch (_) { fv = {}; } }
                 F.on = !!fv.on; F.style = (fv.style | 0) > 1 ? 0 : fv.style | 0; F.size = fv.size == null ? 1 : fv.size | 0; F.mask = fv.mask | 0 || 1; F.lock = !!fv.lock;
                 showFov(false); fovRender();
                 const c = document.getElementById('gameSpaceContainer');

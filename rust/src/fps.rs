@@ -62,12 +62,6 @@ pub fn layers(pkg: &str) -> Vec<String> {
         .collect()
 }
 
-/// SurfaceView diutamakan, selain itu layer pertama.
-pub fn first_layer(pkg: &str) -> Option<String> {
-    let v = layers(pkg);
-    v.iter().find(|l| l.starts_with("SurfaceView")).or_else(|| v.first()).cloned()
-}
-
 /// Layer yang paling baru menggambar frame; seluruh kandidat dicatat ke fps.dbg.
 pub fn pick(pkg: &str) -> Option<String> {
     // SurfaceView lebih dulu supaya tidak terpotong batas 8 kandidat
@@ -171,6 +165,9 @@ pub struct Src {
     tk: u32,
     fz: u32,
     hold: i64,
+    pub n: u32,
+    pub per: u64,
+    pub tops: [i64; 5],
     dbg_done: bool,
     ptf: i64,
     pu: Instant,
@@ -178,13 +175,16 @@ pub struct Src {
 
 impl Src {
     pub fn new(pkg: &str) -> Self {
-        Src { pkg: pkg.to_string(), ts_mode: false, lay: None, last: 0, zc: 0, nl: 0, tk: 0, fz: 0, hold: 0, dbg_done: false, ptf: -1, pu: Instant::now() }
+        Src { pkg: pkg.to_string(), ts_mode: false, lay: None, last: 0, zc: 0, nl: 0, tk: 0, fz: 0, hold: 0, n: 0, per: 0, tops: [0; 5], dbg_done: false, ptf: -1, pu: Instant::now() }
     }
 
     pub fn sample(&mut self) -> i64 {
         let dt = (self.pu.elapsed().as_millis() as i64).max(10);
         self.pu = Instant::now();
         let mut fps: i64 = 0;
+        self.n = 0;
+        self.per = 0;
+        self.tops = [0; 5];
         if !self.ts_mode {
             if self.lay.is_none() {
                 self.lay = pick(&self.pkg);
@@ -203,6 +203,9 @@ impl Src {
                 }
                 Some(l) => {
                     let r = latency(&l, self.last);
+                    self.n = r.n;
+                    self.per = r.per;
+                    self.tops = r.tops;
                     if r.n == 0 {
                         self.zc += 1;
                         if self.zc % 3 == 0 {

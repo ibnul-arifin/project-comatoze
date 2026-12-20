@@ -15,7 +15,7 @@ struct Row {
     tops: Vec<i64>,
 }
 
-/// Rangkum rekaman: hasilkan baris meta, atau None bila data valid <20 dtk.
+/// Rangkum rekaman: hasilkan baris meta, atau None bila data valid <8 dtk.
 fn finish(tmp: &str, ts: u64, md: &str, tf: i32) {
     let d = std::path::Path::new(tmp).parent().unwrap().to_path_buf();
     let text = fs::read_to_string(tmp).unwrap_or_default();
@@ -34,10 +34,10 @@ fn finish(tmp: &str, ts: u64, md: &str, tf: i32) {
     let du = rows.len();
     let u: Vec<&Row> = rows.iter().filter(|r| r.f[1] >= 0).collect();
     let n = u.len();
-    if n < 20 {
+    if n < 8 {
         let _ = fs::remove_file(tmp);
         let pos = rows.iter().filter(|r| r.f[1] > 0).count();
-        glog(&format!("rekam FPS dibuang: baris={} valid={} positif={} (butuh >=20; lihat fps.dbg)", text.lines().count(), n, pos));
+        glog(&format!("rekam FPS dibuang: baris={} valid={} positif={} (butuh >=8; lihat fps.dbg)", text.lines().count(), n, pos));
         return;
     }
     let mut fs_: Vec<i64> = u.iter().map(|r| r.f[1]).collect();
@@ -139,13 +139,11 @@ pub fn rec_run(pkg: &str) {
     let _ = fs::write(dpath("rec_fps"), "0\n");
     let _ = fs::remove_file(dpath("rec_stop"));
 
-    let (mut last, mut lay, mut zc, mut i, mut seeded, mut rmiss) = (0u64, None::<String>, 0u32, 0u32, false, 0u32);
+    let (mut i, mut seeded, mut rmiss) = (0u32, false, 0u32);
     let (mut md, mut tf) = (String::new(), 0i32);
-    // jalur cadangan: bila layer tak terbaca, FPS dihitung dari timestats (tanpa data 1% low)
-    let mut ts_src = fps::Src::new(pkg);
-    let mut lay_miss = 0u32;
+    // sumber FPS sama persis dengan overlay (layer SurfaceView dulu, otomatis pindah ke timestats bila layer tak terbaca)
+    let mut src = fps::Src::new(pkg);
     let t0 = uptime_cs();
-    let mut pu = t0;
     loop {
         sleep_ms(1000, &QUIT);
         if QUIT.load(Ordering::Relaxed) || exists(&dpath("rec_stop")) || cfg("F_fpsrec") == "off" {
@@ -160,65 +158,17 @@ pub fn rec_run(pkg: &str) {
             continue;
         }
         rmiss = 0;
-        if lay.is_none() {
-            lay = fps::first_layer(pkg);
-        }
         let now = uptime_cs();
-        let mut dt = now - pu;
-        pu = now;
-        if dt < 20 {
-            dt = 100;
-        }
-        let (mut fps10, mut n, mut hz, mut tops) = (-1i64, 0u32, 0i64, [0i64; 5]);
-        match lay.clone() {
-            Some(l) => {
-                let r = fps::latency(&l, last);
-                n = r.n;
-                tops = r.tops;
-                if r.mx > last {
-                    last = r.mx;
-                }
-                if n == 0 {
-                    zc += 1;
-                    if zc % 5 == 0 {
-                        lay = None;
-                    }
-                } else {
-                    zc = 0;
-                }
-                fps10 = n as i64 * 1000 / dt;
-                if r.per > 0 {
-                    hz = (2_000_000_000 / r.per as i64 + 1) / 2;
-                }
-                // latency kosong terus (umum di Android 15/17): pakai timestats sebagai sumber FPS
-                if zc >= 3 {
-                    let f = ts_src.sample();
-                    if f > 0 {
-                        fps10 = f * 10;
-                        n = f as u32;
-                    }
-                    if zc == 15 {
-                        fps::diag(pkg, true);
-                    }
-                }
-            }
-            None => {
-                lay_miss += 1;
-                if lay_miss >= 3 {
-                    let f = ts_src.sample();
-                    if f > 0 {
-                        fps10 = f * 10;
-                    }
-                }
-            }
-        }
+        let f = src.sample();
         if !seeded {
             // sampel pertama hanya menanam titik awal (isinya frame lama)
-            if fps10 >= 0 {
-                seeded = true;
-            }
+            seeded = true;
             continue;
         }
+        let fps10 = f * 10;
+        let n = if src.n > 0 { src.n } else { f as u32 };
+        let tops = src.tops;
+        let hz = if src.per > 0 { (2_000_000_000 / src.per as i64 + 1) / 2 } else { 0 };
         let bt = bat_temp10();
         i += 1;
         if i == 12 {
@@ -230,7 +180,7 @@ pub fn rec_run(pkg: &str) {
             let _ = f.flush();
         }
         if fps10 >= 0 {
-            let _ = fs::write(dpath("rec_fps"), format!("{}\n", fps10 / 10));
+            let _ = fs::write(dpath("rec_fps"), format!("{}\n", f));
         }
     }
     drop(out);

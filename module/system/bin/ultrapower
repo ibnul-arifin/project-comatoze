@@ -3069,10 +3069,18 @@ ramc(){ (
   m=0; pass=1
   while [ $pass -le 3 ]; do
     ps -A -o NAME 2>/dev/null | sed 's/:.*//' | sed 's/^ *//' | sort -u > $T.ps
+    # peta prioritas proses: paket yang punya proses foreground/visible/perceptible/service penting (oom_score_adj < 400) TIDAK PERNAH disentuh
+    # (ini yang menjaga game di depan, overlay panel, dan service Comatoze tetap hidup)
+    for pd in $PROC/[0-9]*; do
+      a=$(cat $pd/oom_score_adj 2>/dev/null); case "$a" in ''|*[!0-9-]*) continue;; esac
+      [ "$a" -lt 400 ] || continue
+      n=$(tr -d '\0' < $pd/cmdline 2>/dev/null | cut -d: -f1); [ -n "$n" ] && echo "$n"
+    done | sort -u > $T.low
     i=0
     while read -r name; do
       grep -Fqx "$name" $T.pk || continue
       protected "$name" && continue
+      grep -Fqx "$name" $T.low && continue
       vendor "$name" && continue
       echo "$name" >> $T.done
       am force-stop "$name" >/dev/null 2>&1 &
@@ -3083,7 +3091,7 @@ ramc(){ (
     for pd in $PROC/[0-9]*; do
       pid=${pd##*/}; adj=$(cat $pd/oom_score_adj 2>/dev/null)
       case "$adj" in ''|*[!0-9]*) continue;; esac
-      [ "$adj" -lt 1 ] && continue
+      [ "$adj" -lt 400 ] && continue
       name=$(tr -d '\0' < $pd/cmdline 2>/dev/null | cut -d: -f1)
       grep -Fqx "$name" $T.pk || continue
       protected "$name" && continue
@@ -3101,6 +3109,7 @@ ramc(){ (
     name=$(tr -d '\0' < $pd/cmdline 2>/dev/null | cut -d: -f1)
     grep -Fqx "$name" $T.pk || continue
     protected "$name" && continue
+    grep -Fqx "$name" $T.low && continue
     { echo all > $pd/reclaim; } 2>/dev/null && r=$((r+1))
   done
   [ $r -gt 0 ] && echo "Reclaim : $r proses dipadatkan ke zram"
@@ -3119,7 +3128,7 @@ ramc(){ (
       else echo "ZRAM    : dilewati, RAM tersedia ${A} MB < ${need} MB"; fi
     fi
   fi
-  rm -f $T.pk; sleep 2; snap
+  rm -f $T.pk $T.low; sleep 2; snap
   echo "Sesudah : tersedia ${A} MB | bebas ${F} MB | swap $((ST-SF)) MB | proses ${P}"
   echo "Hasil   : tersedia $((A-bA)) MB, bebas $((F-bF)) MB, proses $((bP-P))"
   echo "Whitelist: $WL" ); }
