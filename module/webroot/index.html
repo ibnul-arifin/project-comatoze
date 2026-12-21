@@ -1336,21 +1336,22 @@ html:not([data-skin=craft]):not([data-skin=gta]):not([data-skin=rack]) nav butto
  nav .pl{width:18px;height:18px}nav svg{width:18px;height:18px}
  body:has(.bar.subp) nav,body:has(.bar.subp) .tbp,body:has(.bar.subp) .tbs{display:none}
  /* beranda: [ikon game vertikal | hero | status] */
- #p-home.page.on{display:grid;grid-template-columns:88px minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;column-gap:12px;align-items:start}
+ #p-home.page.on{display:grid;grid-template-columns:88px minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:12px;align-items:start}
  #p-home .bn,#p-home .htag,#p-home .rbt,#p-home .dk-h{display:none}
- #p-home .dock{grid-column:1;grid-row:1/7;margin:0;padding:6px;max-height:calc(100vh - 82px);display:flex;flex-direction:column;border-radius:22px!important}
+ #p-home .dock{grid-column:1;grid-row:1/8;margin:0;padding:6px;max-height:calc(100vh - 82px);display:flex;flex-direction:column;border-radius:22px!important}
  #p-home .rail{flex-direction:column;align-items:center;gap:8px;overflow-y:auto;overflow-x:hidden;margin:0;padding:2px 0;scroll-snap-type:y proximity}
  #p-home .rail button{width:100%;transform:none;opacity:.72;scroll-snap-align:center}
  #p-home .rail button.on{opacity:1}
  #p-home .rail small{display:none;max-width:72px;font-size:10px}
  #p-home .rail button.on small{display:block}
- #p-home .rhero{grid-column:2;grid-row:1/7;margin:0;min-height:calc(100vh - 82px);display:flex;flex-direction:column;justify-content:space-between}
+ #p-home .rhero{grid-column:2;grid-row:1/8;margin:0;min-height:calc(100vh - 82px);display:flex;flex-direction:column;justify-content:space-between}
  #p-home .sqs{grid-column:3;grid-row:1;margin:0 0 10px}
  #p-home .rb-bar{grid-column:3;grid-row:2;margin:0 0 10px}
  #p-home>.mrow .tx span{display:none}
  #p-home>.mrow{grid-column:3;grid-row:3;margin:0 0 10px!important}
  #p-home .note{grid-column:3;grid-row:4;margin:0 0 10px!important}
- #p-home .di{grid-column:3;grid-row:5;margin:0}
+ #p-home .gsl{grid-column:3;grid-row:5;margin:0 0 10px}
+ #p-home details.di{grid-column:3;grid-row:6;margin:0}
  /* halaman lain: dua kolom */
  #p-apps.page.on,#p-tweaks.page.on,#p-set.page.on,#p-sub.page.on{columns:2 340px;column-gap:14px}
  #p-apps>*,#p-tweaks>*,#p-set>*,#p-sub>*{break-inside:avoid}
@@ -1361,6 +1362,63 @@ html:not([data-skin=craft]):not([data-skin=gta]):not([data-skin=rack]) nav butto
  .tx-page .tx-ctl{grid-column:2;grid-row:1}
  .tx-page .tx-act{grid-column:2;grid-row:2}
 }
+
+/* ===== Game Space (layar penuh, ala AZenith/Lumina) ===== */
+.di.gsl{margin:0 0 14px}
+.di.gsl button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;font-weight:600;font-size:16px;cursor:pointer;color:var(--tx)}
+.di.gsl button svg{width:22px;height:22px;flex:none;color:var(--ac)}
+.di.gsl button i{margin-left:auto;font-style:normal;color:var(--mu);font-size:22px;line-height:1}
+.ov{z-index:230!important}.sheet{z-index:231!important}.dlg{z-index:232!important}#toast{z-index:240!important}
+#gs{position:fixed;inset:0;z-index:200;background:var(--bg);color:var(--tx);overflow:hidden;display:flex;flex-direction:column;animation:gsIn .28s ease-out}
+@keyframes gsIn{from{opacity:0}to{opacity:1}}
+#gs .gbg{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;touch-action:none}
+#gs:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 25%,transparent),transparent 30%,color-mix(in srgb,var(--bg) 70%,transparent))}
+#gs.set:before{background:color-mix(in srgb,var(--bg) 80%,transparent)}
+#gs>*:not(.gbg){position:relative;z-index:1}
+#gs .gtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) calc(14px + env(safe-area-inset-right,0px)) 0 calc(14px + env(safe-area-inset-left,0px))}
+#gs .gtabs{display:flex;gap:4px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--s1) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#gs .gtabs button{border:0;cursor:pointer;width:44px;height:34px;border-radius:999px;background:none;color:var(--mu);display:flex;align-items:center;justify-content:center}
+#gs .gtabs button.on{background:var(--ac);color:#1c2253}
+#gs .gtabs svg,#gs .grail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gs .gsp{margin-left:auto;display:flex;align-items:center;gap:10px;height:36px;padding:0 14px;border-radius:999px;background:color-mix(in srgb,var(--s1) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:600 13px/1 ui-monospace,Menlo,monospace}
+#gs .gsp i{width:1px;height:14px;background:var(--ln)}
+#gs .gx{border:0;color:var(--tx);cursor:pointer;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--s1) 78%,transparent);font-size:16px}
+#gs .gmid{flex:1;min-height:0;display:flex;gap:12px;padding:10px calc(14px + env(safe-area-inset-right,0px)) 0 calc(14px + env(safe-area-inset-left,0px))}
+#gs .glist{width:68px;flex:none;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:8px;padding:2px 0}
+#gs .glist::-webkit-scrollbar{display:none}
+#gs .glist button{border:0;background:none;padding:0;opacity:.7;flex:none}
+#gs .glist button.on{opacity:1}
+#gs .glist .ai,#gs .gpick .ai{width:56px;height:56px;border-radius:17px;border:2px solid transparent}
+#gs .glist button.on .ai,#gs .gpick button.on .ai{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 28%,transparent)}
+#gs .glist .gadd{width:56px;height:56px;border-radius:17px;border:2px dashed var(--ln);display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:22px}
+#gs .gttl{align-self:flex-end;padding-bottom:6px;min-width:0;flex:1}
+#gs .gttl h2{margin:0;font-size:34px;font-weight:800;letter-spacing:-.5px;text-shadow:0 2px 14px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gs .gttl h2 em{font:italic 400 34px/1 "Instrument Serif",Georgia,serif;color:var(--ac);margin-left:6px}
+#gs .gttl p{margin:3px 0 0;font-size:12.5px;opacity:.85;text-shadow:0 1px 8px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gs .gbot{display:flex;justify-content:flex-end;padding:10px calc(14px + env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) calc(14px + env(safe-area-inset-left,0px))}
+#gs .ggo{border:0;border-radius:20px;height:54px;padding:0 30px;min-width:200px;background:var(--ac);color:#1c2253;font:800 14px/1 inherit;letter-spacing:.05em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 22px color-mix(in srgb,var(--ac) 45%,transparent)}
+#gs .ggo svg{width:18px;height:18px}
+#gs .ggo:disabled{opacity:.5}
+/* halaman pengaturan di dalam Game Space */
+#gs .gset{flex:1;min-height:0;display:flex;gap:12px;padding:10px calc(14px + env(safe-area-inset-right,0px)) 12px calc(14px + env(safe-area-inset-left,0px))}
+#gs .grail{width:54px;flex:none;display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none}
+#gs .grail button{border:0;cursor:pointer;width:54px;height:54px;border-radius:18px;background:color-mix(in srgb,var(--s1) 85%,transparent);color:var(--tx);display:flex;align-items:center;justify-content:center;flex:none}
+#gs .grail button.on{background:var(--ac);color:#1c2253}
+#gs .gbody{flex:1;min-width:0;overflow-y:auto;scrollbar-width:thin}
+#gs .gbody h3{margin:0 0 2px;font-size:26px;font-weight:800}
+#gs .gbody .gsub{margin:0 0 10px;font-size:12.5px;color:var(--mu)}
+#gs .gpick{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+#gs .gpick button{border:0;background:none;padding:0;opacity:.7;flex:none}#gs .gpick button.on{opacity:1}
+#gs .gcols{columns:2 300px;column-gap:12px}#gs .gcols>*{break-inside:avoid}
+#gs .gcard{background:color-mix(in srgb,var(--s1) 88%,transparent);border-radius:24px;padding:14px 16px;margin:0 0 12px}
+#gs .gcard h4{margin:0 0 10px;font-size:13px;color:var(--ac);font-weight:700}
+#gs .gtog{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--tx);text-align:left;padding:4px 0;cursor:pointer;font:inherit}
+#gs .gtog b{display:block;font-size:15px}#gs .gtog small{color:var(--mu);font-size:12px}#gs .gtog .tg{margin-left:auto;width:48px;height:28px;border-radius:99px;background:var(--s3);position:relative;flex:none;transition:background .2s}
+#gs .gtog .tg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mu);transition:all .2s}
+#gs .gtog.on .tg{background:var(--ac)}#gs .gtog.on .tg:after{left:23px;background:#1c2253}
+#gs .gth{display:flex;gap:8px;flex-wrap:wrap}
+#gs .gth button{border:0;cursor:pointer;padding:0 16px;height:38px;border-radius:99px;background:var(--s2);color:var(--tx);font:600 13px/1 inherit}#gs .gth button.on{background:var(--ac);color:#1c2253}
+@media (orientation:portrait){#gs .gttl h2,#gs .gttl h2 em{font-size:28px}#gs .ggo{flex:1}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Inter:wght@400;500;600&display=swap">
 </head>
@@ -1685,6 +1743,7 @@ function chgCard(s){const b=s.bat||{},st=String(b.st||'');if(!/charg|full/i.test
  return `<div class="chg2"><div class="chg2h"><span class="chg2i">${IC.bolt||''}</span><div><b>${full?'Terisi penuh':'Sedang mengisi'}</b><small>${ma?ma+' mA':'—'} · ${tp}°C</small></div><span class="chg2p">${lv}<i>%</i></span></div><div class="chg2b"><div style="width:${lv}%"></div></div></div>`;}
 function homeBanner(s){const d=s.dev||{};const n=MODE_NAME[s.mode]||'Manual';
  return `<div class="bn"></div>`+`<div class="sqs"><button class="hl" onclick="modeDlg()"><span class="si">${IC.zap||IC.rocket||''}</span><span><b>Profil Aktif</b><small>${esc(n)}</small></span></button><button onclick="openSub('rec')"><span class="si">${IC.shield||IC.activity||''}</span><span><b>Akses Root</b><small>${s.mode?'Aktif':'Memeriksa…'}</small></span></button></div>
+ <div class="di gsl"><button onclick="gsOpen()">${IC.play||''}<span>Launch Game Space</span><i>›</i></button></div>
  <details class="di"><summary>${IC.info||''}Info Perangkat</summary><div class="dg2"><div><small>Kernel</small><b>${esc(d.kernel||'-')}</b></div><div><small>Perangkat</small><b>${esc(d.model||'-')}</b></div><div><small>Chipset</small><b>${esc(d.soc||'-')}</b></div><div><small>Versi Modul</small><b>${esc(VER)}</b></div></div></details>`;}
 function bsTog(){const n=S.bsv==='1'?'0':'1';S.bsv=n;render();run('bsaver '+n).then(r=>{const m=/BSV\|(\d)/.exec((r&&r.out)||'');if(m){S.bsv=m[1];render();}toast(S.bsv===n?(n==='1'?'Hemat Daya dinyalakan':'Hemat Daya dimatikan'):'Sistem menolak (mungkin sedang mengisi daya)');});}
 function pageHome(s){
@@ -2716,6 +2775,113 @@ function chrSub(){const cur=curChar();CHR_I=Math.max(0,CHR_ITEMS.indexOf(cur));
 function themeSub(){return skinPicker()+`<div class="msec">Warna Aksen</div><div class="acs">${ACC_OPTS.map(([k])=>{const c=ACC_SW[k]||ACC_SW.mawar;return `<button class="${curAcc()===k?'on':''}" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}" aria-label="${k}" onclick="applyAcc('${k}');renderSub()"></button>`;}).join('')}</div>
  <div class="msec">Tampilan</div><div class="apr">${APR_OPTS.map(([k,s])=>`<button class="${curTheme()===k?'on':''}" aria-label="${k}" onclick="applyTheme('${k}');renderSub()">${s}</button>`).join('')}</div>
  <div class="msec">Banner &amp; Latar</div><div class="mlist"><div class="mrow" style="cursor:default">${ico('layers','teal')}<div class="tx"><b>Gambar Latar</b><span>Tampilkan foto sebagai latar dan banner</span></div><label class="sw"><input type="checkbox" ${curBg()?'checked':''} onchange="applyBg(this.checked);renderSub()"><i></i></label></div></div>${bnCard()}${cbCard()}${fxCard()}${spvCard()}`;}
+
+/* ---------- Suara klik: keyboard mekanik blue switch (disintesis, tanpa file) ---------- */
+const SND={on:(()=>{try{return localStorage.getItem('ux_snd')!=='off';}catch(e){return true;}})(),ac:null,nb:null,ok:false,
+ init(){if(this.ac)return;try{const C=window.AudioContext||window.webkitAudioContext;this.ac=new C({latencyHint:'interactive'});const n=this.ac.sampleRate*0.06|0,b=this.ac.createBuffer(1,n,this.ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;this.nb=b;
+  const cp=this.ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;this.out=this.ac.createGain();this.out.gain.value=.8;this.out.connect(cp);cp.connect(this.ac.destination);}catch(e){this.ac=null;}},
+ env(g,t,a,d,pk){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);},
+ noise(t,f1,f2,pk,d,type){const s=this.ac.createBufferSource();s.buffer=this.nb;const f=this.ac.createBiquadFilter();f.type=type;f.frequency.value=f1;f.Q.value=f2;const g=this.ac.createGain();this.env(g,t,0.0008,d,pk);s.connect(f);f.connect(g);g.connect(this.out);s.start(t,Math.random()*0.02);s.stop(t+d+0.02);},
+ tone(t,f0,f1,pk,d,type){const o=this.ac.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);const g=this.ac.createGain();this.env(g,t,0.0006,d,pk);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+d+0.02);},
+ down(){if(!this.on)return;this.init();const a=this.ac;if(!a)return;if(a.state==='suspended')a.resume();const t=a.currentTime+0.001,r=0.94+Math.random()*0.12;
+  this.noise(t,3400*r,0.9,0.55,0.03,'bandpass');      /* retak plastik tajam */
+  this.tone(t,3900*r,2600*r,0.22,0.016,'triangle');   /* click-jacket blue switch */
+  this.tone(t+0.010,3100*r,2200*r,0.16,0.014,'triangle'); /* click kedua (double-click khas blue) */
+  this.tone(t,190*r,95*r,0.5,0.07,'sine');            /* body / thock */
+  this.noise(t+0.004,900*r,0.7,0.16,0.045,'lowpass');},
+ up(){if(!this.on||!this.ac)return;const t=this.ac.currentTime+0.001,r=0.94+Math.random()*0.12;
+  this.noise(t,2600*r,1.1,0.2,0.02,'bandpass');this.tone(t,2400*r,1600*r,0.07,0.012,'triangle');this.tone(t,150*r,90*r,0.16,0.04,'sine');},
+ set(v){this.on=!!v;try{localStorage.setItem('ux_snd',v?'on':'off');}catch(e){}if(v)this.down();}};
+(function(){const SEL='button,.mrow,[onclick],summary,label,.chip,.gt-tile,.gt-row,a[href],input[type=checkbox],input[type=range]';let dn=false;
+ addEventListener('pointerdown',e=>{const t=e.target&&e.target.closest&&e.target.closest(SEL);dn=!!(t&&!t.disabled);if(dn)SND.down();},{capture:true,passive:true});
+ addEventListener('pointerup',()=>{if(dn){dn=false;SND.up();}},{capture:true,passive:true});})();
+function sndTog(){SND.set(!SND.on);render();}
+
+/* ---------- Game Space: layar penuh, banner 3D silk wave (WebGL) ---------- */
+let GS=null,GST=0,GSV='game',GSS='game',GL=null;
+const GIC={game:'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".6"/><circle cx="18.2" cy="13.8" r=".6"/></svg>',
+ set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+ back:'<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+ pal:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7.5" r=".8"/><circle cx="14.5" cy="7.5" r=".8"/></svg>'};
+const SILK_VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const SILK_FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R;uniform float T;uniform vec2 M;uniform float D;uniform vec3 A;uniform vec3 B;uniform vec2 K;
+float H(vec2 p){float t=T*.22;vec2 q=p+K*.25;
+ q+=.38*vec2(sin(p.y*1.7+t*1.3),cos(p.x*1.4-t));
+ float v=sin(q.x*2.2+q.y*1.2+t*1.1)*.5+sin(q.x*3.9-q.y*2.4-t*.8)*.26+sin(q.y*5.3+q.x*1.1+t*1.7)*.12;
+ vec2 d=p-M;float r=length(d);v+=D*.34*exp(-r*r*5.)*cos(r*15.-T*6.);
+ return v;}
+void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*2.2;
+ float e=.004;float h=H(p);float dx=H(p+vec2(e,0.))-H(p-vec2(e,0.));float dy=H(p+vec2(0.,e))-H(p-vec2(0.,e));
+ vec3 n=normalize(vec3(-dx/e*.11,-dy/e*.11,1.));
+ vec3 L=normalize(vec3(-.45,.55,.75));float df=dot(n,L)*.5+.5;
+ vec3 Hh=normalize(L+vec3(0.,0.,1.));float sp=pow(max(dot(n,Hh),0.),46.);
+ float sh=pow(1.-n.z,1.6);
+ float thr=.5+.5*sin(h*46.+p.x*3.);
+ vec3 base=mix(B*.55,A*.85,df*df);
+ vec3 c=base+A*sp*.5+vec3(1.)*sp*.12+A*sh*.45+(thr-.5)*.03*A;c=c/(1.+c*.9)*1.55;c*=.62;
+ c*=.78+.22*smoothstep(1.7,.2,length(p*vec2(.62,1.)));
+ gl_FragColor=vec4(c,1.);}`;
+function gsRGB(v,fb){try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=fb;c.fillStyle=v;const s=c.fillStyle;if(s[0]==='#')return[parseInt(s.slice(1,3),16)/255,parseInt(s.slice(3,5),16)/255,parseInt(s.slice(5,7),16)/255];const m=s.match(/[\d.]+/g);return[m[0]/255,m[1]/255,m[2]/255];}catch(e){return[.7,.75,1];}}
+function silkStart(cv){silkStop();let gl;try{gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'})||cv.getContext('experimental-webgl');}catch(e){}
+ if(!gl){cv.style.display='none';return;}
+ const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null;};
+ const vs=mk(gl.VERTEX_SHADER,SILK_VS),fs=mk(gl.FRAGMENT_SHADER,SILK_FS);if(!vs||!fs){cv.style.display='none';return;}
+ const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.style.display='none';return;}
+ gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+ const U=n=>gl.getUniformLocation(pr,n),u={R:U('R'),T:U('T'),M:U('M'),D:U('D'),A:U('A'),B:U('B'),K:U('K')};
+ const st={raf:0,cv,gl,m:[.5,.5],tm:[.5,.5],d:0,down:0,k:[0,0],t0:performance.now(),ca:[.7,.75,1],cb:[.08,.09,.14],ct:0,stop:false};
+ const size=()=>{const s=Math.min(1,.55*(devicePixelRatio||1));const w=Math.max(2,(cv.clientWidth*s)|0),h=Math.max(2,(cv.clientHeight*s)|0);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h);}};
+ const pos=e=>{const r=cv.getBoundingClientRect();st.tm=[(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height];};
+ st.on=(ty,fn)=>{const g=document.getElementById('gs');if(g){g.addEventListener(ty,fn,{passive:true});st.ls.push([g,ty,fn]);}};st.ls=[];
+ st.on('pointerdown',e=>{pos(e);st.m=st.tm.slice();st.down=1;});st.on('pointermove',e=>{if(st.down||e.pointerType==='mouse')pos(e);});st.on('pointerup',()=>{st.down=0;});st.on('pointercancel',()=>{st.down=0;});
+ const ori=e=>{if(e.gamma==null)return;st.k=[Math.max(-1,Math.min(1,e.gamma/35)),Math.max(-1,Math.min(1,(e.beta-40)/35))];};addEventListener('deviceorientation',ori,{passive:true});st.ori=ori;
+ const frame=now=>{if(st.stop)return;st.raf=requestAnimationFrame(frame);if(document.hidden)return;size();
+  if(now-st.ct>800){st.ct=now;const cs=getComputedStyle(document.documentElement);st.ca=gsRGB(cs.getPropertyValue('--ac').trim(),'#bdc5f6');st.cb=gsRGB(cs.getPropertyValue('--bg').trim(),'#14151c');}
+  st.m[0]+=(st.tm[0]-st.m[0])*.18;st.m[1]+=(st.tm[1]-st.m[1])*.18;st.d+=((st.down?1:0)-st.d)*(st.down?.25:.05);
+  gl.uniform2f(u.R,cv.width,cv.height);gl.uniform1f(u.T,(now-st.t0)/1000);gl.uniform2f(u.M,(st.m[0]-.5)*cv.width/cv.height*2.2,(st.m[1]-.5)*2.2);gl.uniform1f(u.D,st.d);
+  gl.uniform3f(u.A,st.ca[0],st.ca[1],st.ca[2]);gl.uniform3f(u.B,st.cb[0],st.cb[1],st.cb[2]);gl.uniform2f(u.K,st.k[0],st.k[1]);gl.drawArrays(gl.TRIANGLES,0,3);};
+ st.raf=requestAnimationFrame(frame);GL=st;}
+function silkStop(){if(!GL)return;GL.stop=true;cancelAnimationFrame(GL.raf);try{removeEventListener('deviceorientation',GL.ori);GL.ls.forEach(([g,t,f])=>g.removeEventListener(t,f));const x=GL.gl.getExtension('WEBGL_lose_context');x&&x.loseContext();}catch(e){}GL=null;}
+function gsOpen(){if(!S)return;if(!document.getElementById('gs')){const d=document.createElement('div');d.id='gs';document.body.appendChild(d);}
+ GS=document.getElementById('gs');GSV='game';gsRender();try{const e=document.documentElement;(e.requestFullscreen?e.requestFullscreen():Promise.resolve()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}
+ clearInterval(GST);GST=setInterval(()=>{if(!GS)return;const c=document.getElementById('gsC');if(c)c.textContent=clockNow();const t=document.getElementById('gsT');if(t&&S&&S.play)t.textContent=playT(S);},1000);}
+function gsClose(){silkStop();clearInterval(GST);const g=document.getElementById('gs');if(g)g.remove();GS=null;try{if(document.fullscreenElement)document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}catch(e){}}
+function gsSel(p){HSEL=p;try{localStorage.setItem('rb_sel',p);}catch(e){}gsRender();}
+function gsView(v){GSV=v;gsRender();}
+function gsSec(s){GSS=s;gsRender();}
+function gsGt(k){GTAB=k;gsRender();}
+function gsRender(){if(!GS||!S)return;const s=S,g=s.games||[],sel=g.includes(HSEL)?HSEL:(g[0]||''),d=s.dev||{},b=s.bat||{},lv=Math.max(0,Math.min(100,+b.lvl||0));
+ const top=`<div class="gtop"><div class="gtabs"><button class="${GSV==='game'?'on':''}" onclick="gsView('game')" aria-label="Game">${GIC.game}</button><button class="${GSV==='set'?'on':''}" onclick="gsView('set')" aria-label="Pengaturan">${GIC.set}</button></div>
+  <div class="gsp"><span id="gsC">${clockNow()}</span><i></i><span>${b.st==='Charging'?'⚡':''}${lv}%</span><i></i><span>${b.temp?(b.temp/10).toFixed(0)+'°C':'--°'}</span></div><button class="gx" onclick="gsClose()" aria-label="Tutup">✕</button></div>`;
+ let body;
+ if(GSV==='game'){const pl=sel&&playing(s,sel);
+  body=`<div class="gmid"><div class="glist">${g.map(p=>`<button class="${p===sel?'on':''}" onclick="gsSel('${esc(p)}')">${appIcon(p)}</button>`).join('')}<button onclick="gsClose();openPick()"><div class="gadd">+</div></button></div>
+   <div class="gttl"><h2>Comatoze<em>Space</em></h2><p>${esc(sel?labelOf(sel):'Belum ada game')} · ${esc(d.model||'')} ${esc(d.soc?'· '+d.soc:'')}</p></div></div>
+  <div class="gbot"><button class="ggo" ${sel?'':'disabled'} onclick="playGame('${esc(sel)}')">${pl?`PLAYING · <span id="gsT">${playT(s)}</span>`:`${IC.play} MULAI GAME`}</button></div>`;
+ }else{
+  const rail=`<div class="grail"><button onclick="gsView('game')" aria-label="Kembali">${GIC.back}</button><button class="${GSS==='game'?'on':''}" onclick="gsSec('game')" aria-label="Game">${GIC.game}</button><button class="${GSS==='warna'?'on':''}" onclick="gsSec('warna')" aria-label="Warna">${GIC.pal}</button></div>`;
+  let main;
+  if(GSS==='game'){
+   const pick=`<div class="gpick">${g.map(p=>`<button class="${p===sel?'on':''}" onclick="gsSel('${esc(p)}')">${appIcon(p)}</button>`).join('')}</div>`;
+   const inner=sel?appSub(sel,s).replace(/gtTab\(/g,'gsGt(').replace(/openSub\(/g,'gsClose();openSub(').replace(/onclick="recGame\(/g,'onclick="gsClose();recGame(').replace(/onclick="appDel\(/g,'onclick="gsClose();appDel('):'<div class="gcard">Belum ada game. Tambahkan dari Beranda.</div>';
+   main=`<h3>Pengaturan game</h3><p class="gsub">${esc(sel?labelOf(sel):'')}</p>${pick}<div class="gcols">${inner}</div>`;
+  }else{
+   const acc=`<div class="acs">${ACC_OPTS.map(([k])=>{const c=ACC_SW[k]||ACC_SW.mawar;return `<button class="${curAcc()===k?'on':''}" style="--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}" aria-label="${k}" onclick="applyAcc('${k}');gsRender()"></button>`;}).join('')}</div>`;
+   const th=`<div class="gth">${THEME_OPTS.map(([k,n])=>`<button class="${curTheme()===k?'on':''}" onclick="applyTheme('${k}');gsRender()">${n}</button>`).join('')}</div>`;
+   main=`<h3>Warna</h3><p class="gsub">Aksen · Mode tampilan · Suara</p><div class="gcols"><div class="gcard"><h4>Warna aksen</h4>${acc}</div><div class="gcard"><h4>Mode tampilan</h4>${th}</div>
+    <div class="gcard"><button class="gtog ${SND.on?'on':''}" onclick="SND.set(!SND.on);gsRender()"><span><b>Suara klik</b><small>Bunyi keyboard blue switch</small></span><i class="tg"></i></button></div></div>`;
+  }
+  body=`<div class="gset">${rail}<div class="gbody">${main}</div></div>`;
+ }
+ const keep=GS.querySelector('canvas.gbg');
+ GS.className=GSV==='set'?'set':'';
+ if(keep){const tmp=document.createElement('div');tmp.innerHTML=top+body;const kids=[...tmp.children];[...GS.children].forEach(c=>{if(c!==keep)c.remove();});kids.forEach(k=>GS.appendChild(k));}
+ else{GS.innerHTML='<canvas class="gbg"></canvas>'+top+body;silkStart(GS.querySelector('canvas.gbg'));}}
 function modeDlg(){openDlg('Profil Aktif',MODES.map(m=>[m[0],m[2]]),S&&S.mode,k=>setMode(k),'Pilih profil performa perangkat');}
 const CB_KEY='ux_cbg';
 function cbGet(){try{return localStorage.getItem(CB_KEY)||'';}catch(e){return '';}}
@@ -2981,7 +3147,7 @@ const devCard=s=>{const d=s.dev||{};return `<div class="card"><div class="head">
 function pageSet(s){const d=s.dev||{},th=THEME_OPTS.find(x=>x[0]===curTheme())||THEME_OPTS[0];
  return `<div class="msec">Tampilan</div><div class="mlist">${mrow('game','teal','Karakter',curChar()==='none'?'Tanpa karakter · pilih pendamping':(CHARS[curChar()].n+' · '+CHARS[curChar()].tag),"openSub('chr')")}${mrow('layers','amber','Gaya Tampilan',skinName()+' · pilih Klasik, Blockcraft, GTA Pixel, Rack',"openSub('theme')")}${mrow('display','blue','Tema','Warna aksen, tampilan, banner',"openSub('theme')")}${mrow('display','purple','Warna Layar','Preset, saturasi, kontras, suhu warna, RGB',"openSub('color')")}</div>
  <div class="msec">Game</div><div class="mlist">${mrow('game','rose','Panel Geser Game',swpSum(),"openSub('swp')")}</div>
- <div class="msec">Alat</div><div class="mlist">${mrow('power','teal','T minal','Terminal root seperti Termux · @Gakadaunsername',"openSub('sh')")}</div>
+ <div class="msec">Alat</div><div class="mlist">${mrow('power','teal','T minal','Terminal root seperti Termux · @Gakadaunsername',"openSub('sh')")}${mrow('bolt','amber','Suara klik',SND.on?'Aktif · bunyi keyboard blue switch':'Mati',"sndTog()")}</div>
  <div class="msec">Sistem</div><div class="mlist">
   ${mrow('power','amber','Fitur Sistem','Terapkan saat boot, boost touch, kernel tweaks, dan lainnya',"openSub('sys')")}
   ${mrow('phone','blue','Perangkat &amp; Laporan',esc(devName(d)||'Info perangkat')+' • '+esc(d.soc||'-'),"openSub('dev')")}
