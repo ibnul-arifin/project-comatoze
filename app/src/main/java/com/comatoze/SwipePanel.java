@@ -137,6 +137,11 @@ public final class SwipePanel {
         });
     }
 
+    /** Bahasa berubah: bangun ulang WebView panel supaya teks dimuat dari awal dalam bahasa baru. */
+    public static void langChanged(Context c) {
+        final SwipePanel sp = get(c);
+        sp.ui.post(new Runnable() { @Override public void run() { try { sp.destroyWarm(); sp.update(); } catch (Throwable ignored) { } } });
+    }
     public void refresh() { ui.post(new Runnable() { @Override public void run() { update(); } }); }
 
     public void shutdown() {
@@ -562,6 +567,7 @@ public final class SwipePanel {
             o.put("fg", pkg);
             o.put("label", label(pkg));
             o.put("acc", accResolved(ctx));
+            o.put("lang", Lang.en(ctx) ? "en" : "id");
             o.put("xh", xhCfg());
             o.put("fov", new JSONObject(fovJson()));
             try { o.put("bright", Settings.System.getInt(ctx.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS)); } catch (Throwable ignored) { }

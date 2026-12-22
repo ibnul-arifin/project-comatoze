@@ -15,7 +15,7 @@ public class ModeWidget extends AppWidgetProvider {
     static RemoteViews build(Context c) {
         String cur = c.getSharedPreferences("tile", Context.MODE_PRIVATE).getString("mode", "");
         RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_mode);
-        rv.setTextViewText(R.id.wm_cur, cur.isEmpty() ? "Pilih mode" : "Aktif: " + ModeTile.nameOf(cur));
+        rv.setTextViewText(R.id.wm_cur, cur.isEmpty() ? Lang.t(c, "Pilih mode", "Choose mode") : Lang.t(c, "Aktif: ", "Active: ") + ModeTile.nameOf(c, cur));
         for (int i = 0; i < BTN.length; i++) {
             boolean on = ModeTile.IDS[i].equals(cur);
             rv.setInt(BTN[i], "setBackgroundResource", on ? R.drawable.d3_on : R.drawable.d3_off);

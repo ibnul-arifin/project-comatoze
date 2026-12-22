@@ -383,6 +383,12 @@ public class MainActivity extends Activity {
 
         /** Dipanggil UI manager tiap warna aksen manager berubah. */
         @JavascriptInterface
+        public String spLang() { return Lang.en(MainActivity.this) ? "en" : "id"; }
+
+        @JavascriptInterface
+        public void spSetLang(String l) { Lang.set(MainActivity.this, l); SwipePanel.langChanged(MainActivity.this); }
+
+        @JavascriptInterface
         public void spMgrAcc(String a) { SwipePanel.setMgrAcc(MainActivity.this, a); }
 
         @JavascriptInterface

@@ -49,6 +49,20 @@ public class StatusService extends Service {
     private final Root.Shell shell = new Root.Shell();
     private volatile String[] lastArr;
     private volatile String pendingMode;
+    private volatile String pillMode, pillTh;   // menunggu status asli untuk pil "Applied"
+    private volatile long pillUntil;
+
+    private String modeLabel(String m) {
+        boolean en = Lang.en(this);
+        if ("perf".equals(m)) return en ? "Performance" : "Performa";
+        if ("plite".equals(m)) return en ? "Performance Lite" : "Performa Lite";
+        if ("eco".equals(m)) return "Eco";
+        if ("balance".equals(m)) return en ? "Balanced" : "Seimbang";
+        return en ? "Custom" : "Kustom";
+    }
+    private void pill(String verbIdEn[], String what, long ms) {
+        Pill.show(this, Lang.t(this, verbIdEn[0], verbIdEn[1]) + " " + what + (ms < 5000 ? "" : "\u2026"), ms);
+    }
     private volatile long pendingUntil;
     private static final String CH_REC = "rekam";
     private static final int ID_REC = 8;
@@ -134,12 +148,12 @@ public class StatusService extends Service {
         arm(120000);
         if (!(isAct && running)) {   // ketukan tombol saat layanan sudah jalan: JANGAN pasang ulang notifikasi "Menghubungkan" (itu penyebab patah-patah)
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            NotificationChannel c = new NotificationChannel(CH, "Status Comatoze", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel c = new NotificationChannel(CH, Lang.t(this, "Status Comatoze", "Comatoze status"), NotificationManager.IMPORTANCE_LOW);
             c.setShowBadge(false);
             c.setSound(null, null);
             c.enableVibration(false);
             nm.createNotificationChannel(c);
-            NotificationChannel cr = new NotificationChannel(CH_REC, "Perekaman FPS", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel cr = new NotificationChannel(CH_REC, Lang.t(this, "Perekaman FPS", "FPS recording"), NotificationManager.IMPORTANCE_LOW);
             cr.setShowBadge(false);
             cr.setSound(null, null);
             cr.enableVibration(false);
@@ -147,7 +161,7 @@ public class StatusService extends Service {
             try {
                 // Bila layanan sudah jalan (aplikasi dibuka lagi), pakai notifikasi terakhir yang lengkap dengan tombol modenya,
                 // BUKAN "Menghubungkan" polos tanpa tombol (itu penyebab tombol ubah mode tiba-tiba hilang).
-                Notification n0 = (running && lastNotif != null) ? lastNotif : base("Comatoze", "Menghubungkan ke modul…").build();
+                Notification n0 = (running && lastNotif != null) ? lastNotif : base("Comatoze", Lang.t(this, "Menghubungkan ke modul…", "Connecting to module…")).build();
                 startForeground(ID, n0);
             } catch (Throwable t) { arm(15000); stopSelf(); return START_NOT_STICKY; }   // gagal naik ke foreground: coba lagi lewat alarm, jangan mati selamanya
         }
@@ -161,10 +175,15 @@ public class StatusService extends Service {
         if ("MODE".equals(act)) {
             final String m = intent.getStringExtra("m");
             if ("thon".equals(m) || "thoff".equals(m)) {
+                String tn = "Thermal " + ("thoff".equals(m) ? (Lang.en(this) ? "Off" : "Mati") : "Normal");
+                pillTh = "thoff".equals(m) ? "1" : "0"; pillMode = null; pillUntil = System.currentTimeMillis() + 5000;
+                pill(new String[]{"Menerapkan", "Applying"}, tn, 8000);
                 shell.send(Root.BIN + " thermal " + ("thon".equals(m) ? "on" : "off") + " </dev/null >/dev/null 2>&1");
                 return START_STICKY;
             }
             if (m != null && m.matches("perf|plite|balance|eco")) {
+                pillMode = m; pillTh = null; pillUntil = System.currentTimeMillis() + 5000;
+                pill(new String[]{"Menerapkan", "Applying"}, "Mode " + modeLabel(m), 8000);
                 pendingMode = m;                                   // tampilkan mode baru SEKETIKA, tanpa menunggu skrip selesai
                 pendingUntil = System.currentTimeMillis() + 3000;
                 String[] cur = lastArr;
@@ -226,6 +245,14 @@ public class StatusService extends Service {
         lastArr = a.clone();
         lastUpd = System.currentTimeMillis();
         long now = System.currentTimeMillis();
+        if (pillMode != null) {
+            if (a[1].equals(pillMode)) { pill(new String[]{"Diterapkan", "Applied"}, "Mode " + modeLabel(pillMode), 1800); pillMode = null; }
+            else if (now > pillUntil) { pill(new String[]{"Gagal", "Failed"}, "Mode " + modeLabel(pillMode), 2200); pillMode = null; }
+        }
+        if (pillTh != null && a.length > 3) {
+            if (a[3].equals(pillTh)) { pill(new String[]{"Diterapkan", "Applied"}, "Thermal " + ("1".equals(pillTh) ? (Lang.en(this) ? "Off" : "Mati") : "Normal"), 1800); pillTh = null; }
+            else if (now > pillUntil) { pill(new String[]{"Gagal", "Failed"}, "Thermal", 2200); pillTh = null; }
+        }
         if (pendingMode != null) {
             if (a[1].equals(pendingMode) || now > pendingUntil) pendingMode = null;
             else a[1] = pendingMode;
@@ -265,18 +292,15 @@ public class StatusService extends Service {
         updateRec(rs == 2, recStart, pkg, fps);
 
         String name;
-        if ("perf".equals(mode)) name = "Performa";
-        else if ("plite".equals(mode)) name = "Performa Lite";
-        else if ("eco".equals(mode)) name = "Eco";
-        else if ("balance".equals(mode)) name = "Seimbang";
-        else name = "Kustom";
+        name = modeLabel(mode);
         boolean auto = game && ("perf".equals(mode) || "plite".equals(mode));
 
         boolean limited = a.length > 13 && "1".equals(a[13]);   // penjaga suhu sedang membatasi Performa
-        String title = "Mode " + name + (limited ? " (dibatasi suhu)" : auto ? " (otomatis)" : "");
+        final boolean en = Lang.en(this);
+        String title = "Mode " + name + (limited ? (en ? " (thermal limited)" : " (dibatasi suhu)") : auto ? (en ? " (auto)" : " (otomatis)") : "");
         String text = chg
-                ? "\u26A1 Mengisi " + bat + "%  \u00B7  " + temp + "\u00B0C  \u00B7  Thermal " + (thermalOff ? "mati" : "normal")
-                : "Thermal " + (thermalOff ? "dimatikan" : "normal") + "  \u00B7  " + temp + "\u00B0C  \u00B7  Baterai " + bat + "%";
+                ? "\u26A1 " + (en ? "Charging " : "Mengisi ") + bat + "%  \u00B7  " + temp + "\u00B0C  \u00B7  Thermal " + (thermalOff ? (en ? "off" : "mati") : "normal")
+                : "Thermal " + (thermalOff ? (en ? "off" : "dimatikan") : "normal") + "  \u00B7  " + temp + "\u00B0C  \u00B7  " + (en ? "Battery " : "Baterai ") + bat + "%";
 
         String key = title + "|" + text + "|" + rs;
         long nowMs = System.currentTimeMillis();
@@ -300,6 +324,9 @@ public class StatusService extends Service {
         try {
             android.widget.RemoteViews rv = new android.widget.RemoteViews(getPackageName(), R.layout.notif_mode);
             rv.setTextViewText(R.id.nm_title, title);
+            rv.setTextViewText(R.id.nm_perf, modeLabel("perf"));
+            rv.setTextViewText(R.id.nm_balance, modeLabel("balance"));
+            rv.setTextViewText(R.id.nm_eco, modeLabel("eco"));
             rv.setTextViewText(R.id.nm_text, text);
             int[] ids = {R.id.nm_perf, R.id.nm_balance, R.id.nm_eco};
             String[] ms = {"perf", "balance", "eco"};
@@ -345,7 +372,7 @@ public class StatusService extends Service {
 
     private void postRec() {
         try {
-            SpannableString title = new SpannableString("\u25CF  Merekam FPS");
+            SpannableString title = new SpannableString("\u25CF  " + Lang.t(this, "Merekam FPS", "Recording FPS"));
             title.setSpan(new ForegroundColorSpan(blinkOn ? Color.rgb(255, 59, 48) : Color.TRANSPARENT), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             PendingIntent pi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -364,7 +391,7 @@ public class StatusService extends Service {
                     .setCategory(Notification.CATEGORY_SERVICE)
                     .setVisibility(Notification.VISIBILITY_PUBLIC)
                     .setContentIntent(pi)
-                    .addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_notif), "Berhenti", sp).build());
+                    .addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_notif), Lang.t(this, "Berhenti", "Stop"), sp).build());
             ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(ID_REC, b.build());
         } catch (Throwable ignored) { }
     }

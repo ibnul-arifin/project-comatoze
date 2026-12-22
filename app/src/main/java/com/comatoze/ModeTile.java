@@ -10,8 +10,13 @@ public class ModeTile extends TileService {
     static final String[] IDS = {"perf", "plite", "balance", "eco"};
     static final String[] NAMES = {"Performa", "Performa Lite", "Seimbang", "Eco"};
 
-    static String nameOf(String id) {
-        for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return NAMES[i];
+    static String nameOf(String id) { return nameOf(null, id); }
+    static String nameOf(Context c, String id) {
+        boolean en = c != null && Lang.en(c);
+        for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) {
+            if (en) return new String[]{"Performance", "Performance Lite", "Balanced", "Eco"}[i];
+            return NAMES[i];
+        }
         return "Mode";
     }
 
@@ -29,7 +34,7 @@ public class ModeTile extends TileService {
             if (t == null) return;
             String m = getSharedPreferences("tile", MODE_PRIVATE).getString("mode", "");
             t.setLabel("Mode");
-            if (android.os.Build.VERSION.SDK_INT >= 29) t.setSubtitle(m.isEmpty() ? "Pilih mode" : nameOf(m));
+            if (android.os.Build.VERSION.SDK_INT >= 29) t.setSubtitle(m.isEmpty() ? Lang.t(this, "Pilih mode", "Choose mode") : nameOf(this, m));
             t.setState(Tile.STATE_ACTIVE);
             t.updateTile();
         } catch (Throwable ignored) { }
@@ -56,7 +61,7 @@ public class ModeTile extends TileService {
             t.setGravity(android.view.Gravity.CENTER);
             root.addView(t, new android.widget.LinearLayout.LayoutParams(-1, -2));
             android.widget.TextView sub = new android.widget.TextView(this);
-            sub.setText(cur.isEmpty() ? "Pilih mode" : "Aktif: " + nameOf(cur)); sub.setTextColor(0xFFA6B7FF); sub.setTextSize(12);
+            sub.setText(cur.isEmpty() ? Lang.t(this, "Pilih mode", "Choose mode") : Lang.t(this, "Aktif: ", "Active: ") + nameOf(this, cur)); sub.setTextColor(0xFFA6B7FF); sub.setTextSize(12);
             sub.setGravity(android.view.Gravity.CENTER);
             android.widget.LinearLayout.LayoutParams sp = new android.widget.LinearLayout.LayoutParams(-1, -2);
             sp.bottomMargin = dp(12);
