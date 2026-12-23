@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         try { // ikon & judul di layar Recent: pakai ikon baru (bukan ikon lama dari cache peluncur)
             Bitmap ic = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.ic_art);
-            if (ic != null) setTaskDescription(new android.app.ActivityManager.TaskDescription("Comatoze", ic, Color.parseColor("#101412")));
+            if (ic != null) setTaskDescription(new android.app.ActivityManager.TaskDescription(isSpace() ? "Comatoze Space" : "Comatoze", ic, Color.parseColor("#101412")));
         } catch (Throwable ignore) { }
         rootView = new FrameLayout(this);
         rootView.setBackgroundColor(Color.parseColor("#101412"));
@@ -74,6 +74,31 @@ public class MainActivity extends Activity {
         } else {
             ensureGate();
         }
+    }
+
+    /** Apakah ini APK Comatoze Space (paket com.comatoze.space)? Kode & aset dipakai bersama dengan manager. */
+    private boolean isSpace() { return getPackageName().endsWith(".space"); }
+
+    /** Alamat halaman + parameter: space=1 (mode Game Space), lang/th/acc (sinkron dari manager), sub (buka sub-halaman manager). */
+    private String webUrl() {
+        StringBuilder u = new StringBuilder("https://" + HOST + "/index.html");
+        String sep = "?";
+        if (isSpace()) { u.append("?space=1"); sep = "&"; }
+        Intent in = getIntent();
+        if (in != null) {
+            for (String k : new String[]{"lang", "th", "acc", "sub"}) {
+                String v = in.getStringExtra(k);
+                if (v != null && v.matches("[A-Za-z0-9_:.-]{1,40}")) { u.append(sep).append(k).append('=').append(v); sep = "&"; }
+            }
+        }
+        return u.toString();
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        if (wv != null && (i.hasExtra("sub") || i.hasExtra("lang"))) wv.loadUrl(webUrl());
     }
 
     private boolean fast = false;
@@ -244,7 +269,7 @@ public class MainActivity extends Activity {
             }
         });
         rootView.addView(wv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        wv.loadUrl("https://" + HOST + "/index.html");
+        wv.loadUrl(webUrl());
         ui.postDelayed(new Runnable() {
             @Override public void run() {
                 if (gate != null && !gateForced) { rootView.removeView(gate); gate.destroy(); gate = null; }
@@ -419,6 +444,40 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void toast(final String t) {
             ui.post(new Runnable() { @Override public void run() { Toast.makeText(MainActivity.this, t, Toast.LENGTH_SHORT).show(); } });
+        }
+
+        @JavascriptInterface
+        public boolean isSpace() { return MainActivity.this.isSpace(); }
+
+        /** Manager: buka APK Comatoze Space (bila terpasang), sambil mengirim bahasa/tema/aksen. false = belum terpasang. */
+        @JavascriptInterface
+        public boolean openSpace(String lang, String th, String acc) {
+            try {
+                Intent i = getPackageManager().getLaunchIntentForPackage("com.comatoze.space");
+                if (i == null) return false;
+                i.putExtra("lang", lang).putExtra("th", th).putExtra("acc", acc);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                startActivity(i);
+                return true;
+            } catch (Throwable t) { return false; }
+        }
+
+        /** Space: buka manager (opsional langsung ke sub-halaman). */
+        @JavascriptInterface
+        public boolean openManager(String sub) {
+            try {
+                Intent i = getPackageManager().getLaunchIntentForPackage("com.comatoze");
+                if (i == null) return false;
+                if (sub != null && sub.length() > 0) i.putExtra("sub", sub);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                startActivity(i);
+                return true;
+            } catch (Throwable t) { return false; }
+        }
+
+        @JavascriptInterface
+        public void closeApp() {
+            ui.post(new Runnable() { @Override public void run() { finish(); } });
         }
 
         @JavascriptInterface

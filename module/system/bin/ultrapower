@@ -3465,6 +3465,7 @@ case "$1" in
   qact) qact $2;;
   gp_opt) gp_opt "$2" "$3" "$4";;
   fastpre) fastpre "$2";;
+  fpsdiag) $RS fpsdiag "$2" 2>&1 | tee /sdcard/UltraPower-fps.txt;;
   ramc) ramc;;
   appperm) app_perm;;
   dexopt) case $2 in start) dexopt_start $3;; stop) dexopt_stop;; *) echo "ERR|perintah dexopt tidak dikenal";; esac;;

@@ -16,6 +16,7 @@
             <action android:name="android.intent.action.MAIN"/>
             <category android:name="android.intent.category.LAUNCHER"/>
         </intent>
+        <package android:name="com.comatoze.space"/>
     </queries>
 
     <application
@@ -30,6 +31,7 @@
             android:name=".MainActivity"
             android:icon="@mipmap/ic_launcher"
             android:exported="true"
+            android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

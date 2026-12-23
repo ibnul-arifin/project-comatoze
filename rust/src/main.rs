@@ -19,6 +19,17 @@ fn main() {
         "scrrec" => scr::scrrec(arg(2)),
         "scrtoggle" => scr::toggle(arg(2)),
         "gamefg" => game::gamefg(),
+        "fpsdiag" => {
+            let mut p = arg(2).to_string();
+            if p.is_empty() {
+                p = util::ingame().unwrap_or_default();
+            }
+            if !util::pkg_ok(&p) {
+                println!("tidak ada game di depan: buka game dulu, lalu jalankan lagi");
+            } else {
+                fps::report(&p);
+            }
+        }
         "term" => match arg(2) {
             "start" => term::start(arg(3), arg(4), arg(5)),
             "stop" => term::stop(),

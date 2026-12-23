@@ -154,6 +154,56 @@ pub fn diag(pkg: &str, ts_mode: bool) {
     let _ = fs::write(dpath("fps.dbg"), o);
 }
 
+/// Sumber cadangan MediaTek FPSGO: baca kolom FPS dari fpsgo_status untuk baris milik pid game.
+pub fn fpsgo(pkg: &str) -> Option<i64> {
+    let pids: Vec<String> = crate::game::pids_of(pkg).into_iter().map(|p| p.to_string()).collect();
+    if pids.is_empty() {
+        return None;
+    }
+    for f in [
+        "/sys/kernel/fpsgo/fstb/fpsgo_status",
+        "/sys/kernel/debug/fpsgo/fstb/fpsgo_status",
+        "/d/fpsgo/fstb/fpsgo_status",
+    ] {
+        let s = match fs::read_to_string(f) {
+            Ok(s) => s,
+            Err(_) => continue,
+        };
+        let mut col: Option<usize> = None;
+        let mut best: Option<i64> = None;
+        for line in s.lines() {
+            let t: Vec<&str> = line.split_whitespace().collect();
+            if t.len() < 3 {
+                continue;
+            }
+            let numeric_start = t[0].bytes().all(|b| b.is_ascii_digit());
+            if !numeric_start {
+                // baris judul: cari kolom berisi "fps" (utamakan "current")
+                let lower: Vec<String> = t.iter().map(|x| x.to_lowercase()).collect();
+                let pick = lower.iter().position(|x| x.contains("current") && x.contains("fps")).or_else(|| lower.iter().position(|x| x.contains("fps")));
+                if pick.is_some() {
+                    col = pick;
+                }
+                continue;
+            }
+            if let Some(c) = col {
+                if c < t.len() && t.iter().take(4).any(|x| pids.iter().any(|p| p == x)) {
+                    if let Ok(v) = t[c].trim_matches(|ch: char| !ch.is_ascii_digit() && ch != '.').parse::<f64>() {
+                        let v = v.round() as i64;
+                        if v > 0 && v <= 240 && best.map(|b| v > b).unwrap_or(true) {
+                            best = Some(v);
+                        }
+                    }
+                }
+            }
+        }
+        if best.is_some() {
+            return best;
+        }
+    }
+    None
+}
+
 /// Pembaca FPS berstatus untuk sampler 0,5 dtk: latency dulu, otomatis pindah ke timestats bila layer tak terbaca.
 pub struct Src {
     pkg: String,
@@ -243,6 +293,11 @@ impl Src {
                 self.nl = 0;
             }
         }
+        if fps <= 0 {
+            if let Some(v) = fpsgo(&self.pkg) {
+                fps = v;
+            }
+        }
         fps = fps.min(240);
         if fps > 0 {
             self.fz = 0;
@@ -261,4 +316,27 @@ impl Src {
         }
         fps
     }
+}
+
+/// Laporan diagnosa on-demand (`ultrapower fpsdiag`): uji tiap sumber FPS dan cetak buktinya.
+pub fn report(pkg: &str) {
+    println!("paket: {}", pkg);
+    println!("sdk: {}", run("getprop", &["ro.build.version.sdk"]).trim());
+    println!("soc: {} {}", run("getprop", &["ro.board.platform"]).trim(), run("getprop", &["ro.product.model"]).trim());
+    let cand = layers(pkg);
+    println!("layer cocok paket: {}", cand.len());
+    for c in cand.iter().take(6) {
+        let l = latency(c, 0);
+        println!("  latency n={} period={} :: {}", l.n, l.per, c);
+    }
+    println!("timestats totalFrames: {:?}", timestats(pkg));
+    println!("fpsgo: {:?}", fpsgo(pkg));
+    let mut src = Src::new(pkg);
+    let a = src.sample();
+    std::thread::sleep(std::time::Duration::from_millis(1000));
+    let b = src.sample();
+    println!("sampel Src: {} lalu {}", a, b);
+    diag(pkg, false);
+    println!("---- fps.dbg ----");
+    print!("{}", fs::read_to_string(dpath("fps.dbg")).unwrap_or_default());
 }

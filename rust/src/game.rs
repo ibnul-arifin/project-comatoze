@@ -17,7 +17,7 @@ fn top_tasks() -> Vec<i64> {
 }
 
 /// Semua pid dengan nama proses persis sama dengan paket (seperti pidof).
-fn pids_of(pkg: &str) -> Vec<i64> {
+pub fn pids_of(pkg: &str) -> Vec<i64> {
     let mut v = vec![];
     if let Ok(rd) = fs::read_dir("/proc") {
         for e in rd.flatten() {

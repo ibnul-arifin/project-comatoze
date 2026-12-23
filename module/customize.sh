@@ -74,6 +74,18 @@ else
   ui_print "      [-] APK tidak disertakan"
   ui_print "          (install manual)"
 fi
+if [ -f $MODPATH/apk/space.apk ]; then
+  _bar 90 "Memasang Comatoze Space"
+  cp $MODPATH/apk/space.apk /data/local/tmp/space.apk && chmod 644 /data/local/tmp/space.apk
+  pm install -r /data/local/tmp/space.apk >/dev/null 2>&1 || { pm uninstall com.comatoze.space >/dev/null 2>&1; pm install -r /data/local/tmp/space.apk >/dev/null 2>&1; }
+  if pm path com.comatoze.space >/dev/null 2>&1; then
+    cmd deviceidle whitelist +com.comatoze.space >/dev/null 2>&1
+    ui_print "      [OK] Comatoze Space terpasang"
+  else
+    ui_print "      [!] Gagal memasang Comatoze Space"
+  fi
+  rm -f /data/local/tmp/space.apk
+fi
 
 _bar 100 "Selesai"
 ui_print " "

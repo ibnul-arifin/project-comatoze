@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+// Comatoze Space: APK terpisah (com.comatoze.space) yang memakai kode & aset yang sama dengan manager,
+// tetapi membuka Game Space layar penuh langsung. Manifest dan ikon sendiri.
+android {
+    namespace 'com.comatoze'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.comatoze.space'
+        minSdk 26
+        targetSdk 33
+        versionCode 537
+        versionName '5'
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'src/main/AndroidManifest.xml'
+            java.srcDirs = ['../app/src/main/java']
+            res.srcDirs = ['../app/src/main/res', 'src/main/res']
+            assets.srcDirs = ['../app/src/main/assets']
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.debug }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
