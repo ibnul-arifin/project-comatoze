@@ -6,7 +6,7 @@ android {
         applicationId 'com.comatoze'
         minSdk 26
         targetSdk 33
-        versionCode 539
+        versionCode 540
         versionName '5'
     }
     buildTypes {
