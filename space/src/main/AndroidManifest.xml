@@ -18,7 +18,7 @@
         android:roundIcon="@mipmap/ic_space"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
-        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        android:theme="@style/SpaceTheme">
 
         <activity
             android:name=".MainActivity"

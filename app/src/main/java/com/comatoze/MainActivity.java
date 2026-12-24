@@ -15,6 +15,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -66,6 +69,7 @@ public class MainActivity extends Activity {
 
         getWindow().setStatusBarColor(Color.parseColor("#080C0A"));
         getWindow().setNavigationBarColor(Color.parseColor("#080C0A"));
+        if (isSpace()) { immersive(); watchInsets(); }
         if (getSharedPreferences("cz", MODE_PRIVATE).getBoolean("rootok", false)) {
             // Root pernah diberikan: langsung buka manager, layar pemeriksaan tidak ditampilkan lagi.
             fast = true;
@@ -244,6 +248,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView v, String url) {
                 bars();
+                if (isSpace()) pushInsets();
                 ui.postDelayed(new Runnable() { @Override public void run() { bars(); } }, 700);
             }
         });
@@ -277,8 +282,79 @@ public class MainActivity extends Activity {
         }, 900);
     }
 
+    /** Space: layar benar-benar penuh (status bar + nav bar disembunyikan, konten sampai ke area kamera/cutout). */
+    private void immersive() {
+        if (!isSpace()) return;
+        try {
+            Window w = getWindow();
+            if (Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams lp = w.getAttributes();
+                lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
+                        ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                        : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                w.setAttributes(lp);
+            }
+            w.setStatusBarColor(Color.TRANSPARENT);
+            w.setNavigationBarColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= 30) {
+                w.setDecorFitsSystemWindows(false);
+                android.view.WindowInsetsController c = w.getInsetsController();
+                if (c != null) {
+                    c.hide(WindowInsets.Type.systemBars());
+                    c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                }
+            } else {
+                w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    /** Inset aman (px) dari area kamera/cutout; dikirim ke halaman supaya isi tidak tertutup lubang kamera. */
+    private volatile int insL, insT, insR, insB;
+
+    private String insetsCss() {
+        float d = getResources().getDisplayMetrics().density;
+        if (d <= 0) d = 1f;
+        return Math.round(insL / d) + "," + Math.round(insT / d) + "," + Math.round(insR / d) + "," + Math.round(insB / d);
+    }
+
+    private void pushInsets() {
+        if (wv != null) wv.evaluateJavascript("window.czIns&&czIns(" + insetsCss() + ")", null);
+    }
+
+    private void watchInsets() {
+        try {
+            rootView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
+                    try {
+                        int l = 0, t = 0, r = 0, b = 0;
+                        if (Build.VERSION.SDK_INT >= 28 && in.getDisplayCutout() != null) {
+                            l = in.getDisplayCutout().getSafeInsetLeft(); t = in.getDisplayCutout().getSafeInsetTop();
+                            r = in.getDisplayCutout().getSafeInsetRight(); b = in.getDisplayCutout().getSafeInsetBottom();
+                        }
+                        if (l != insL || t != insT || r != insR || b != insB) {
+                            insL = l; insT = t; insR = r; insB = b;
+                            pushInsets();
+                        }
+                    } catch (Throwable ignored) { }
+                    return in;
+                }
+            });
+            rootView.requestApplyInsets();
+        } catch (Throwable ignored) { }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && isSpace()) immersive();
+    }
+
     /** Warna status bar / nav bar mengikuti latar halaman (terang/gelap). */
     private void bars() {
+        if (isSpace()) { immersive(); return; }
         if (wv == null) return;
         wv.evaluateJavascript("getComputedStyle(document.documentElement).backgroundColor", new android.webkit.ValueCallback<String>() {
             @Override public void onReceiveValue(String v) {
@@ -448,6 +524,10 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean isSpace() { return MainActivity.this.isSpace(); }
+
+        /** Inset aman cutout dalam px CSS: "kiri,atas,kanan,bawah". */
+        @JavascriptInterface
+        public String insets() { return insetsCss(); }
 
         /** Manager: buka APK Comatoze Space (bila terpasang), sambil mengirim bahasa/tema/aksen. false = belum terpasang. */
         @JavascriptInterface
