@@ -2231,7 +2231,18 @@ fl_on(){ # $1=paket $2=pid game. Dipanggil saat game dibuka: percepat pemuatan ~
   fl_warm $1
   glog "fast loading aktif $1"
 }
-fastpre(){ [ "$(getcfg F_fastload)" = on ] && fl_warm $1; }   # dipanggil Game Space sebelum game diluncurkan
+fastpre(){ gm_apply "$1"; [ "$(getcfg F_fastload)" = on ] && fl_warm $1; }   # dipanggil Game Space sebelum game diluncurkan (saat paling aman mengganti Game Mode Android)
+gm_num(){ case $1 in perf) echo 2;; std) echo 1;; batt) echo 3;; esac; }
+gm_apply(){ # <paket>: pasang Game Mode Android pilihan game ini. HANYA bila game TIDAK sedang berjalan (mengganti mode saat game dimuat bisa memuat ulang/mematikan game)
+  _gg=$(getcfg "GMA_$1"); [ -n "$_gg" ] || return 0
+  pidof "$1" >/dev/null 2>&1 && return 0
+  cmd game mode $(gm_num $_gg) "$1" >/dev/null 2>&1; }
+gp_gmode(){ # <paket> <perf|std|batt|->  ('-' = lepas pilihan, mode game dikembalikan ke Standar)
+  case $1 in ''|*[!A-Za-z0-9_.]*) echo "ERR|nama paket tidak valid"; return 1;; esac
+  case $2 in perf|std|batt) setcfg "GMA_$1" "$2";; -) setcfg "GMA_$1" "";; *) echo "ERR|nilai tidak valid"; return 1;; esac
+  if pidof "$1" >/dev/null 2>&1; then echo "OK|tersimpan; dipasang saat game dibuka lagi lewat Comatoze Space (game sedang berjalan, mode tidak diganti agar tidak memuat ulang)"; return 0; fi
+  if [ "$2" = - ]; then cmd game mode 1 "$1" >/dev/null 2>&1; else gm_apply "$1"; fi
+  echo OK; }
 preload(){ [ "$(meminfo_kb MemAvailable)" -lt 2500000 ] 2>/dev/null && return 0   # RAM tersedia <2.5 GB: lewati (rebutan memori dengan game)
   lim=$((${PRELOAD_MB:-800}*1048576)); used=0; L=$DIR/pl.$$.lst
   { for a in $(pm path $1 | sed 's/package://'); do d=$(dirname $a); ls $a $d/lib/arm64/* $d/oat/arm64/* 2>/dev/null; done
@@ -2634,6 +2645,7 @@ gfx_apply_all(){ # terapkan ulang pengaturan grafis (scale per-app/default, driv
   done
   d=$(getcfg GFX_DRV); [ -n "$d" ] && [ "$d" != default ] && gfx_driver $d >/dev/null
   a=$(getcfg GFX_ANGLE); [ -n "$a" ] && [ "$a" != default ] && gfx_angle $a >/dev/null
+  for p in $(cat $DIR/games.txt 2>/dev/null); do gm_apply "$p"; done
 }
 
 cpu_gov(){ # policyN|all gov
@@ -2995,18 +3007,23 @@ cl(){ # baris status yang tetap selama HP hidup: hitung sekali, simpan sampai re
   if [ ! -s $f ]; then "$@" > $f.t 2>/dev/null; if [ -s $f.t ]; then mv -f $f.t $f; else cat $f.t; rm -f $f.t; return; fi; fi
   cat $f
 }
+socn_line(){ $RS soc; }   # SOCN|kode|vendor|nama pemasaran (kosong bila kode tidak ada di tabel)
 dev_line(){ echo "DEV|$(getprop ro.product.brand)|$(getprop ro.product.model)|$(soc)|$(uname -r)|$(getprop ro.build.version.release)|$(gpu_type)"; }
 chipz_line(){ echo "CHIPZ|$(grep -qa SOC_MODEL $MODD/zygisk/arm64-v8a.so 2>/dev/null && echo yes || echo no)"; }
 gw_heal(){ [ -f $DIR/game.pid ] && kill -0 $(cat $DIR/game.pid) 2>/dev/null && return 0; [ -f $DIR/skip ] && return 0; glog "pemantau mati -> dihidupkan lagi"; game_sync; }
-app_perm(){ # beri izin notifikasi + latar ke aplikasi Comatoze tanpa dialog (root)
+app_perm(){ # beri izin & bebas pembatasan baterai ke aplikasi Comatoze (manager + Space) tanpa dialog (root)
   pm grant com.comatoze android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
   appops set com.comatoze WRITE_SETTINGS allow >/dev/null 2>&1
-  for _o in RUN_IN_BACKGROUND RUN_ANY_IN_BACKGROUND START_FOREGROUND; do appops set com.comatoze $_o allow >/dev/null 2>&1; done
-  cmd deviceidle whitelist +com.comatoze >/dev/null 2>&1   # baterai: Tanpa batasan
-  cmd deviceidle sys-whitelist +com.comatoze >/dev/null 2>&1
-  am set-standby-bucket com.comatoze active >/dev/null 2>&1
-  am set-bg-restriction-level --user 0 com.comatoze unrestricted >/dev/null 2>&1   # Android 14+: baterai "Tanpa batasan"
-  cmd appops set com.comatoze RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1
+  appops set com.comatoze SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1   # chip FPS & panel geser: izin "tampil di atas aplikasi lain" tanpa buka Setelan
+  for _ap in com.comatoze com.comatoze.space; do
+    pm path $_ap >/dev/null 2>&1 || continue
+    for _o in RUN_IN_BACKGROUND RUN_ANY_IN_BACKGROUND START_FOREGROUND; do appops set $_ap $_o allow >/dev/null 2>&1; done
+    cmd deviceidle whitelist +$_ap >/dev/null 2>&1   # baterai: Tanpa batasan
+    cmd deviceidle sys-whitelist +$_ap >/dev/null 2>&1
+    am set-standby-bucket $_ap active >/dev/null 2>&1
+    am set-bg-restriction-level --user 0 $_ap unrestricted >/dev/null 2>&1   # Android 14+: baterai "Tanpa batasan"
+    cmd appops set $_ap RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1
+  done
   am start-foreground-service -n com.comatoze/.StatusService >/dev/null 2>&1; }   # notifikasi status hidup sejak boot (tanpa buka app)
 ram_keep(){ _kp="com.comatoze $(game_fg)"
   _ime=$(sget secure default_input_method 2>/dev/null); case $_ime in null|'') ;; *) _kp="$_kp ${_ime%%/*}";; esac
@@ -3299,13 +3316,13 @@ status(){
   echo "DNS|$(getcfg DNS)|$(getcfg DNS_H)|$(sget global private_dns_mode)|$(sget global private_dns_specifier)"
   # satu kali baca config untuk semua game (dulu ~15 proses grep per game -> loading awal lama)
   _gl=; [ -f $DIR/games.txt ] && _gl=$(tr "\n" " " < $DIR/games.txt)
-  eval "$(awk -F= -v GL="$_gl" 'BEGIN{n=split(GL,g," ");split("GPT GPF GPC GPE GPD GPR GPN GPO GPK GPL GPB GPP GPQ GPW GPJ GPS GPY GPV",K," ")}
+  eval "$(awk -F= -v GL="$_gl" 'BEGIN{n=split(GL,g," ");split("GPT GPF GPC GPE GPD GPR GPN GPO GPK GPL GPB GPP GPQ GPW GPJ GPS GPY GPV GMA",K," ")}
    NF>=2{v[$1]=$2}
    END{a="";b="";c="";
     for(i=1;i<=n;i++){p=g[i];
      x=v["GFXS_" p]; if(x!="")a=a (a==""?"":",") p ":" x;
      m=v["GPM_" p]; h=v["GPH_" p]; if(m h!="")b=b (b==""?"":",") p "~" m "~" h;
-     s="";e=1;for(j=1;j<=18;j++){y=v[K[j] "_" p];s=s (j>1?"~":"") y;if(y!="")e=0}
+     s="";e=1;for(j=1;j<=19;j++){y=v[K[j] "_" p];s=s (j>1?"~":"") y;if(y!="")e=0}
      if(!e)c=c (c==""?"":",") p ":" s}
     printf "gfxa=\"%s\"; gpa=\"%s\"; gpx_a=\"%s\"\n",a,b,c}' $CFG 2>/dev/null)"
   echo "BSV|$(bs_get)"
@@ -3321,6 +3338,8 @@ status(){
   echo "SPOOFZ|$([ -f $MODD/zygisk/arm64-v8a.so ] && echo yes || echo no)"
   echo "SPOOFAPPS|$(awk -F'|' 'NF>=4{o=($5==""?1:$5);f=($6==""?0:$6);printf "%s%s~%s~%s~%s~%s~%s~%s~%s~%s~%s",(n++?";":""),$1,$2,$3,$4,o,f,$7,$8,$9,$10}' $SPA 2>/dev/null)"
   cl dev dev_line
+  cl socn socn_line
+  echo "API|$($RS api status 2>/dev/null | cut -d'|' -f2-)"
   caps
   zram_status
   dram_status
@@ -3387,6 +3406,7 @@ boot(){
   color_boot
   dk=$(getcfg DNS); [ -n "$dk" ] && dns_set "$dk" "$(getcfg DNS_H)" >/dev/null
   ( sleep 20; app_perm ) >/dev/null 2>&1 &   # izin latar selalu dipasang ulang tiap boot
+  $RS api start >/dev/null 2>&1   # pemantau bersama: tulis telemetri ke berkas supaya aplikasi tak perlu proses su sendiri
   cfgdelp OV_ REC_
   rm -f $DIR/ovdiag.txt $DIR/recstop
   [ "$(getcfg IDLE_RAM)" = on ] && { bg idleram_run; bg idleram_fast; }
@@ -3453,6 +3473,12 @@ case "$1" in
   gp_cfg) setcfg GP_$(echo $2 | tr a-z A-Z) $3;;
   gp_game) gp_game $2 $3 $4;;
   gdiag) gdiag;;
+  api) exec $RS api "$2";;
+  rrmodes) exec $RS rr write;;
+  socinfo) exec $RS soc;;
+  gamecfg) case $2 in export) exec $RS gamecfg export "${3:-/sdcard/Comatoze/games.json}";; import) exec $RS gamecfg import "${3:-/sdcard/Comatoze/games.json}";; get) exec $RS gamecfg get "$3";; *) echo "ERR|pakai: gamecfg export|import|get";; esac;;
+  gamecfg_apply) game_sync; gfx_apply_all; echo OK;;
+  gp_gmode) gp_gmode "$2" "$3";;
   ver) ver_check;;
   fixboot) fixboot;;
   rec) rec "$2" "$3" "$4" "$5";;

@@ -40,7 +40,7 @@ pub fn fastloop(pkg: &str) {
     }
 }
 
-fn heal() {
+pub fn heal() {
     let alive = read_i64(&dpath("game.pid")).map(pid_alive).unwrap_or(false);
     if alive || exists(&dpath("skip")) {
         return;

@@ -1049,6 +1049,7 @@ public final class SwipePanel {
         fastPk = pk;
         new Thread(new Runnable() {
             @Override public void run() {
+                if (apiFast(gen, pk)) return;   // jalur berkas (tanpa su); tidak tersedia -> jalur lama di bawah
                 Process p = null;
                 try {
                     String arg = (pk != null && pk.matches("[A-Za-z0-9._]+")) ? pk : "";
@@ -1075,6 +1076,44 @@ public final class SwipePanel {
                 } }, 1500);
             }
         }).start();
+    }
+
+    /** Jalur berkas: daemon `api` menulis fs (+ paket yang diukur) ke folder data aplikasi; dibaca tanpa proses su.
+     *  true = jalur ini melayani sampai dihentikan; false = tidak tersedia, pakai stream lama. */
+    private boolean apiFast(final int gen, String pk) {
+        final String ask = (pk != null && pk.matches("[A-Za-z0-9._]+")) ? pk : "";
+        long t0 = System.currentTimeMillis(), lastGood = 0, seen = 0;
+        try {
+            Api.kick();
+            while (gen == fastGen) {
+                Api.want(ctx, ask);
+                long now = System.currentTimeMillis();
+                Api.Snap s = Api.read(ctx, "fs", 2500);
+                boolean ok = s != null && s.line.startsWith("FS|") && (ask.length() == 0 || ask.equals(s.pkg));
+                if (ok) {
+                    lastGood = now;
+                    if (s.mtime != seen) {
+                        seen = s.mtime;
+                        final String line = s.line;
+                        ui.post(new Runnable() { @Override public void run() {
+                            if (gen != fastGen) return;
+                            WebView w = panel;
+                            if (w != null) w.evaluateJavascript("window.SP_FS&&window.SP_FS(" + JSONObject.quote(line) + ")", null);
+                            FpsChip ch = chip;
+                            if (ch != null) ch.setData(line);
+                        } });
+                    }
+                } else if (now - (lastGood > 0 ? lastGood : t0) > (lastGood > 0 ? 4000 : 6000)) {
+                    return false;
+                }
+                Thread.sleep(300);
+            }
+            return true;
+        } catch (InterruptedException e) {
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private synchronized void stopFast() {

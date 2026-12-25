@@ -1,6 +1,7 @@
 //! Helper umum: baca file, config modul, log, proses luar.
 use std::fs;
 use std::io::Write;
+use std::os::unix::fs::PermissionsExt;
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
@@ -9,6 +10,9 @@ pub fn dir() -> &'static str {
     static D: OnceLock<String> = OnceLock::new();
     D.get_or_init(|| std::env::var("UPD_DIR").unwrap_or_else(|_| "/data/adb/ultrapower".to_string()))
 }
+
+/// Skrip utama modul (dipanggil Rust untuk aksi yang butuh logika skrip).
+pub const SELF_SH: &str = "/data/adb/modules/ultrapower/system/bin/ultrapower";
 
 pub fn dpath(name: &str) -> String {
     format!("{}/{}", dir(), name)
@@ -129,4 +133,40 @@ pub fn digits_only(s: &str) -> bool {
 
 pub fn pkg_ok(p: &str) -> bool {
     !p.is_empty() && p.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_')
+}
+
+/// Tulis berkas secara atomik (tulis ke .tmp lalu rename) supaya pembaca tidak pernah melihat isi setengah jadi.
+/// `owner` = (uid, gid) untuk berkas di folder data aplikasi, supaya aplikasi itu bisa membacanya.
+pub fn write_atomic(path: &str, data: &str, owner: Option<(u32, u32)>) -> bool {
+    let tmp = format!("{}.tmp", path);
+    if fs::write(&tmp, data).is_err() {
+        return false;
+    }
+    let _ = fs::set_permissions(&tmp, fs::Permissions::from_mode(0o644));
+    if let Some((u, g)) = owner {
+        let _ = std::os::unix::fs::chown(&tmp, Some(u), Some(g));
+    }
+    if fs::rename(&tmp, path).is_ok() {
+        true
+    } else {
+        let _ = fs::remove_file(&tmp);
+        false
+    }
+}
+
+extern "C" {
+    fn kill(pid: i32, sig: i32) -> i32;
+    pub fn setsid() -> i32;
+}
+
+/// Kirim TERM ke proses (dipakai `api stop`).
+pub fn term_pid(pid: i64) -> bool {
+    pid > 1 && pid < i32::MAX as i64 && unsafe { kill(pid as i32, 15) } == 0
+}
+
+/// Abaikan SIGHUP: daemon latar tidak boleh mati hanya karena sesi `su` yang memulainya ditutup.
+pub fn ignore_hup() {
+    unsafe {
+        signal(1, 1);
+    }
 }

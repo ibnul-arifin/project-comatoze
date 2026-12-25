@@ -206,17 +206,38 @@ public class StatusService extends Service {
         return START_STICKY;
     }
 
+    private volatile long apiSeen;
+
     private void loop() {
         while (running) {
+            // Jalur berkas: daemon `api` (root) menulis st ke folder data aplikasi ini; dibaca tanpa proses su.
+            Api.Snap sn = Api.read(this, "st", 6000);
+            if (sn == null) {
+                Api.kick();   // minta daemon dinyalakan (paling sering 1x/60 dtk), beri waktu sebentar
+                try { Thread.sleep(2500); } catch (InterruptedException e) { return; }
+                sn = Api.read(this, "st", 6000);
+            }
+            if (sn != null) {
+                if (sn.mtime != apiSeen) {
+                    apiSeen = sn.mtime;
+                    if (sn.line.startsWith("ST|")) update(sn.line.split("\\|", -1));
+                }
+                try { Thread.sleep(500); } catch (InterruptedException e) { return; }
+                continue;
+            }
+            // Cadangan: jalur lama (statloop lewat su). Dilepas begitu berkas API hidup lagi.
+            boolean viaApi = false;
             try {
                 proc = Root.stream("exec </dev/null; " + Root.RS + " statloop");
                 BufferedReader br = new BufferedReader(new InputStreamReader(proc.getInputStream()));
                 String l;
                 while (running && (l = br.readLine()) != null) {
                     if (l.startsWith("ST|")) update(l.split("\\|", -1));
+                    if (Api.read(this, "st", 3000) != null) { viaApi = true; break; }
                 }
             } catch (Throwable ignored) { }
             try { if (proc != null) proc.destroy(); } catch (Throwable ignored) { }
+            if (viaApi) continue;
             try { Thread.sleep(4000); } catch (InterruptedException e) { return; }
         }
     }

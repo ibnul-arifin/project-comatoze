@@ -1,8 +1,13 @@
 //! ultrapowerd: pendamping native modul Comatoze. Hanya std Rust, tanpa dependensi luar.
+mod api;
 mod fps;
 mod game;
+mod gamecfg;
+mod json;
 mod rec;
+mod rr;
 mod scr;
+mod soc;
 mod status;
 mod sys;
 mod term;
@@ -38,10 +43,14 @@ fn main() {
             "read" => term::read_out(arg(3)),
             _ => std::process::exit(2),
         },
+        "api" => api::cli(&a.iter().skip(2).map(String::as_str).collect::<Vec<_>>()),
+        "gamecfg" => gamecfg::cli(&a.iter().skip(2).map(String::as_str).collect::<Vec<_>>()),
+        "rr" => rr::cli(arg(2)),
+        "soc" => soc::cli(),
         "term_run" => term::run(arg(2), arg(3), arg(4)),
         "version" => println!("ultrapowerd {}", env!("CARGO_PKG_VERSION")),
         _ => {
-            eprintln!("pakai: ultrapowerd fastloop [paket] | statloop | statline | rec_run <paket> | scrrec <paket> | scrtoggle <paket> | gamefg | term start|stop|status|read | version");
+            eprintln!("pakai: ultrapowerd fastloop [paket] | statloop | statline | rec_run <paket> | scrrec <paket> | scrtoggle <paket> | gamefg | api run|start|stop|status|refresh|want | gamecfg export|get|import | rr [write] | soc | term start|stop|status|read | version");
             std::process::exit(2);
         }
     }
