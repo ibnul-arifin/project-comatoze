@@ -126,13 +126,16 @@ public final class SwipePanel {
         lastSt = line == null ? "" : line;
         ui.post(new Runnable() {
             @Override public void run() {
-                // penanda game bisa berkedip sesaat: baru dianggap keluar game setelah 3 status berturut-turut kosong (~6 dtk)
-                if (g) { outMiss = 0; inGame = true; } else if (++outMiss >= 5) inGame = false;
-                FpsChip ch0 = chip; if (ch0 != null) ch0.setSt(lastSt);
-                if (g && pk.length() > 0) pkg = pk;
-                update();
-                WebView w = panel;
-                if (w != null && lastSt.length() > 0) w.evaluateJavascript("window.SP_ST&&window.SP_ST(" + JSONObject.quote(lastSt) + ")", null);
+                // penanda game bisa berkedip sesaat: baru dianggap keluar game setelah 5 status berturut-turut kosong (~10 dtk)
+                // try/catch: exception di runnable thread utama = proses mati = gagang, chip & notifikasi ikut hilang
+                try {
+                    if (g) { outMiss = 0; inGame = true; } else if (++outMiss >= 5) inGame = false;
+                    FpsChip ch0 = chip; if (ch0 != null) ch0.setSt(lastSt);
+                    if (g && pk.length() > 0) pkg = pk;
+                    update();
+                    WebView w = panel;
+                    if (w != null && lastSt.length() > 0) w.evaluateJavascript("window.SP_ST&&window.SP_ST(" + JSONObject.quote(lastSt) + ")", null);
+                } catch (Throwable ignored) { }
             }
         });
     }
@@ -154,6 +157,7 @@ public final class SwipePanel {
         if (want()) {
             int s = side(ctx);
             if (edge != null && edgeSide != s) hideEdge();
+            fitEdge();
             if (edge == null && panel == null) showEdge();
             preload();
             updateCross();
@@ -176,8 +180,9 @@ public final class SwipePanel {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Path path = new android.graphics.Path();
         private final boolean right;
-        boolean lifted, moving;
+        boolean lifted, moving, seen;   // seen: sudah pernah terpasang (addView bersifat asinkron, jadi "belum terpasang" sesaat setelah addView itu normal)
         EdgeView(Context c, boolean right) { super(c); this.right = right; setLayerType(LAYER_TYPE_SOFTWARE, null); }
+        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); seen = true; }
         @Override protected void onDraw(Canvas c) {
             int w = getWidth(), h = getHeight();
             float th = dp(11), len = Math.min(h - dp(4), dp(80)), rad = dp(9);
@@ -208,12 +213,36 @@ public final class SwipePanel {
                 try { setSystemGestureExclusionRects(Collections.singletonList(new Rect(0, 0, rr - l, b - t))); } catch (Throwable ignored) { }
             }
         }
+        /** Layar berputar (game ganti orientasi): hitung ulang posisi gagang SEKARANG, jangan menunggu status berikutnya. */
+        @Override protected void onConfigurationChanged(android.content.res.Configuration nc) {
+            super.onConfigurationChanged(nc);
+            ui.post(new Runnable() { @Override public void run() { fitEdge(); } });
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
     private int edgeY(int hh) {
         int[] sc = screenSize();
         return Math.round((sc[1] - hh) * ctx.getSharedPreferences(PREF, 0).getInt("edge_y", 500) / 1000f);
+    }
+
+    /**
+     * Gagang diletakkan dengan posisi piksel absolut. Setelah layar berputar atau ukurannya berubah, posisi lama bisa jatuh di LUAR layar
+     * (gagang "tidak muncul"). Dipanggil tiap status dan saat konfigurasi berubah: pasang ulang bila dilepas sistem, dan rapikan posisinya.
+     */
+    private void fitEdge() {
+        EdgeView v = edge;
+        if (v == null || v.moving) return;
+        try {
+            if (!v.isAttachedToWindow()) {
+                // belum pernah terpasang = masih menunggu addView selesai (biarkan); sudah pernah terpasang lalu lepas = dilepas sistem, showEdge() memasang yang baru
+                if (v.seen) { try { wm().removeViewImmediate(v); } catch (Throwable ignored) { } edge = null; edgeSide = -1; }
+                return;
+            }
+            WindowManager.LayoutParams lp = (WindowManager.LayoutParams) v.getLayoutParams();
+            int y = edgeY(dp(100));
+            if (Math.abs(lp.y - y) > 2) { lp.y = y; wm().updateViewLayout(v, lp); }
+        } catch (Throwable ignored) { }
     }
 
     private void showEdge() {
@@ -738,6 +767,9 @@ public final class SwipePanel {
 
     private void updateChip(boolean force) {
         if (!want() || !fovOn(ctx)) { chipSig = ""; hideChip(); return; }
+        try {   // sudah pernah terpasang lalu lepas = dilepas sistem: buang dan buat ulang (yang belum sempat terpasang dibiarkan)
+            if (chip != null && chip.seen && !chip.isAttachedToWindow()) { try { wm().removeViewImmediate(chip); } catch (Throwable ignored) { } chip = null; chipSig = ""; }
+        } catch (Throwable ignored) { }
         final String sig = fovJson() + accResolved(ctx);
         if (!force && chip != null && sig.equals(chipSig)) return;   // tidak ada perubahan: jangan sentuh jendela (mencegah chip melompat saat digeser)
         chipSig = sig;
@@ -774,6 +806,8 @@ public final class SwipePanel {
      * (1 FPS, 2 CPU, 4 GPU, 8 baterai, 16 suhu); lebar chip menyesuaikan jumlah isi. Bisa digeser bebas (kecuali dikunci).
      */
     private final class FpsChip extends View {
+        boolean seen;   // lihat EdgeView.seen
+        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); seen = true; }
         private int style, size, mask = 1, acc = Color.rgb(166, 183, 255);
         private int fps = 0, cpu = 0, gpu = -1, bat = 0;
         private float tmp = 0;
@@ -1062,10 +1096,12 @@ public final class SwipePanel {
                         final String line = l;
                         ui.post(new Runnable() { @Override public void run() {
                             if (gen != fastGen) return;
-                            WebView w = panel;
-                            if (w != null) w.evaluateJavascript("window.SP_FS&&window.SP_FS(" + JSONObject.quote(line) + ")", null);
-                            FpsChip ch = chip;
-                            if (ch != null) ch.setData(line);
+                            try {   // exception di thread utama mematikan proses (gagang/chip/notifikasi ikut hilang)
+                                WebView w = panel;
+                                if (w != null) w.evaluateJavascript("window.SP_FS&&window.SP_FS(" + JSONObject.quote(line) + ")", null);
+                                FpsChip ch = chip;
+                                if (ch != null) ch.setData(line);
+                            } catch (Throwable ignored) { }
                         } });
                     }
                 } catch (Throwable ignored) { }
@@ -1082,25 +1118,29 @@ public final class SwipePanel {
      *  true = jalur ini melayani sampai dihentikan; false = tidak tersedia, pakai stream lama. */
     private boolean apiFast(final int gen, String pk) {
         final String ask = (pk != null && pk.matches("[A-Za-z0-9._]+")) ? pk : "";
-        long t0 = System.currentTimeMillis(), lastGood = 0, seen = 0;
+        long t0 = System.currentTimeMillis(), lastGood = 0, seen = 0, lastWant = 0;
+        String lastLine = "";
         try {
             Api.kick();
             while (gen == fastGen) {
-                Api.want(ctx, ask);
                 long now = System.currentTimeMillis();
+                if (now - lastWant >= 1000) { Api.want(ctx, ask); lastWant = now; }   // daemon menganggap permintaan hidup 6 dtk; 1x/dtk cukup
                 Api.Snap s = Api.read(ctx, "fs", 2500);
                 boolean ok = s != null && s.line.startsWith("FS|") && (ask.length() == 0 || ask.equals(s.pkg));
                 if (ok) {
                     lastGood = now;
-                    if (s.mtime != seen) {
+                    if (s.mtime != seen || !s.line.equals(lastLine)) {   // mtime bisa beresolusi 1 dtk: isi yang berubah juga dihitung
                         seen = s.mtime;
+                        lastLine = s.line;
                         final String line = s.line;
                         ui.post(new Runnable() { @Override public void run() {
                             if (gen != fastGen) return;
-                            WebView w = panel;
-                            if (w != null) w.evaluateJavascript("window.SP_FS&&window.SP_FS(" + JSONObject.quote(line) + ")", null);
-                            FpsChip ch = chip;
-                            if (ch != null) ch.setData(line);
+                            try {
+                                WebView w = panel;
+                                if (w != null) w.evaluateJavascript("window.SP_FS&&window.SP_FS(" + JSONObject.quote(line) + ")", null);
+                                FpsChip ch = chip;
+                                if (ch != null) ch.setData(line);
+                            } catch (Throwable ignored) { }
                         } });
                     }
                 } else if (now - (lastGood > 0 ? lastGood : t0) > (lastGood > 0 ? 4000 : 6000)) {

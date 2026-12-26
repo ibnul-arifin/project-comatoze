@@ -182,13 +182,19 @@ public class StatusService extends Service {
                 return START_STICKY;
             }
             if (m != null && m.matches("perf|plite|balance|eco")) {
-                pillMode = m; pillTh = null; pillUntil = System.currentTimeMillis() + 5000;
-                pill(new String[]{"Menerapkan", "Applying"}, "Mode " + modeLabel(m), 8000);
-                pendingMode = m;                                   // tampilkan mode baru SEKETIKA, tanpa menunggu skrip selesai
-                pendingUntil = System.currentTimeMillis() + 3000;
+                pillMode = m; pillTh = null; pillUntil = System.currentTimeMillis() + 12000;   // skrip mode di bawah beban game bisa beberapa dtk; "Gagal" hanya bila sampai 12 dtk tak terkonfirmasi
+                pill(new String[]{"Menerapkan", "Applying"}, "Mode " + modeLabel(m), 12000);
+                pendingMode = m;                                 // tampilkan mode baru SEKETIKA, tanpa menunggu skrip selesai
+                pendingUntil = System.currentTimeMillis() + 9000;
                 String[] cur = lastArr;
                 if (cur != null) { String[] c2 = cur.clone(); c2[1] = m; render(c2); }
-                shell.send(Root.BIN + " mode " + m + " </dev/null >/dev/null 2>&1");
+                if (!shell.send(Root.BIN + " mode " + m + " </dev/null >/dev/null 2>&1")) {
+                    // shell root tidak terjangkau: jangan pura-pura sudah menerapkan; kembalikan tampilan dan beri tahu
+                    pendingMode = null; pillMode = null;
+                    pill(new String[]{"Gagal", "Failed"}, "Mode " + modeLabel(m), 2500);
+                    String[] c3 = lastArr;
+                    if (c3 != null) render(c3.clone());
+                }
             }
         } else if ("REC".equals(act)) {   // Berhenti: akhiri sesi rekam ini saja (disimpan); rekaman berikutnya mulai lagi saat game dibuka
             pendingRec = 1;
@@ -207,6 +213,7 @@ public class StatusService extends Service {
     }
 
     private volatile long apiSeen;
+    private volatile String apiLine = "";
 
     private void loop() {
         while (running) {
@@ -218,9 +225,12 @@ public class StatusService extends Service {
                 sn = Api.read(this, "st", 6000);
             }
             if (sn != null) {
-                if (sn.mtime != apiSeen) {
+                // mtime di Android bisa beresolusi 1 dtk, jadi isi baris yang berubah juga dihitung sebagai data baru
+                if (sn.mtime != apiSeen || !sn.line.equals(apiLine)) {
                     apiSeen = sn.mtime;
-                    if (sn.line.startsWith("ST|")) update(sn.line.split("\\|", -1));
+                    apiLine = sn.line;
+                    // update() TIDAK boleh melempar keluar dari thread ini: exception tak tertangkap = proses app mati = overlay & notifikasi hilang
+                    if (sn.line.startsWith("ST|")) { try { update(sn.line.split("\\|", -1)); } catch (Throwable ignored) { } }
                 }
                 try { Thread.sleep(500); } catch (InterruptedException e) { return; }
                 continue;

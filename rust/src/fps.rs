@@ -204,6 +204,11 @@ pub fn fpsgo(pkg: &str) -> Option<i64> {
     None
 }
 
+/// Sampel berturut-turut tanpa frame baru dari layer terpilih sebelum pindah ke timestats (9 x 0,5 dtk).
+const ZC_TO_TS: u32 = 9;
+/// Berapa sampel nilai FPS terakhir ditahan saat frame sesaat kosong (16 x 0,5 dtk = 8 dtk).
+const HOLD_TICKS: u32 = 16;
+
 /// Pembaca FPS berstatus untuk sampler 0,5 dtk: latency dulu, otomatis pindah ke timestats bila layer tak terbaca.
 pub struct Src {
     pkg: String,
@@ -261,6 +266,19 @@ impl Src {
                         if self.zc % 3 == 0 {
                             self.lay = None;
                         }
+                        // layer terpilih tak pernah memberi frame baru (~4,5 dtk): nama layer bisa saja keliru / --latency kosong di ROM ini.
+                        // timestats tidak bergantung pada nama layer, jadi dicoba dulu daripada FPS kosong terus.
+                        if self.zc >= ZC_TO_TS {
+                            self.ts_mode = true;
+                            self.ptf = -1;
+                            self.zc = 0;
+                            self.tk = 0;
+                            run_quiet("dumpsys", &["SurfaceFlinger", "--timestats", "-enable"]);
+                            if !self.dbg_done {
+                                diag(&self.pkg, true);
+                                self.dbg_done = true;
+                            }
+                        }
                     } else {
                         self.zc = 0;
                         self.nl = 0;
@@ -304,8 +322,8 @@ impl Src {
             self.hold = fps;
         } else {
             self.fz += 1;
-            // frame sesaat kosong (ganti layer / scene diam): tahan nilai terakhir ~5 dtk agar tidak berkedip "--"
-            if self.fz <= 10 && self.hold > 0 {
+            // frame sesaat kosong (ganti layer / scene diam): tahan nilai terakhir ~8 dtk agar tidak berkedip "--"
+            if self.fz <= HOLD_TICKS && self.hold > 0 {
                 return self.hold;
             }
             self.hold = 0;
@@ -339,4 +357,25 @@ pub fn report(pkg: &str) {
     diag(pkg, false);
     println!("---- fps.dbg ----");
     print!("{}", fs::read_to_string(dpath("fps.dbg")).unwrap_or_default());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn konstanta_masuk_akal() {
+        // peralihan ke timestats harus terjadi lebih cepat daripada habisnya nilai yang ditahan, kalau tidak "--" muncul dulu
+        assert!(ZC_TO_TS < HOLD_TICKS);
+        assert!(ZC_TO_TS >= 6);
+    }
+
+    #[test]
+    fn tanpa_dumpsys_sampel_nol_dan_tidak_panik() {
+        // di host tidak ada dumpsys/SurfaceFlinger: semua sumber kosong. Sampler harus tetap mengembalikan 0 (bukan panik / menggantung)
+        let mut s = Src::new("com.contoh.game");
+        for _ in 0..12 {
+            assert_eq!(s.sample(), 0);
+        }
+    }
 }

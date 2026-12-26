@@ -169,6 +169,7 @@ set_mode(){
   rm -f $DIR/pguard $DIR/pcrit   # ganti mode = batas suhu sementara dilepas (penjaga memasangnya lagi bila Performa terlalu panas)
   if [ "$2" != temp ] && [ -f $DIR/prof_on ]; then rm -f $DIR/prof_on; fi
   echo $1 > $DIR/emode
+  [ "$2" = temp ] || { setcfg MODE $1; : > $CUS; }   # mode dicatat DI AWAL (bukan setelah semua tweak selesai): status, notifikasi, panel & WebUI langsung melihat mode baru, tidak "balik ke mode lama" selama skrip masih bekerja
   cpu_mode $1; gpu_mode $1
   batsaver $1
   tweak_auto $1
@@ -180,7 +181,7 @@ set_mode(){
   [ "$1" = eco ] && rm -f $DIR/eco_ppm
   cpu_wd_sync; [ "$1" = eco ] || true   # watchdog menegakkan SEMUA mode (game/ROM sering menimpa clock saat game dibuka)
   hz=$(mode_hz $1); [ -n "$hz" ] && refresh $hz q >/dev/null
-  [ "$2" = temp ] || { setcfg MODE $1; : > $CUS; }
+  return 0
 }
 
 PXV=$DIR/pxvals
@@ -399,51 +400,6 @@ aud_cmd(){
   esac
 }
 
-# ---------- BOOT ANIMASI KUSTOM: bootanimation.zip dibuat WebUI, dipasang sistemless lewat overlay modul ----------
-BANZ=$DIR/ban.zip
-BAN_CAND="system/media/bootanimation.zip product/media/bootanimation.zip product/media/bootanimation-dark.zip vendor/media/bootanimation.zip system_ext/media/bootanimation.zip odm/media/bootanimation.zip"
-ban_dst(){ # target nyata (mis. product/media/bootanimation.zip) -> berkas di overlay modul
-  case $1 in system/*) echo $MODD/$1;; *) echo $MODD/system/$1;; esac
-}
-ban_targets(){ echo system/media/bootanimation.zip; for _t in $BAN_CAND; do [ "$_t" = system/media/bootanimation.zip ] && continue; [ -f /$_t ] && echo $_t; done; }
-ban_install(){
-  [ -f $BANZ ] || return 1
-  _o=; for _t in $(ban_targets); do _d=$(ban_dst $_t); mkdir -p "${_d%/*}" 2>/dev/null
-    cp -f $BANZ $_d && chmod 644 $_d && chcon u:object_r:system_file:s0 $_d 2>/dev/null; _o="$_o,${_t%/bootanimation*}"; done
-  cp -f $BANZ $MODD/ban_apex.zip && chmod 644 $MODD/ban_apex.zip && chcon u:object_r:system_file:s0 $MODD/ban_apex.zip 2>/dev/null
-  echo "${_o#,}"
-}
-ban_check(){ # status nyata: berkas mana yang ada dan mana yang sudah berisi animasi kustom
-  echo "BT|$(getprop ro.boot.theme)|$(cat $DIR/ban_apex.state 2>/dev/null)"
-  for _t in apex:/apex/com.android.bootanimation/etc/bootanimation.zip $(for _x in product/media/bootanimation.zip product/media/bootanimation-dark.zip oem/media/bootanimation.zip system/media/bootanimation.zip vendor/media/bootanimation.zip system_ext/media/bootanimation.zip odm/media/bootanimation.zip; do echo "$_x:/$_x"; done); do
-    _n=${_t%%:*}; _f=${_t#*:}; _e=0; _m=0
-    if [ -f $_f ]; then _e=1; [ -f $BANZ ] && cmp -s $_f $BANZ && _m=1; fi
-    echo "BC|$_n|$_e|$_m"
-  done
-}
-ban_cmd(){
-  case $1 in
-    begin) rm -f $DIR/ban.b64 $DIR/ban.new; echo OK;;
-    finish) _B=$DIR/ban.b64
-      [ -s $_B ] || { echo "ERR|data kosong"; return 1; }
-      base64 -d $_B > $DIR/ban.new 2>/dev/null || { rm -f $_B $DIR/ban.new; echo "ERR|decode base64 gagal"; return 1; }
-      rm -f $_B
-      [ "$(head -c 2 $DIR/ban.new)" = PK ] || { rm -f $DIR/ban.new; echo "ERR|berkas bukan zip"; return 1; }
-      if command -v unzip >/dev/null 2>&1; then unzip -l $DIR/ban.new >/dev/null 2>&1 || { rm -f $DIR/ban.new; echo "ERR|zip rusak"; return 1; }; fi
-      _n=$(stat -c %s $DIR/ban.new 2>/dev/null); [ "${_n:-0}" -gt 1000 ] || { rm -f $DIR/ban.new; echo "ERR|zip terlalu kecil"; return 1; }
-      mv -f $DIR/ban.new $BANZ
-      setcfg BAN_META "$2|$3|$4"; rm -f $DIR/f_nobootanim; setcfg F_bootanim off
-      _t=$(ban_install); echo "OK|$_n|$_t";;
-    remove) rm -f $BANZ $DIR/ban.b64 $DIR/ban.new $MODD/ban_apex.zip; for _t in $BAN_CAND; do rm -f $(ban_dst $_t); done
-      setcfg BAN_META ""; echo "OK|dihapus (animasi bawaan kembali setelah reboot)";;
-    check) ban_check;;
-    *) _sz=$(wm size 2>/dev/null | sed -n 's/.*[Pp]hysical [Ss]ize: *\([0-9]*x[0-9]*\).*/\1/p' | head -1)
-       _in=0; [ -f $BANZ ] && _in=$(stat -c %s $BANZ 2>/dev/null)
-       _t=$(for _x in system/media product/media vendor/media oem/media; do [ -f /$_x/bootanimation.zip ] && echo -n ",$_x"; done)
-       [ -f /apex/com.android.bootanimation/etc/bootanimation.zip ] && _t="$_t,apex"
-       echo "BAN|${_sz:-?}|${_in:-0}|${_t#,}|$([ -f $DIR/f_nobootanim ] && echo 1 || echo 0)|$(getcfg BAN_META)";;
-  esac
-}
 # ---------- PENJAGA NOTIFIKASI: hidupkan lagi StatusService bila app di-close/di-force-stop oleh ROM ----------
 ntf_wd(){
   echo $$ > $DIR/ntf.pid; _n=0
@@ -2771,6 +2727,7 @@ killall_apps(){
   RT=$(recent_tasks)
   for p in $(pm list packages -3 2>/dev/null | sed 's/^package://'); do
     [ "$p" = "$cur" ] && continue
+    case "$p" in com.comatoze|com.comatoze.*) continue;; esac   # jangan matikan Comatoze sendiri (overlay/notifikasi ikut hilang)
     am force-stop "$p" >/dev/null 2>&1 && n=$((n+1))
     for tid in $(echo "$RT" | awk -v q="$p" '$2==q{print $1}'); do
       am task remove "$tid" >/dev/null 2>&1 || am stack remove "$tid" >/dev/null 2>&1
@@ -3432,7 +3389,6 @@ case "$1" in
   mode) set_mode $2; [ -f $DIR/fp_on ] && fp_on; game_sync; mode_report $2; bgx mode_reassert $2;;
   sleepm) slp_cmd "$2" "$3" "$4";;
   audio) shift; aud_cmd "$@";;
-  banim) shift; ban_cmd "$@";;
   slp_wd) slp_wd;;
   ntf_wd) ntf_wd;;
   tune_info) tune_info;;

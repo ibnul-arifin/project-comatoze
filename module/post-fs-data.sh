@@ -23,8 +23,7 @@ rm -f $DIR/spoof_orig
 
 rm -f $DIR/f_nobootanim $DIR/ban.zip   # fitur boot animasi sudah dihapus
 
-# Boot animasi kustom (Comatoze): salin ban.zip ke overlay modul SEBELUM modul dipasang (mount) oleh KernelSU.
-# Urutan baca Android 15/16: apex -> product -> oem -> system. Karena apex dicek PERTAMA, berkas apex ikut ditimpa (bind mount).
+# Bersihkan sisa boot animasi kustom dari versi lama (berkas overlay modul) supaya animasi bawaan ROM yang dipakai.
 BAN_CAND="system/media/bootanimation.zip product/media/bootanimation.zip product/media/bootanimation-dark.zip vendor/media/bootanimation.zip system_ext/media/bootanimation.zip odm/media/bootanimation.zip"
 for _t in $BAN_CAND; do case $_t in system/*) rm -f $MODDIR/$_t;; *) rm -f $MODDIR/system/$_t;; esac; done
 rm -f $MODDIR/ban_apex.zip $DIR/ban_apex.state

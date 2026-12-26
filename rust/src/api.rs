@@ -25,17 +25,16 @@ const WANT_TTL: Duration = Duration::from_secs(6);
 /// Daftar folder tujuan tulis: (folder, pemilik untuk chown bila salinan di data aplikasi).
 pub struct Out {
     dirs: Vec<(String, Option<(u32, u32)>)>,
-    fix: Vec<String>,
 }
 
 impl Out {
     #[cfg(test)]
     pub fn with_dirs(dirs: Vec<(String, Option<(u32, u32)>)>) -> Self {
-        Out { dirs, fix: vec![] }
+        Out { dirs }
     }
 
     pub fn system() -> Self {
-        let mut o = Out { dirs: vec![], fix: vec![] };
+        let mut o = Out { dirs: vec![] };
         o.rescan();
         o
     }
@@ -51,9 +50,6 @@ impl Out {
             let dir = format!("{}/files/api", base);
             if let Ok(m) = fs::metadata(&dir) {
                 if m.is_dir() {
-                    if !self.dirs.iter().any(|(d, _)| *d == dir) && !self.fix.contains(&dir) {
-                        self.fix.push(dir.clone());
-                    }
                     v.push((dir, Some((m.uid(), m.gid()))));
                 }
             }
@@ -65,12 +61,8 @@ impl Out {
         for (d, o) in &self.dirs {
             write_atomic(&format!("{}/{}", d, name), data, *o);
         }
-        // salinan aplikasi baru muncul: samakan label SELinux sekali (restorecon) setelah berkas pertama tertulis
-        if !self.fix.is_empty() {
-            for d in std::mem::take(&mut self.fix) {
-                run_quiet("restorecon", &["-R", &d]);
-            }
-        }
+        // Sengaja TIDAK ada restorecon: berkas ditulis lewat rename (inode baru tiap kali) sehingga relabel sekali
+        // tidak bertahan, dan restorecon -R juga menyentuh `want` milik aplikasi (label kategori aplikasi bisa hilang).
     }
 
     /// Ada yang meminta sampel cepat + FPS dalam WANT_TTL terakhir? Some(paket) bila ada; paket = isi berkas `want`
