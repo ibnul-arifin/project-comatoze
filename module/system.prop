@@ -1,0 +1,5 @@
+ro.config.hw_quickpoweron=true
+logcat.live=disable
+dalvik.vm.dexopt-flags=v=a,o=y
+ro.sys.fw.bg_apps_limit=4
+vendor.perf.framepacing.enable=1
