@@ -2170,6 +2170,14 @@ games(){ case $1 in
     ( gfx_apply_all ) </dev/null >/dev/null 2>&1 &;;
   del) if [ -x $RS ]; then $RS gamelist del "$2" >/dev/null; else grep -vx "$2" $DIR/games.txt > $DIR/games.t; mv $DIR/games.t $DIR/games.txt; fi; setcfg "GPM_$2" ""; setcfg "GPH_$2" "";;
 esac; }
+ramwl(){ # daftar aplikasi yang tidak pernah ditutup Pembersih RAM (berkas yang sama dengan ramc)
+  _rd=/data/adb/ramcleaner; mkdir -p $_rd 2>/dev/null; [ -w $_rd ] || _rd=/data/local/tmp/ramcleaner; mkdir -p $_rd 2>/dev/null
+  _wl=$_rd/whitelist.txt; touch $_wl 2>/dev/null
+  case $1 in
+    list) cat $_wl 2>/dev/null;;
+    add|del) case "$2" in ''|*[!A-Za-z0-9._]*) echo "ERR|paket tidak valid"; return;; esac
+      grep -vx "$2" $_wl > $_wl.t 2>/dev/null; [ "$1" = add ] && echo "$2" >> $_wl.t; cat $_wl.t > $_wl; rm -f $_wl.t; echo "OK|$(grep -c . $_wl)";;
+  esac; }
 FL=$DIR/fl
 fl_off(){ # kembalikan read-ahead & CPU min freq yang dinaikkan saat memuat game
   [ -f $FL.ra ] && { while IFS='|' read -r q v; do [ -w "$q" ] && echo "$v" > "$q" 2>/dev/null; done < $FL.ra; rm -f $FL.ra; }
@@ -3490,6 +3498,7 @@ case "$1" in
   gp_opt) gp_opt "$2" "$3" "$4";;
   fastpre) fastpre "$2";;
   fpsdiag) $RS fpsdiag "$2" 2>&1 | tee /sdcard/UltraPower-fps.txt;;
+  ramwl) ramwl "$2" "$3";;
   ramc) renice -n 10 -p $$ >/dev/null 2>&1; ramc;;
   appperm) app_perm;;
   dexopt) case $2 in start) dexopt_start $3;; stop) dexopt_stop;; *) echo "ERR|perintah dexopt tidak dikenal";; esac;;

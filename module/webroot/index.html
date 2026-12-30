@@ -3245,7 +3245,7 @@ async function pickAdd(){const arr=[...PK.sel];if(!arr.length)return;$('#padd').
   S.games=[...new Set([...(S.games||[]),...arr])];render();closePick();
   const bad=[];
   for(const p of arr){const r=await run('games add '+p);const o=((r&&r.out)||'').trim();if(!/OK\|/.test(o))bad.push(p+': '+(o||(r&&r.err)||'tidak ada respon').slice(0,60));}
-  await load();
+  await gamesSync();loadQuiet();render();
   const miss=arr.filter(p=>!(S.games||[]).includes(p));
   toast(miss.length?('Gagal menambah '+miss.length+' game · '+(bad[0]||'berkas daftar tidak berubah')):arr.length+' game ditambahkan');}
 function bindGrab(){const g=$('#grab'),sh=$('#sheet');let y0=0,d=0;
@@ -4331,7 +4331,7 @@ function pageTweaks(s){const f=s.feat||{},z=s.zram,b=s.bat||{},tw=f.perfx?'Perfo
  return `<div class="msec first">Fitur sistem</div><div class="card lstc">${rowsById(['headsup','wifilatency','netboost','fastload','scrollboost','smooth','lessdbg','bkt'])}</div>
  <div class="msec">Menu</div><div class="mlist lst">
   ${mrow('bolt','amber','Hemat Daya Sistem',s.bsv==='1'?'Menyala • Eco menyalakan, mode lain mematikan':s.bsv==='0'?'Mati • ketuk untuk ganti':'Tidak terbaca',"bsTog()")}
-  ${mrow('flame','rose','Otomatisasi Game','Bypass charging, preload, DND, bersihkan RAM',"openSub('gauto')")}
+  ${mrow('cpu','rose','Pembersih RAM','Bersihkan sekarang dan atur pengecualian aplikasi',"openSub('ramc')")}
   ${mrow('phone','blue','Spoof Perangkat','Buka opsi FPS per aplikasi (Zygisk)',"openSub('gspoof')")}
   ${mrow('cpu','teal','Memory & ZRAM',z&&z.ok&&z.disk>0?'ZRAM '+fmtZ(z.disk)+' • '+esc(z.algo||'-'):'Kompresi swap, swappiness, dan alokasi RAM',"openSub('mem')")}
   ${mrow('storage','teal','I/O Scheduler',io&&io.cur?esc(io.cur)+' • Algoritma antrean I/O':'Tidak terdeteksi',"iosDlg()")}
@@ -4369,7 +4369,7 @@ async function spvPrev(){try{const d=await spvDb(),g=d.transaction('v').objectSt
 async function playGame(p){if(!/^[A-Za-z0-9._]+$/.test(p))return;toast('Membuka '+labelOf(p)+'…');
  try{await exec(`${BIN} fastpre ${p} </dev/null >/dev/null 2>&1 &
  sh /data/adb/modules/ultrapower/system/bin/ultrapower texcur ${p} </dev/null >/dev/null 2>&1; monkey -p ${p} -c android.intent.category.LAUNCHER 1 </dev/null >/dev/null 2>&1`);}catch(e){}}
-async function appDel(p){await delGame(p);closeSub();}
+async function appDel(p){await delGame(p);await gamesSync();closeSub();}
 const TUNE={C:null,I:null,H:null,g:{},pk:''};
 function tuneLoad(p){if(TUNE.pk===p)return;TUNE.pk=p;
  run('tune_info').then(r=>{((r&&r.out)||'').split('\n').forEach(l=>{const a=l.trim().split('|');if(a[0]!=='TUNE')return;TUNE[a[1]]={av:(a[2]||'').trim().split(/\s+/).filter(Boolean),cur:(a[3]||'').trim()};});render();});
@@ -4417,11 +4417,20 @@ function gsSpec(p,s){const c=(s.gprof||{})[p]||{mode:'',hz:''},sc=(s.gfxApp||{})
   sec.push({t:'Tune Kernel (khusus game ini)',tn:'teal',ic:'cpu',rows:tt.length?tt:[{k:'tw',ic:'cpu',d:'Memuat daftar dari perangkat…',t:'Memuat',v:'…',opts:[['','Tutup','']],cur:'',fn:()=>{}}]});}
  return sec;}
 function gtSt(r){return r.v==='Aktif'?'on':r.v==='Mati'?'off':'g';}
+/* daftar game dibaca LANGSUNG dari berkasnya (sumber kebenaran), tidak lewat `status` yang bisa terpotong */
+async function gamesSync(){const r=await exec('cat /data/adb/ultrapower/games.txt 2>/dev/null; true');if(r&&r.code===0)S.games=list(r.out);return S.games||[];}
 function appSvc(p,s){const on=(s.games||[]).includes(p),q=esc(p);
- const sw=`<div class="mlist"><div class="mrow" style="cursor:default">${ico('power','purple')}<div class="tx"><b>Layanan Comatoze</b><span>Izinkan Comatoze mengatur aplikasi ini</span></div><label class="sw"><input type="checkbox" ${on?'checked':''} onchange="appSvcSet('${q}',this.checked)"><i></i></label></div></div>`;
- if(on){const a=appSub(p,s,true);return a[0].replace(/<div class="gt-act">[\s\S]*$/,'')+sw+a[1]+a[0].slice(a[0].indexOf('<div class="gt-act">'));}
- return `<div class="gt-hero">${appIcon(p)}<div class="gt-id"><b>${esc(labelOf(p))}</b><span>${q}</span></div></div>${sw}<div class="fnote">Layanan mati: profil, Frame Pacing, thermal otomatis, dan pengaturan lain tidak diterapkan ke aplikasi ini. Nyalakan untuk memilih fiturnya.</div><div class="gt-act"><button class="btn tonal" onclick="playGame('${q}')">Buka aplikasi</button></div>`;}
-async function appSvcSet(p,on){fxB('Layanan');await run('games '+(on?'add ':'del ')+p);await load();renderSub();fxE('Layanan',true,on?'aktif':'mati');}
+ const sw=`<div class="mlist svc ${on?'on':''}"><div class="mrow" style="cursor:default"><span class="ico" style="--c:var(--ac)">${IC.power}</span><div class="tx"><b>Layanan Comatoze</b><span>${on?'Aktif — pilih fitur di bawah':'Nyalakan untuk membuka semua pengaturan'}</span></div><label class="sw"><input type="checkbox" ${on?'checked':''} onchange="appSvcSet('${q}',this.checked)"><i></i></label></div></div>`;
+ const a=appSub(p,s,true),act=a[0].slice(a[0].indexOf('<div class="gt-act">')),hero=a[0].slice(0,a[0].indexOf('<div class="gt-act">'));
+ /* layanan mati: seluruh menu tetap tampil tetapi abu-abu & terkunci; layanan hidup: aktif */
+ return hero+sw+`<div class="gt-body ${on?'':'lock'}" ${on?'':'inert aria-disabled="true"'}>${a[1]}</div>`+(on?act:`<div class="gt-act"><button class="btn tonal" onclick="playGame('${q}')">Buka aplikasi</button></div>`);}
+let _svcB=0;
+async function appSvcSet(p,on){if(_svcB)return;_svcB=1;fxB('Layanan');
+ S.games=on?[...new Set([...(S.games||[]),p])]:(S.games||[]).filter(x=>x!==p);renderSub();   /* seketika, 1x ketuk */
+ try{const r=await run('games '+(on?'add ':'del ')+p);const g=await gamesSync();
+  if(on!==g.includes(p)){toast('Gagal '+(on?'menyalakan':'mematikan')+' layanan: '+(((r&&r.out)||'').trim().slice(0,60)||'berkas daftar tidak berubah'));}else fxE('Layanan',true,on?'aktif':'mati');}
+ catch(e){toast('Gagal: '+e);}
+ _svcB=0;renderSub();loadQuiet();}
 function appSub(p,s,sp3){const q=esc(p),sp=(s.spoofApps||[]).find(x=>x.pkg===p),sec=gsSpec(p,s);
  const gx=((s.gpx||{})[p])||{},vv=Object.keys(gx).map(k=>gx[k]),nOn=vv.filter(v=>v==='on').length,nOff=vv.filter(v=>v==='off').length;
  const go=r=>r.js?r.js:r.page?`openSub('${r.page}:${q}')`:`gdOpen('${q}','${r.k}')`;
@@ -4430,7 +4439,10 @@ function appSub(p,s,sp3){const q=esc(p),sp=(s.spoofApps||[]).find(x=>x.pkg===p),
  const list=(t,rows)=>rows.length?`<div class="gt-sec">${t}</div><div class="gt-list">${rows.map(row).join('')}</div>`:'';
  const by=t=>(sec.find(x=>x.t===t)||{rows:[]}).rows;
  const spoof={t:'Spoof Perangkat',ic:'phone',js:'spoofAppOpen()',d:sp&&sp.on?esc(((sp.man?sp.man+' · ':'')+(chipName(sp)?'Chip '+chipName(sp):'Tiru model HP')).trim()):'Tiru model HP untuk membuka opsi FPS',v:sp?(sp.on?esc(sp.mod||sp.key||'Aktif'):'Nonaktif'):'Belum'};
- const body=list('Performa',by('Performa'))+list('Tampilan & Render',by('Tampilan & Render'))+list('Fitur',by('Pengaturan Tambahan'))+list('Engine & Input',by('Engine & Input'))+list('Tune kernel',by('Tune Kernel (khusus game ini)'))+list('Perangkat',[spoof]);
+ const au=(s.feat||{}),aut={t:'Profil & DND otomatis',ic:'rocket',js:"openSub('gauto')",d:'Ganti profil saat game dibuka, Jangan Ganggu, bypass charging',v:au.gameprofile||au.gamednd?'Aktif':'Mati'},
+  rwl={t:'Pengecualian Bersihkan RAM',ic:'cpu',js:"openSub('ramwl')",d:'Aplikasi yang tidak boleh ditutup saat RAM dibersihkan',v:'Atur'},
+  adv={t:'Bawaan lanjutan',ic:'bolt',js:"openSub('gauto')",d:'Pin thread, preload, kamera & panggilan saat game',v:'Atur'};
+ const body=list('Otomatisasi',[aut,rwl,adv])+list('Performa',by('Performa'))+list('Tampilan & Render',by('Tampilan & Render'))+list('Fitur',by('Pengaturan Tambahan'))+list('Engine & Input',by('Engine & Input'))+list('Tune kernel',by('Tune Kernel (khusus game ini)'))+list('Perangkat',[spoof]);
  const hero=`<div class="gt-hero">${appIcon(p)}<div class="gt-id"><b>${esc(labelOf(p))}</b><span>${q}</span><div class="gt-sum"><em class="${nOn?'on':''}">${nOn} aktif</em><em>${nOff} mati</em></div></div></div>`,
   act=`<div class="gt-act"><button class="btn tonal" onclick="recGame('${q}')">Rekam FPS</button><button class="btn ghost" style="color:var(--dg)" onclick="appDel('${q}')">${IC.trash} Hapus</button></div>`;
  if(sp3)return [hero+act,body];
@@ -4757,7 +4769,25 @@ function swpSub(){
  const t=spSt(),sd=spSide(),ac=spAcc();
  return `<div class="msec first">Panel Geser Game</div><div class="mlist"><div class="mrow" style="cursor:default">${ico('game','rose')}<div class="tx"><b>Panel geser</b><span>Matikan/hidupkan semua. Per game diatur di halaman game.</span></div><label class="sw"><input type="checkbox" ${t!==0?'checked':''} onchange="swpToggle(this.checked)"><i></i></label></div></div>
  ${t===-1?`<div class="msec">Izin</div><div class="mlist"><div class="mrow" style="cursor:default">${ico('display','amber')}<div class="tx"><b>Izin belum diberikan</b><span>Aktifkan "Tampil di atas aplikasi lain" untuk Comatoze, lalu kembali ke sini.</span></div></div></div>`:''}${spEdgeOK()?edgeCard():''}`;}
+/* ---------- Pembersih RAM + pengecualian (daftar aplikasi yang tak pernah ditutup) ---------- */
+const RWL={wl:null,apps:null,busy:0};
+function ramwlLoad(){if(RWL.busy)return;RWL.busy=1;
+ Promise.all([run('ramwl list'),INST?Promise.resolve(null):run('games list')]).then(([a,b])=>{RWL.wl=new Set(list(a&&a.out));if(b){INST=list(b.out);}RWL.apps=INST;prefetchLabels(INST);RWL.busy=0;if(sub==='ramwl')renderSub();});}
+function ramwlSub(){if(RWL.wl===null||!INST){ramwlLoad();return '<div class="card"><div class="note">Memuat daftar aplikasi…</div></div>';}
+ const apps=[...INST].filter(p=>p!=='com.comatoze'&&p!=='com.comatoze.space').sort((a,b)=>(RWL.wl.has(b)-RWL.wl.has(a))||labelOf(a).localeCompare(labelOf(b)));
+ return `<div class="card"><div class="note"><b>${RWL.wl.size} aplikasi dikecualikan.</b> Aplikasi di daftar ini tidak akan ditutup oleh Pembersih RAM. Game di Daftar Game, keyboard, peluncur, dan aplikasi di depan selalu aman.</div></div>
+ <input class="srch" id="rwq" type="search" placeholder="Cari aplikasi…" oninput="ramwlQ(this.value)" autocomplete="off">
+ <div class="gt-list" id="rwl">${apps.map(p=>`<label class="gt-row rw" data-k="${esc((labelOf(p)+' '+p).toLowerCase())}">${appIcon(p)}<div class="gt-tx"><b>${esc(labelOf(p))}</b><small>${esc(p)}</small></div><span class="sw"><input type="checkbox" ${RWL.wl.has(p)?'checked':''} onchange="ramwlSet('${esc(p)}',this.checked)"><i></i></span></label>`).join('')}</div>`;}
+function ramwlQ(v){v=v.toLowerCase().trim();document.querySelectorAll('#rwl .rw').forEach(e=>{e.style.display=!v||e.dataset.k.includes(v)?'':'none';});}
+async function ramwlSet(p,on){on?RWL.wl.add(p):RWL.wl.delete(p);const r=await run('ramwl '+(on?'add ':'del ')+p);if(!/OK\|/.test((r&&r.out)||''))toast('Gagal menyimpan pengecualian');}
+async function ramNow(){fxB('Bersihkan RAM');const r=await run('clean');const o=((r&&r.out)||'').trim().split('\n').pop();fxE('Bersihkan RAM',true,o.split('|')[1]||'selesai');loadQuiet();}
+function ramcSub(s){const r=s.ram||{pct:0,tot:0,av:0};
+ return `<div class="card"><div class="tx-row"><b>RAM terpakai</b><span>${r.pct}% · ${r.av} / ${r.tot} MB bebas</span></div><div class="bar-m"><i style="width:${r.pct}%"></i></div>
+ <button class="btn" style="margin-top:14px;width:100%" onclick="ramNow()">Bersihkan sekarang</button></div>
+ <div class="msec">Lanjutan</div><div class="mlist lst2">${mrow('shield','teal','Pengecualian aplikasi','Daftar aplikasi yang tidak ikut dibersihkan',"openSub('ramwl')")}${mrow('bolt','amber','Otomatis saat game','Bersihkan RAM tiap game dibuka (Otomatisasi)',"openSub('gauto')")}</div>`;}
 const SUBS={
+ ramc:{t:'Pembersih RAM',f:s=>ramcSub(s)},
+ ramwl:{t:'Pengecualian RAM',f:s=>ramwlSub()},
   sh:{t:'T minal',f:()=>shSub()},
   swp:{t:'Panel Geser Game',f:()=>swpSub()},
   chr:{t:'Karakter',f:()=>chrSub()},
@@ -4989,7 +5019,10 @@ async function _load(){
   if(!r.out){$('#sub').textContent='Backend tidak terbaca';$('#p-home').innerHTML='<div class="card"><div class="note"><b class="dg">Backend tidak terbaca.</b><br>Buka lewat WebUI KernelSU / APatch / MMRL dan pastikan modul aktif.</div></div>';return;}
   if(!f&&r.out===_lastOut)return;_lastOut=r.out;
   try{localStorage.setItem(UXK,r.out);}catch(e){}
-  S=parse(r.out);if(_pm&&Date.now()<_pmU&&S.mode!==_pm)S.mode=_pm;render();
+  const prev=S;S=parse(r.out);
+  /* status terpotong (timeout / proses lambat): jangan timpa data yang sudah ada dengan kosong */
+  if(prev){if(!/^GAMES\|/m.test(r.out))S.games=prev.games;if(!/^DEV\|/m.test(r.out))S.dev=prev.dev;}
+  if(_pm&&Date.now()<_pmU&&S.mode!==_pm)S.mode=_pm;render();
 }
 /* antrean aksi: klik beruntun dijalankan satu per satu (tidak balapan di backend); toast muncul begitu perintah selesai, status disegarkan di latar */
 let _aq=Promise.resolve();
@@ -5139,7 +5172,7 @@ load().then(()=>{try{if(window.SUBGO&&/^[A-Za-z0-9_:.-]+$/.test(window.SUBGO)){i
   return '<div class="az-setcard"><div class="az-setpreview"><span class="az-setlogo">C</span><i>v' + esc(VER) + '</i></div><div class="az-setmeta">' +
    row(en ? 'App name' : 'Nama aplikasi', 'Comatoze') +
    row(en ? 'Author' : 'Penulis', 'Project Comatoze') +
-   row(en ? 'Version code' : 'Kode versi', '5 · 551') +
+   row(en ? 'Version code' : 'Kode versi', '5 · 552') +
    row(en ? 'Package name' : 'Nama paket', 'com.comatoze') +
    row(en ? 'Device' : 'Perangkat', name) +
    row('Android', d.android ? 'Android ' + d.android : '—') +
@@ -5238,6 +5271,12 @@ load().then(()=>{try{if(window.SUBGO&&/^[A-Za-z0-9_:.-]+$/.test(window.SUBGO)){i
 </script>
 
 <style id="navv7">
+@media not all and (orientation:landscape) and (max-height:640px){html body #toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}}
+.mlist.svc .mrow{background:var(--s1)}.mlist.svc.on .mrow{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ac) 45%,transparent)}
+.gt-body{transition:opacity .25s,filter .25s}.gt-body.lock{opacity:.38;filter:grayscale(1);pointer-events:none;user-select:none}
+.srch{width:100%;box-sizing:border-box;margin:12px 0;padding:14px 18px;border-radius:999px;border:0;background:var(--s2);color:var(--tx);font:inherit}
+.gt-row.rw{cursor:pointer}.gt-row.rw>img,.gt-row.rw>.ai{width:42px;height:42px;border-radius:12px;flex:none}
+.bar-m{height:10px;border-radius:99px;background:var(--s3);overflow:hidden;margin-top:8px}.bar-m i{display:block;height:100%;background:var(--ac);border-radius:99px}
 ::view-transition-group(vtc){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,0,0,1);z-index:50}
 ::view-transition-old(vtc),::view-transition-new(vtc){height:100%;object-fit:cover}
 ::view-transition-old(root){animation:.18s ease-out both vtf0}::view-transition-new(root){animation:.3s ease-out .08s both vtf1}

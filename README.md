@@ -96,6 +96,14 @@ bila berkas tidak ada/basi, aplikasi otomatis memakai jalur lama (proses `su` + 
 - Saklar mati tidak lagi hitam (manager dan panel). Notifikasi mode: ringkas hanya judul+teks; pilihan mode (teks saja, tanpa latar) muncul setelah diperbesar. Navigasi manager: lingkaran berwarna di balik tiap ikon, latar blur tetap.
 - Migrasi skrip → Rust dilakukan bertahap; tahap pertama: daftar game.
 
+## v552 — Layanan per app & Pengecualian RAM
+
+- Saklar "Layanan Comatoze": 1x ketuk langsung berlaku; daftar game kini dibaca langsung dari berkasnya, dan data lama tidak ditimpa bila `status` terpotong.
+- Layanan mati → semua menu app tampil abu-abu & terkunci; layanan hidup → menu terbuka.
+- Otomatisasi pindah ke dalam halaman app (Profil & DND, Pengecualian RAM, Bawaan lanjutan).
+- Halaman baru Pembersih RAM + Pengecualian RAM (daftar aplikasi yang tidak pernah ditutup; perintah `ramwl`).
+- Belum diuji di perangkat.
+
 ## v551 — Revisi lanjutan
 
 - Shared element transition: kartu/baris yang diketuk melebar jadi halaman tujuan lalu menyusut saat kembali (View Transitions; bila WebView tak mendukung, langsung ganti halaman).
