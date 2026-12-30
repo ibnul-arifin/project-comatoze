@@ -2158,6 +2158,7 @@ gdiag(){ # diagnosa pemantau game (dipakai tombol Cek Pemantau di WebUI)
 }
 games(){ case $1 in
   list) pm list packages -3 | sed 's/package://' | grep -v '^android\.' | sort;;
+  sys) pm list packages -s 2>/dev/null | sed 's/package://' | grep -vE '^android$|^android\.|overlay|\.rro|\.cts|\.auto_generated|resources|\.config$|\.provider$|\.module\.|inputmethod|\.ext\.' | sort;;
   detect) games_catalog > $DIR/c.gcat; touch $DIR/games.txt; pm list packages -3 | sed 's/package://' | grep -Fx -f $DIR/c.gcat | grep -Fxv -f $DIR/games.txt;;
   add) case "$2" in ''|*[!A-Za-z0-9._]*) echo "ERR|paket tidak valid"; return;; esac
     if [ -x $RS ]; then $RS gamelist add "$2"   # Rust: tulis atomik + rapikan berkas tanpa newline akhir
@@ -3273,6 +3274,43 @@ pstatus(){ # ringkas & cepat: hanya yang dipakai panel (status penuh butuh beber
   _ml=; for _m in $DIR/macro/*.inf; do [ -f "$_m" ] || continue; _n=${_m##*/}; _n=${_n%.inf}; _i=; read -r _i < "$_m" 2>/dev/null; case $_i in *\|*) _ml="$_ml${_ml:+,}$_n:${_i%%|*}:${_i#*|}";; esac; done
   echo "MACROS|$_ml"
 }
+gpuv2_opps(){ # idx:Hz,idx:Hz,... dari tabel OPP gpufreqv2 (MediaTek baru, tanpa devfreq)
+  for _gf in /proc/gpufreqv2/gpu_working_opp_table /proc/gpufreqv2/gpu_signed_opp_table; do
+    [ -r $_gf ] || continue
+    _o=$(awk '{ if (match($0,/\[ *[0-9]+\]/)) { i=substr($0,RSTART+1,RLENGTH-2)+0; if (match($0,/freq[a-z]*[ :=]+[0-9]+/)) { t=substr($0,RSTART,RLENGTH); gsub(/[^0-9]/,"",t); f=t+0; if (f<10000000) f=f*1000; printf "%d:%d ",i,f } } }' $_gf 2>/dev/null)
+    [ -n "$_o" ] && { echo $_o | tr ' ' ','; return 0; }
+  done
+  return 1
+}
+gpuv2_fix(){ [ -f /proc/gpufreqv2/fix_target_opp_index ] && echo "$1" > /proc/gpufreqv2/fix_target_opp_index; markcustom gpu_fix "gpuv2_fix $1"; }
+cpugpu_lines(){ # baris CPU|GPU|GPUP|GPUV2|DIAG; dipakai status dan perintah cpugpu
+  for p in $CPU/policy*; do
+    [ -d $p ] || continue
+    imin=$(rd $p/cpuinfo_min_freq); imax=$(rd $p/cpuinfo_max_freq)
+    fr=$(rd $p/scaling_available_frequencies); [ -z "$fr" ] && fr="$imin $imax"
+    echo "CPU|$(basename $p)|$(rd $p/scaling_governor)|$(rd $p/scaling_min_freq)|$(rd $p/scaling_max_freq)|$(rd $p/scaling_cur_freq)|$(rd $p/scaling_available_governors)|$fr|$(rd $p/related_cpus)"
+  done
+  if [ -z "$GPU" ] && [ -f $GP/gpufreq_opp_freq ]; then
+    echo "GPUP|$(gp_freqs | tr '\n' ' ')"
+  fi
+  if [ -n "$GPU" ]; then
+    gmn=$(rd $GPU/min_freq); gmx=$(rd $GPU/max_freq); gc=$(rd $GPU/cur_freq)
+    if [ -r /sys/class/kgsl/kgsl-3d0/gpuclk ]; then k=$(rd /sys/class/kgsl/kgsl-3d0/gpuclk); case $k in ''|0|*[!0-9]*) ;; *) gc=$k;; esac; fi
+    isnum(){ case $1 in ''|*[!0-9]*) return 1;; esac; }
+    gl=$(gpu_live); glv=${gl%%|*}; gls=${gl#*|}
+    if isnum "$glv" && [ "$gls" != devfreq ]; then gc=$glv   # clock nyata dari sumber andal, tidak dijepit ke min/max devfreq (yang bisa basi)
+    elif isnum "$gc" && isnum "$gmn" && isnum "$gmx"; then
+      [ "$gc" -lt "$gmn" ] && gc=$gmn
+      [ "$gc" -gt "$gmx" ] && gc=$gmx
+    fi
+    echo "GPU|$GPU|$(rd $GPU/governor)|$gmn|$gmx|$gc|$(rd $GPU/available_governors)|$(rd $GPU/available_frequencies)|"
+  fi
+
+  if [ -z "$GPU" ] && [ ! -f $GP/gpufreq_opp_freq ]; then
+    _o=$(gpuv2_opps) && echo "GPUV2|$(gpu_live | cut -d'|' -f1)|$(rd /proc/gpufreqv2/fix_target_opp_index)|$_o"
+  fi
+  echo "DIAG|$(ls -d $CPU/policy* 2>/dev/null | wc -l)|${GPU:--}|$(ls /proc/gpufreqv2 /proc/gpufreq 2>/dev/null | wc -l)|$(ls /sys/class/devfreq 2>/dev/null | tr '\n' ',')"
+}
 status(){
   SC=1
   echo "MODE|$(getcfg MODE)"
@@ -3330,27 +3368,7 @@ status(){
   echo "REND|$(getcfg RENDERER)"
   for f in $FEATS; do echo "FEAT|$f|$(fstate $f)"; done
   echo "FPSGOSUP|$(fpsgo_supported)"
-  for p in $CPU/policy*; do
-    [ -d $p ] || continue
-    imin=$(rd $p/cpuinfo_min_freq); imax=$(rd $p/cpuinfo_max_freq)
-    fr=$(rd $p/scaling_available_frequencies); [ -z "$fr" ] && fr="$imin $imax"
-    echo "CPU|$(basename $p)|$(rd $p/scaling_governor)|$(rd $p/scaling_min_freq)|$(rd $p/scaling_max_freq)|$(rd $p/scaling_cur_freq)|$(rd $p/scaling_available_governors)|$fr|$(rd $p/related_cpus)"
-  done
-  if [ -z "$GPU" ] && [ -f $GP/gpufreq_opp_freq ]; then
-    echo "GPUP|$(gp_freqs | tr '\n' ' ')"
-  fi
-  if [ -n "$GPU" ]; then
-    gmn=$(rd $GPU/min_freq); gmx=$(rd $GPU/max_freq); gc=$(rd $GPU/cur_freq)
-    if [ -r /sys/class/kgsl/kgsl-3d0/gpuclk ]; then k=$(rd /sys/class/kgsl/kgsl-3d0/gpuclk); case $k in ''|0|*[!0-9]*) ;; *) gc=$k;; esac; fi
-    isnum(){ case $1 in ''|*[!0-9]*) return 1;; esac; }
-    gl=$(gpu_live); glv=${gl%%|*}; gls=${gl#*|}
-    if isnum "$glv" && [ "$gls" != devfreq ]; then gc=$glv   # clock nyata dari sumber andal, tidak dijepit ke min/max devfreq (yang bisa basi)
-    elif isnum "$gc" && isnum "$gmn" && isnum "$gmx"; then
-      [ "$gc" -lt "$gmn" ] && gc=$gmn
-      [ "$gc" -gt "$gmx" ] && gc=$gmx
-    fi
-    echo "GPU|$GPU|$(rd $GPU/governor)|$gmn|$gmx|$gc|$(rd $GPU/available_governors)|$(rd $GPU/available_frequencies)|"
-  fi
+  cpugpu_lines
 }
 
 boot(){
@@ -3431,6 +3449,8 @@ case "$1" in
   gpu_gov) gpu_gov $2;;
   gpu_freq) gpu_freq $2 $3;;
   status) status;;
+  cpugpu) cpugpu_lines;;
+  gpuv2_fix) gpuv2_fix $2;;
   pstatus) renice -n 10 -p $$ >/dev/null 2>&1; pstatus;;
   cut) setcfg CUT $2;;
   games) games $2 $3;;

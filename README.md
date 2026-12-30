@@ -96,6 +96,16 @@ bila berkas tidak ada/basi, aplikasi otomatis memakai jalur lama (proses `su` + 
 - Saklar mati tidak lagi hitam (manager dan panel). Notifikasi mode: ringkas hanya judul+teks; pilihan mode (teks saja, tanpa latar) muncul setelah diperbesar. Navigasi manager: lingkaran berwarna di balik tiap ikon, latar blur tetap.
 - Migrasi skrip → Rust dilakukan bertahap; tahap pertama: daftar game.
 
+## v550 — Penyesuaian dari revisi manual
+
+- Thermal digabung jadi satu halaman: Mati / Hanya saat game / Selalu mati.
+- Game Space dipaksa tema gelap saat dibuka (teks sebelumnya tak terbaca di tema terang) dan dipulihkan saat ditutup.
+- CPU & GPU: perintah `cpugpu` baca ulang, dukungan GPU `gpufreqv2` (slider OPP), teks diagnosis bila GPU tak terbaca, tombol "Baca ulang".
+- Beranda dirapikan: kartu "Atur performa" dan "Pengaturan & tema" dihapus; Hemat Daya, Otomatisasi, Spoof Perangkat pindah ke tab Penyesuaian.
+- Tab Aplikasi: semua app terpasang terbaca otomatis (opsi app sistem); ketuk app untuk saklar "Layanan Comatoze" dan fitur per app.
+- Ikon menu terisi; navbar bawah kapsul melayang (tab aktif melebar, lainnya bulat) dan tidak lagi keluar layar.
+- Belum diuji di perangkat: parsing OPP gpufreqv2, daftar app sistem, bentuk beberapa ikon.
+
 ## v549 — Beranda manager ditata ulang
 - Tata letak Beranda: banner 20:9 dengan pil status + PID dan pil Launch Game Space; kartu "game berjalan" (muncul saat main); dua tile (Profil aktif, Akses root); kartu Info perangkat yang bisa dibuka (SELinux, fingerprint, ABI dibaca saat dibuka); dua kartu pintasan. Landscape: banner di kiri, tile & kartu di kanan.
 - Perpustakaan game, hero game, dan Hemat Daya tetap ada, dipindah ke bawah kartu pintasan.
