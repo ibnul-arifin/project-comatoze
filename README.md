@@ -96,6 +96,15 @@ bila berkas tidak ada/basi, aplikasi otomatis memakai jalur lama (proses `su` + 
 - Saklar mati tidak lagi hitam (manager dan panel). Notifikasi mode: ringkas hanya judul+teks; pilihan mode (teks saja, tanpa latar) muncul setelah diperbesar. Navigasi manager: lingkaran berwarna di balik tiap ikon, latar blur tetap.
 - Migrasi skrip → Rust dilakukan bertahap; tahap pertama: daftar game.
 
+## v551 — Revisi lanjutan
+
+- Shared element transition: kartu/baris yang diketuk melebar jadi halaman tujuan lalu menyusut saat kembali (View Transitions; bila WebView tak mendukung, langsung ganti halaman).
+- Halaman per-app: satu daftar bergrup (Performa, Render, Fitur, Engine, Tune kernel, Perangkat) dengan pil Aktif/Mati/Global yang membuka pilihan; saklar "Layanan Comatoze" di atas.
+- Tab Penyesuaian: saklar fitur sistem langsung, daftar menu masuk, lalu tile halaman besar.
+- Daftar game: tampil seketika saat ditambah, sinkron otomatis manager ↔ Game Space (tiap 6 dtk dan saat layar kembali), pesan error jelas bila gagal menulis berkas.
+- Info perangkat dibaca langsung dari HP (tidak lagi kosong bila baris DEV dari status tak terbaca).
+- Belum diuji di perangkat.
+
 ## v550 — Penyesuaian dari revisi manual
 
 - Thermal digabung jadi satu halaman: Mati / Hanya saat game / Selalu mati.
