@@ -34,11 +34,20 @@
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout"
             android:windowSoftInputMode="adjustResize">
+        </activity>
+
+        <!-- ikon peluncur dipisah sebagai alias supaya bisa disembunyikan/ditampilkan dari onboarding & pengaturan -->
+        <activity-alias
+            android:name=".Launcher"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:enabled="true"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

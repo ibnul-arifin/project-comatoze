@@ -536,11 +536,32 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String insets() { return insetsCss(); }
 
+        /** Tampilkan/sembunyikan ikon peluncur APK ini (alias Launcher) tanpa menutup aplikasi. Hanya untuk paket sendiri. */
+        @JavascriptInterface
+        public boolean setLauncher(boolean on) {
+            try {
+                getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(MainActivity.this, "com.comatoze.Launcher"),
+                    on ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP);
+                return true;
+            } catch (Throwable t) { return false; }
+        }
+
+        /** Apakah ikon peluncur APK ini sedang tampil? */
+        @JavascriptInterface
+        public boolean launcherOn() {
+            try {
+                int st = getPackageManager().getComponentEnabledSetting(new android.content.ComponentName(MainActivity.this, "com.comatoze.Launcher"));
+                return st != android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            } catch (Throwable t) { return true; }
+        }
+
         /** Manager: buka APK Comatoze Space (bila terpasang), sambil mengirim bahasa/tema/aksen. false = belum terpasang. */
         @JavascriptInterface
         public boolean openSpace(String lang, String th, String acc) {
             try {
-                Intent i = getPackageManager().getLaunchIntentForPackage("com.comatoze.space");
+                Intent i = new Intent().setClassName("com.comatoze.space", "com.comatoze.MainActivity");   // eksplisit: tetap jalan walau ikon peluncur Space disembunyikan
+                if (i.resolveActivity(getPackageManager()) == null) i = getPackageManager().getLaunchIntentForPackage("com.comatoze.space");
                 if (i == null) return false;
                 i.putExtra("lang", lang).putExtra("th", th).putExtra("acc", acc);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);

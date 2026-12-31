@@ -2159,6 +2159,7 @@ gdiag(){ # diagnosa pemantau game (dipakai tombol Cek Pemantau di WebUI)
 games(){ case $1 in
   list) pm list packages -3 | sed 's/package://' | grep -v '^android\.' | sort;;
   sys) pm list packages -s 2>/dev/null | sed 's/package://' | grep -vE '^android$|^android\.|overlay|\.rro|\.cts|\.auto_generated|resources|\.config$|\.provider$|\.module\.|inputmethod|\.ext\.' | sort;;
+  rec) games_catalog > $DIR/c.gcat; pm list packages -3 | sed 's/package://' | grep -Fx -f $DIR/c.gcat;;   # game katalog yang terpasang (termasuk yang sudah ditambah)
   detect) games_catalog > $DIR/c.gcat; touch $DIR/games.txt; pm list packages -3 | sed 's/package://' | grep -Fx -f $DIR/c.gcat | grep -Fxv -f $DIR/games.txt;;
   add) case "$2" in ''|*[!A-Za-z0-9._]*) echo "ERR|paket tidak valid"; return;; esac
     if [ -x $RS ]; then $RS gamelist add "$2"   # Rust: tulis atomik + rapikan berkas tanpa newline akhir

@@ -96,6 +96,26 @@ bila berkas tidak ada/basi, aplikasi otomatis memakai jalur lama (proses `su` + 
 - Saklar mati tidak lagi hitam (manager dan panel). Notifikasi mode: ringkas hanya judul+teks; pilihan mode (teks saja, tanpa latar) muncul setelah diperbesar. Navigasi manager: lingkaran berwarna di balik tiap ikon, latar blur tetap.
 - Migrasi skrip → Rust dilakukan bertahap; tahap pertama: daftar game.
 
+## Daftar aplikasi & Pengaturan aplikasi (v554)
+Dua layar ditata ulang: **Daftar aplikasi** dan **Pengaturan aplikasi** (per game).
+- Daftar: header avatar + ikon cari & filter (tanpa chip), kartu rapat berujung membulat; chip `Aktif` (hijau) / `Nonaktif` (merah) / `Direkomendasikan`.
+  `Direkomendasikan` kini juga tampil di game yang sudah aktif (perintah baru `ultrapower games rec` = game katalog yang terpasang).
+  Filter (lembar bawah): status Semua/Aktif/Nonaktif/Direkomendasikan + Jenis (pengguna saja / termasuk app sistem).
+- Pengaturan aplikasi: judul "Pengaturan aplikasi", tombol buka aplikasi & info (buka info Android, hentikan paksa), ikon besar, versi + chip `Pakai global`/`Pengaturan khusus`,
+  kartu Layanan, catatan yang bisa ditutup, lalu bagian Performa / Pengaturan tambahan / Tampilan dan rendering / Pengaturan resolusi / Engine & Input / Otomatisasi / Tune kernel / Perangkat.
+  Tiap baris berisi chip nilai (`Default`, `Aktif`, `Mati`, dll.) dan panah; ketuk membuka lembar bawah pilihan.
+- Baru: **Mode Performa Ringan** (Default / Aktif = mode `plite`, atap clock ±80% / Mati = clock maksimal), tombol **Setel ulang ke Default** per aplikasi.
+- Belum diuji di HP: semuanya hanya dicek lewat browser tiruan; tombol versi memakai `dumpsys package`, info/hentikan paksa memakai `am`.
+
+## v553 — Onboarding pertama kali
+
+- Splash lama dihapus; diganti 4 halaman pengenalan: Selamat datang → Pemeriksaan perangkat (root, modul, layanan, pilih tema & bahasa) → Pengaturan dasar → Siap.
+- Pengaturan dasar benar-benar diterapkan saat "Mulai": ikon peluncur manager / Space (alias `Launcher`, bisa disembunyikan tanpa menutup app), notifikasi Toast (pil Menerapkan/Diterapkan), dan mode otomatis (Profil Otomatis Game).
+- Pengaturan → "Peluncur & notifikasi" berisi sakelar yang sama + "Ulangi pengenalan".
+- Tombol Launch Space tetap jalan walau ikon Space disembunyikan (dibuka lewat komponen eksplisit).
+- Halaman "Animasi Loading" dan kodenya dihapus karena splash sudah tidak ada.
+- Belum diuji di perangkat (terutama sembunyi/tampil ikon lewat `pm`, dan build APK dengan manifest baru).
+
 ## v552 — Layanan per app & Pengecualian RAM
 
 - Saklar "Layanan Comatoze": 1x ketuk langsung berlaku; daftar game kini dibaca langsung dari berkasnya, dan data lama tidak ditimpa bila `status` terpotong.
