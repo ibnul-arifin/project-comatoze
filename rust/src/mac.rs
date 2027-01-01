@@ -421,7 +421,7 @@ fn ipath(n: &str) -> String {
 }
 fn names() -> Vec<String> {
     let mut v: Vec<String> = fs::read_dir(mdir())
-        .map(|d| d.filter_map(|e| e.ok()).filter_map(|e| e.file_name().into_string().ok()).filter_map(|f| f.strip_suffix(".mac").map(|s| s.to_string())).filter(|s| name_ok(s)).collect())
+        .map(|d| d.filter_map(|e| e.ok()).filter_map(|e| e.file_name().into_string().ok()).filter_map(|f| f.strip_suffix(".mac").map(|s| s.to_string())).filter(|s| name_ok(s) && !s.starts_with("zz_")).collect())
         .unwrap_or_default();
     v.sort();
     v
@@ -903,6 +903,67 @@ fn cmd_play(a: &[&str]) {
     }
 }
 
+/// Rentang sumbu ABS (min, max) lewat EVIOCGABS.
+fn abs_range(f: &File, code: u16) -> Option<(i32, i32)> {
+    let mut a = [0i32; 6];
+    let req: c_ulong = 0x8018_4500 | (0x40 + code as c_ulong);
+    let r = unsafe { ioctl(f.as_raw_fd(), req, a.as_mut_ptr()) };
+    if r < 0 || a[2] <= a[1] {
+        None
+    } else {
+        Some((a[1], a[2]))
+    }
+}
+
+/// Permil layar (0-1000) -> nilai mentah sumbu.
+pub fn scale_pm(pm: i32, lo: i32, hi: i32) -> i32 {
+    lo + ((pm.clamp(0, 1000) as i64) * (hi - lo) as i64 / 1000) as i32
+}
+
+/// Satu ketukan di (x,y) mentah: jari turun di t=0, naik setelah `hold_ms`.
+pub fn tap_events(x: i32, y: i32, hold_ms: u32) -> Vec<Ev> {
+    let up = hold_ms.clamp(10, 2000) * 1000;
+    vec![
+        Ev { t: 0, ty: EV_ABS, code: ABS_MT_TRACKING_ID, val: 0x4f1 },
+        Ev { t: 0, ty: EV_ABS, code: 0x35, val: x },
+        Ev { t: 0, ty: EV_ABS, code: 0x36, val: y },
+        Ev { t: 0, ty: EV_KEY, code: BTN_TOUCH, val: 1 },
+        Ev { t: 0, ty: EV_SYN, code: SYN_REPORT, val: 0 },
+        Ev { t: up, ty: EV_ABS, code: ABS_MT_TRACKING_ID, val: -1 },
+        Ev { t: up, ty: EV_KEY, code: BTN_TOUCH, val: 0 },
+        Ev { t: up, ty: EV_SYN, code: SYN_REPORT, val: 0 },
+    ]
+}
+
+/// tapgen <x_permil> <y_permil> <tahan_ms>: buat macro sementara `zz_tap` (satu ketukan) untuk diputar berulang sebagai auto-tap.
+fn cmd_tapgen(a: &[&str]) {
+    let n = |i: usize, d: i32| a.get(i).and_then(|v| v.parse::<i32>().ok()).unwrap_or(d);
+    let (xp, yp, hold) = (n(0, 500), n(1, 500), n(2, 40));
+    let devs = read_devices();
+    let node = match touch_node(&devs) {
+        Some((nd, _)) => nd,
+        None => {
+            println!("ERR|layar sentuh tidak ditemukan");
+            return;
+        }
+    };
+    let f = match File::open(format!("{}/{}", input_dir(), node)) {
+        Ok(f) => f,
+        Err(_) => {
+            println!("ERR|gagal membuka layar sentuh");
+            return;
+        }
+    };
+    let (xl, xh) = abs_range(&f, 0x35).unwrap_or((0, 1079));
+    let (yl, yh) = abs_range(&f, 0x36).unwrap_or((0, 2399));
+    let evs = tap_events(scale_pm(xp, xl, xh), scale_pm(yp, yl, yh), hold.max(10) as u32);
+    if save("zz_tap", &evs) {
+        println!("OK");
+    } else {
+        println!("ERR|gagal menyimpan");
+    }
+}
+
 fn cmd_list() {
     for n in names() {
         let h = fs::File::open(mpath(&n)).ok().and_then(|mut f| {
@@ -932,6 +993,7 @@ pub fn cli(a: &[&str]) {
         }
         "play" => cmd_play(&a[1..]),
         "list" => cmd_list(),
+        "tapgen" => cmd_tapgen(&a[1..]),
         "del" => {
             let n = a.get(1).copied().unwrap_or("");
             if name_ok(n) && exists(&mpath(n)) {
@@ -969,6 +1031,22 @@ I: Bus=0019 Vendor=0000 Product=0000 Version=0000\nN: Name=\"fingerprint\"\nH: H
         for e in [(EV_ABS, 0x39u16, -1), (EV_KEY, BTN_TOUCH, 0), (EV_SYN, 0, 0)] {
             r.feed(raw(t0 + 80_000, e.0, e.1, e.2), wall + 80_000);
         }
+    }
+
+    #[test]
+    fn tapgen_events() {
+        assert_eq!(scale_pm(500, 0, 1079), 539);
+        assert_eq!(scale_pm(2000, 10, 110), 110);
+        assert_eq!(scale_pm(-5, 10, 110), 10);
+        let e = tap_events(100, 200, 40);
+        assert_eq!(e.len(), 8);
+        assert_eq!(e[5].val, -1);
+        assert_eq!(e[5].t, 40_000);
+        let mut tr = Track::with_cur(0);
+        for x in &e {
+            tr.feed(x.ty, x.code, x.val);
+        }
+        assert!(tr.lift_events().is_empty(), "ketukan harus selesai dengan jari terangkat");
     }
 
     #[test]

@@ -1808,6 +1808,12 @@ W.LANG=()=>lang;
 
             <!-- ================= TAB: MACRO ================= -->
             <div id="panelTabMacro" class="gs-tab-panel hidden space-y-2">
+                <div id="macSub" class="xv-chips" style="grid-template-columns:repeat(3,1fr);">
+                    <button type="button" class="xv-chip on" data-v="rec">Rekam ulang</button>
+                    <button type="button" class="xv-chip" data-v="tap">Sentuhan berulang</button>
+                    <button type="button" class="xv-chip" data-v="pad">Tombol mengambang</button>
+                </div>
+                <div id="macRec" class="space-y-2">
                 <div class="gs-surface-block space-y-2">
                     <button id="macGo" type="button" class="xv-go">Mulai rekam</button>
                     <div class="xv-note" id="macInfo" style="margin-top:0;text-align:center;">Panel menutup, lalu gerakan sentuhmu direkam</div>
@@ -1842,6 +1848,55 @@ W.LANG=()=>lang;
                     <div id="macList"></div>
                     <div class="xv-note" id="macEmpty">Belum ada rekaman. Tekan Mulai rekam, mainkan gerakannya, lalu hentikan.</div>
                     <div class="xv-note">Putar ulang paling pas bila layar dalam arah yang sama saat merekam (portrait atau landscape). Berhenti: ketuk chip ■ di layar atau tombol Volume Bawah.</div>
+                </div>
+                </div>
+                <div id="macTap" class="space-y-2 hidden">
+                    <div class="gs-surface-block">
+                        <div class="xv-sec"><span>Titik ketukan</span><b id="tapPos">50% · 50%</b></div>
+                        <div id="tapPrev" style="position:relative;width:100%;aspect-ratio:2/1;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);touch-action:none;overflow:hidden;">
+                            <i id="tapDot" style="position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid var(--md-primary,#a6b7ff);left:50%;top:50%;pointer-events:none;"></i>
+                        </div>
+                        <div class="xv-note">Sentuh kotak di atas untuk memilih titik. Cincin yang sama muncul di layar game saat tombol T aktif. Arah layar harus sama dengan saat game dimainkan.</div>
+                    </div>
+                    <div class="gs-surface-block">
+                        <div class="xv-sec"><span>Kecepatan</span><b id="tapCpsLbl">10 ketukan/dtk</b></div>
+                        <div id="tapCps" class="xv-chips" style="grid-template-columns:repeat(5,1fr);">
+                            <button type="button" class="xv-chip" data-v="3">3</button><button type="button" class="xv-chip" data-v="5">5</button><button type="button" class="xv-chip" data-v="10">10</button><button type="button" class="xv-chip" data-v="20">20</button><button type="button" class="xv-chip" data-v="30">30</button>
+                        </div>
+                    </div>
+                    <div class="gs-surface-block">
+                        <div class="xv-sec"><span>Lama sentuhan</span><b id="tapHoldLbl">30 ms</b></div>
+                        <div id="tapHold" class="xv-chips" style="grid-template-columns:repeat(4,1fr);">
+                            <button type="button" class="xv-chip" data-v="20">20</button><button type="button" class="xv-chip" data-v="30">30</button><button type="button" class="xv-chip" data-v="80">80</button><button type="button" class="xv-chip" data-v="150">150</button>
+                        </div>
+                    </div>
+                    <div class="gs-surface-block">
+                        <div class="xv-sec"><span>Cara memicu</span><b id="tapModeLbl">Tahan</b></div>
+                        <div id="tapMode" class="xv-chips" style="grid-template-columns:repeat(2,1fr);">
+                            <button type="button" class="xv-chip" data-v="0">Tahan tombol T<small>Mengetuk selama ditahan</small></button>
+                            <button type="button" class="xv-chip" data-v="1">Ketuk tombol T<small>Ketuk lagi untuk berhenti</small></button>
+                        </div>
+                    </div>
+                    <div class="gs-surface-block space-y-2">
+                        <button id="tapShow" type="button" class="xv-go">Tampilkan tombol T</button>
+                        <button id="tapTest" type="button" class="xv-go">Tes sentuhan berulang</button>
+                    </div>
+                </div>
+                <div id="macPad" class="space-y-2 hidden">
+                    <div class="gs-surface-block">
+                        <div class="xv-sec"><span>Tombol di layar</span><b></b></div>
+                        <div id="padOn" class="xv-chips" style="grid-template-columns:repeat(3,1fr);">
+                            <button type="button" class="xv-chip" data-k="r">R<small>Rekam / stop</small></button>
+                            <button type="button" class="xv-chip" data-k="p">P<small>Putar / stop</small></button>
+                            <button type="button" class="xv-chip" data-k="t">T<small>Sentuhan berulang</small></button>
+                        </div>
+                        <div class="xv-note">Tombol bisa digeser ke mana saja dan posisinya diingat. Hanya tampil saat kamu berada di dalam game.</div>
+                    </div>
+                    <div class="gs-surface-block">
+                        <div class="xv-sec"><span>Tombol P memutar</span><b id="padMacLbl">-</b></div>
+                        <div id="padMacList"></div>
+                        <div class="xv-note">Ketuk nama rekaman untuk memilih. Kecepatan, ulangan, dan jeda mengikuti setelan di tab Rekam ulang.</div>
+                    </div>
                 </div>
             </div>
 
@@ -2377,6 +2432,7 @@ W.LANG=()=>lang;
                     if (q.length >= 3 && /^[A-Za-z0-9_-]{1,24}$/.test(q[0])) out.push({ n: q[0], d: +q[1] || 0, e: +q[2] || 0 });
                 });
                 MAC.list = out;
+                try { padPaint(); } catch (_) { }
                 if (MAC.arm && !out.some((m) => m.n === MAC.arm)) MAC.arm = '';
                 macPaint();
             }
@@ -2415,6 +2471,53 @@ W.LANG=()=>lang;
                     if (MAC.arm === m.n) dl.textContent = 'Yakin?'; else dl.innerHTML = TRASH;
                     row.appendChild(nm); row.appendChild(pl); row.appendChild(dl); box.appendChild(row);
                 });
+            }
+            /* ===== Sentuhan berulang & tombol mengambang ===== */
+            const PADC = { r: 0, p: 0, t: 0, x: 500, y: 500, cps: 10, hold: 30, mode: 0, mac: '' };
+            function padPaint() {
+                const chip = (id, v) => document.querySelectorAll('#' + id + ' .xv-chip').forEach((b) => b.classList.toggle('on', +b.dataset.v === v));
+                chip('tapCps', PADC.cps); chip('tapHold', PADC.hold); chip('tapMode', PADC.mode);
+                setText('tapCpsLbl', PADC.cps + ' ketukan/dtk'); setText('tapHoldLbl', PADC.hold + ' ms'); setText('tapModeLbl', PADC.mode ? 'Ketuk' : 'Tahan');
+                setText('tapPos', Math.round(PADC.x / 10) + '% · ' + Math.round(PADC.y / 10) + '%');
+                const d = document.getElementById('tapDot'); if (d) { d.style.left = PADC.x / 10 + '%'; d.style.top = PADC.y / 10 + '%'; }
+                const ts = document.getElementById('tapShow'); if (ts) { ts.textContent = PADC.t ? 'Sembunyikan tombol T' : 'Tampilkan tombol T'; ts.classList.toggle('live', !!PADC.t); }
+                document.querySelectorAll('#padOn .xv-chip').forEach((b) => b.classList.toggle('on', !!PADC[b.dataset.k]));
+                const nm = PADC.mac || (MAC.list[0] && MAC.list[0].n) || '';
+                setText('padMacLbl', nm || 'belum ada');
+                const box = document.getElementById('padMacList'); if (!box) return;
+                const key = JSON.stringify([MAC.list.map((m) => m.n), nm]);
+                if (box.dataset.k === key) return; box.dataset.k = key; box.textContent = '';
+                MAC.list.forEach((m) => {
+                    const b = document.createElement('button'); b.type = 'button'; b.className = 'xv-chip' + (m.n === nm ? ' on' : ''); b.style.margin = '3px 4px 3px 0';
+                    b.textContent = m.n; b.dataset.pm = m.n; b.setAttribute('data-noi18n', '1'); box.appendChild(b);
+                });
+            }
+            function padSet(k, v) { try { SPB.padSet(k, v); } catch (_) { } }
+            function bindPad() {
+                try { Object.assign(PADC, JSON.parse(SPB.padGet())); } catch (_) { }
+                document.getElementById('macSub')?.addEventListener('click', (e) => {
+                    const b = e.target.closest('.xv-chip'); if (!b) return;
+                    document.querySelectorAll('#macSub .xv-chip').forEach((x) => x.classList.toggle('on', x === b));
+                    document.getElementById('macRec')?.classList.toggle('hidden', b.dataset.v !== 'rec');
+                    document.getElementById('macTap')?.classList.toggle('hidden', b.dataset.v !== 'tap');
+                    document.getElementById('macPad')?.classList.toggle('hidden', b.dataset.v !== 'pad');
+                    padPaint();
+                });
+                [['tapCps', 'cps', 'tap_cps'], ['tapHold', 'hold', 'tap_hold'], ['tapMode', 'mode', 'tap_mode']].forEach(([id, k, pk]) => {
+                    document.getElementById(id)?.addEventListener('click', (e) => { const b = e.target.closest('.xv-chip'); if (!b) return; PADC[k] = +b.dataset.v; padSet(pk, PADC[k]); padPaint(); });
+                });
+                const pv = document.getElementById('tapPrev');
+                const pick = (e) => { const r = pv.getBoundingClientRect(); PADC.x = Math.max(0, Math.min(1000, Math.round(1000 * (e.clientX - r.left) / r.width))); PADC.y = Math.max(0, Math.min(1000, Math.round(1000 * (e.clientY - r.top) / r.height))); padPaint(); };
+                let dn = false;
+                pv?.addEventListener('pointerdown', (e) => { dn = true; try { pv.setPointerCapture(e.pointerId); } catch (_) { } pick(e); });
+                pv?.addEventListener('pointermove', (e) => { if (dn) pick(e); });
+                const up = () => { if (!dn) return; dn = false; padSet('tap_x', PADC.x); padSet('tap_y', PADC.y); };
+                pv?.addEventListener('pointerup', up); pv?.addEventListener('pointercancel', up);
+                document.getElementById('tapShow')?.addEventListener('click', () => { PADC.t = PADC.t ? 0 : 1; padSet('pad_t', PADC.t); padPaint(); });
+                document.getElementById('tapTest')?.addEventListener('click', () => { if (!live) return; touch('mac', 3500); try { SPB.padTapTest(); } catch (_) { toast('Gagal memulai'); return; } closeP(); });
+                document.getElementById('padOn')?.addEventListener('click', (e) => { const b = e.target.closest('.xv-chip'); if (!b) return; const k = b.dataset.k; PADC[k] = PADC[k] ? 0 : 1; padSet('pad_' + k, PADC[k]); padPaint(); });
+                document.getElementById('padMacList')?.addEventListener('click', (e) => { const b = e.target.closest('[data-pm]'); if (!b) return; PADC.mac = b.dataset.pm; try { SPB.padMac(PADC.mac); } catch (_) { } padPaint(); });
+                padPaint();
             }
             function bindMac() {
                 try { const c = JSON.parse(SPB.macroCfgGet()); MAC.loops = c.loops | 0; MAC.speed = c.speed | 0 || 100; MAC.gap = c.gap | 0; } catch (_) { }
@@ -2457,6 +2560,7 @@ W.LANG=()=>lang;
                     }
                 });
                 macPaint();
+                bindPad();
             }
 
             /* ===== halaman baru: Rekam Layar / Warna Layar / Gagang Geser ===== */

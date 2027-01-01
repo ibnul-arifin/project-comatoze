@@ -96,6 +96,20 @@ bila berkas tidak ada/basi, aplikasi otomatis memakai jalur lama (proses `su` + 
 - Saklar mati tidak lagi hitam (manager dan panel). Notifikasi mode: ringkas hanya judul+teks; pilihan mode (teks saja, tanpa latar) muncul setelah diperbesar. Navigasi manager: lingkaran berwarna di balik tiap ikon, latar blur tetap.
 - Migrasi skrip → Rust dilakukan bertahap; tahap pertama: daftar game.
 
+## Revisi v557
+- Manager: Telemetri FPS hanya daftar aplikasi lalu hasil rekaman; pengaturan rekam (resolusi, bitrate, fps, saklar) ada di overlay Game Space.
+- Penyesuaian dipadatkan; fitur lama pindah ke Fitur Sistem; menu Daya/kontrol suhu ganda dihapus. Pengaturan dipecah jadi sub-halaman (Ikon & peluncur, Layanan & log, Sistem & perangkat).
+- Halaman Tema yang gagal tampil (`spvCard`) diperbaiki.
+- Navigasi bawah bersembunyi saat scroll turun dan muncul lagi saat scroll naik; halaman diberi ruang bawah ekstra.
+- Mulai game: satu perintah `gamelaunch` (Game Mode + tekstur + `am start`), pemanasan cache dijalankan sesudah game terbuka.
+- Gagang swipe: toleransi status kosong diperpanjang (~30 dtk) dan ada penjaga 4 dtk yang memasang ulang jendela yang terlepas.
+- Overlay > Macro: tiga sub-tab (Rekam ulang, Sentuhan berulang, Tombol mengambang). Tombol bulat R/P/T yang bisa digeser; T = sentuhan berulang (tahan atau ketuk, kecepatan dan lama sentuhan diatur, titik dipilih di kotak pratinjau). Backend: `ultrapowerd macro tapgen`.
+
+## Perbaikan v556
+- Layar pemeriksaan lama (gate) dihapus: manager langsung membuka onboarding. Root dicek di latar dan diulang saat aplikasi dibuka kembali.
+- Onboarding salah membaca modul (`test -x` pada perintah `sh ...`); sekarang memeriksa berkas modul langsung.
+- Ikon Comatoze Space di peluncur: perintah `pm`/`cmd package` dibaca hasilnya; pesan jelas bila Space belum terpasang atau gagal.
+
 ## Penyesuaian, Pengaturan, Sidepanel, Governor (v555)
 Semua layar utama ditata ulang dengan komponen sendiri (blok `v9` di `module/webroot/index.html`):
 - **Penyesuaian**: tile Sidepanel dan Telemetri FPS; Nonaktifkan Tweak, Mode Performa Ringan, Pengaturan FPSGO, Pramuat game, Jangan ganggu saat game, Pengaturan Governor, Preferensi, tile Refresh rate dan Renderer; pencarian dan tombol konfigurasi di header.

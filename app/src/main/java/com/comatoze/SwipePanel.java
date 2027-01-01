@@ -147,7 +147,8 @@ public final class SwipePanel {
                 // penanda game bisa berkedip sesaat: baru dianggap keluar game setelah 5 status berturut-turut kosong (~10 dtk)
                 // try/catch: exception di runnable thread utama = proses mati = gagang, chip & notifikasi ikut hilang
                 try {
-                    if (g) { outMiss = 0; inGame = true; } else if (++outMiss >= 5) inGame = false;
+                    if (g) { outMiss = 0; inGame = true; } else if (++outMiss >= 15) inGame = false;   // ~30 dtk tanpa penanda game baru dianggap keluar (status sesaat kosong tidak menyembunyikan gagang)
+                    startWatch();
                     FpsChip ch0 = chip; if (ch0 != null) ch0.setSt(lastSt);
                     if (g && pk.length() > 0) pkg = pk;
                     String[] sa = lastSt.split("\\|", -1);
@@ -165,10 +166,20 @@ public final class SwipePanel {
         final SwipePanel sp = get(c);
         sp.ui.post(new Runnable() { @Override public void run() { try { sp.destroyWarm(); sp.update(); } catch (Throwable ignored) { } } });
     }
+    /** Penjaga: tiap 4 dtk pastikan gagang/chip masih terpasang (sistem bisa melepas jendela overlay tanpa kabar). */
+    private boolean watchOn;
+    private final Runnable watchR = new Runnable() {
+        @Override public void run() {
+            try { update(); } catch (Throwable ignored) { }
+            ui.postDelayed(this, 4000);
+        }
+    };
+    private void startWatch() { if (watchOn) return; watchOn = true; ui.postDelayed(watchR, 4000); }
+
     public void refresh() { ui.post(new Runnable() { @Override public void run() { update(); } }); }
 
     public void shutdown() {
-        ui.post(new Runnable() { @Override public void run() { closePanel(); hideFw(); hideMacroChip(); hideEdge(); hideCross(); hideChip(); destroyWarm(); stopFast(); sh.close(); shMode.close(); } });
+        ui.post(new Runnable() { @Override public void run() { ui.removeCallbacks(watchR); watchOn = false; closePanel(); hideFw(); hideMacroChip(); hidePads(); hideEdge(); hideCross(); hideChip(); destroyWarm(); stopFast(); sh.close(); shMode.close(); } });
     }
 
     private boolean want() { return enabled(ctx) && canDraw(ctx) && inGame; }
@@ -183,11 +194,13 @@ public final class SwipePanel {
             updateCross();
             updateChip();
             updateMacroChip();
+            updatePads();
             syncFast();
         } else {
             closePanel();
             hideFw();
             hideMacroChip();
+            hidePads();
             fwRestoreLater();
             hideEdge();
             hideCross();
@@ -928,6 +941,201 @@ public final class SwipePanel {
                     int[] sc = screenSize();
                     int rw = Math.max(1, sc[0] - getWidth()), rh = Math.max(1, sc[1] - getHeight());
                     ctx.getSharedPreferences(PREF, 0).edit().putInt("mc_fx", Math.round(1000f * lp.x / rw)).putInt("mc_fy", Math.round(1000f * lp.y / rh)).apply();
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    // ---------------------------------------------------------------- tombol mengambang makro: R = rekam, P = putar, T = sentuhan berulang
+    private PadView padR, padP, padT;
+    private TargetMark tmark;
+    private int padInt(String k, int d) { return ctx.getSharedPreferences(PREF, 0).getInt(k, d); }
+
+    private void updatePads() {
+        boolean w = want();
+        padR = syncPad(padR, w && padInt("pad_r", 0) == 1, 'R', 0);
+        padP = syncPad(padP, w && padInt("pad_p", 0) == 1, 'P', 1);
+        padT = syncPad(padT, w && padInt("pad_t", 0) == 1, 'T', 2);
+        boolean showT = w && padInt("pad_t", 0) == 1;
+        if (!showT) { if (tmark != null) { try { wm().removeView(tmark); } catch (Throwable ignored) { } tmark = null; } return; }
+        try {
+            int[] sc = screenSize();
+            int sz = dp(30);
+            int x = Math.round(sc[0] * padInt("tap_x", 500) / 1000f) - sz / 2, y = Math.round(sc[1] * padInt("tap_y", 500) / 1000f) - sz / 2;
+            if (tmark != null && tmark.seen && !tmark.isAttachedToWindow()) { try { wm().removeViewImmediate(tmark); } catch (Throwable ignored) { } tmark = null; }
+            WindowManager.LayoutParams lp;
+            if (tmark == null) {
+                tmark = new TargetMark(ctx);
+                lp = new WindowManager.LayoutParams(sz, sz, overlayType(),
+                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                        PixelFormat.TRANSLUCENT);
+                lp.gravity = Gravity.TOP | Gravity.START;
+                lp.x = x; lp.y = y;
+                wm().addView(tmark, lp);
+            } else {
+                lp = (WindowManager.LayoutParams) tmark.getLayoutParams();
+                if (lp != null && (lp.x != x || lp.y != y)) { lp.x = x; lp.y = y; wm().updateViewLayout(tmark, lp); }
+            }
+        } catch (Throwable t) { tmark = null; }
+    }
+
+    private void hidePads() {
+        padR = syncPad(padR, false, 'R', 0);
+        padP = syncPad(padP, false, 'P', 1);
+        padT = syncPad(padT, false, 'T', 2);
+        if (tmark != null) { try { wm().removeView(tmark); } catch (Throwable ignored) { } tmark = null; }
+    }
+
+    private PadView syncPad(PadView v, boolean show, char id, int slot) {
+        if (!show) {
+            if (v != null) { try { wm().removeView(v); } catch (Throwable ignored) { } }
+            return null;
+        }
+        try {
+            if (v != null && v.seen && !v.isAttachedToWindow()) { try { wm().removeViewImmediate(v); } catch (Throwable ignored) { } v = null; }
+            if (v != null) { v.invalidate(); return v; }
+            PadView nv = new PadView(ctx, id, slot);
+            int sz = dp(48);
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(sz, sz, overlayType(),
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT);
+            lp.gravity = Gravity.TOP | Gravity.START;
+            nv.place(lp);
+            wm().addView(nv, lp);
+            return nv;
+        } catch (Throwable t) { return null; }
+    }
+
+    private String padMacroName() {
+        String n = ctx.getSharedPreferences(PREF, 0).getString("pad_mac", "");
+        if (n != null && n.matches("[A-Za-z0-9_-]{1,24}")) return n;
+        for (String l : statusCache.split("\n")) {
+            if (!l.startsWith("MACROS|")) continue;
+            String[] m = l.substring(7).split(",");
+            if (m.length > 0 && m[0].length() > 0) return m[0].split(":")[0];
+        }
+        return "";
+    }
+
+    /** Titik sasaran (permil layar arah sekarang) -> permil layar alami panel sentuh, sesuai rotasi. */
+    private int[] naturalPm(int xp, int yp) {
+        switch (wm().getDefaultDisplay().getRotation()) {
+            case android.view.Surface.ROTATION_90: return new int[]{yp, 1000 - xp};
+            case android.view.Surface.ROTATION_180: return new int[]{1000 - xp, 1000 - yp};
+            case android.view.Surface.ROTATION_270: return new int[]{1000 - yp, xp};
+            default: return new int[]{xp, yp};
+        }
+    }
+
+    private void tapStart() {
+        if (!"0".equals(macroSt)) return;
+        SharedPreferences sp = ctx.getSharedPreferences(PREF, 0);
+        int cps = Math.max(1, Math.min(40, sp.getInt("tap_cps", 10)));
+        int hold = Math.max(10, Math.min(500, sp.getInt("tap_hold", 30)));
+        int[] n = naturalPm(sp.getInt("tap_x", 500), sp.getInt("tap_y", 500));
+        int gap = Math.max(0, 1000 / cps - hold);
+        macroLock(false, "p:" + System.currentTimeMillis() / 1000 + ":1:0");
+        sh.send(Root.RS + " macro tapgen " + n[0] + " " + n[1] + " " + hold + " </dev/null >/dev/null 2>&1; "
+                + Root.RS + " macro play zz_tap 100 0 " + gap + " 0 </dev/null >/dev/null 2>&1");
+    }
+
+    private void padClick(char id) {
+        boolean idle = "0".equals(macroSt);
+        if (id == 'R') { if (idle) macroRecNow(); else macroStopNow(); }
+        else if (id == 'P') {
+            if (!idle) { macroStopNow(); return; }
+            String n = padMacroName();
+            if (n.length() == 0) { fwToast("Belum ada rekaman macro", "No macro recorded yet"); return; }
+            SharedPreferences sp = ctx.getSharedPreferences(PREF, 0);
+            macroPlayNow(n, sp.getInt("mc_speed", 100), sp.getInt("mc_loops", 1), sp.getInt("mc_gap", 300));
+        } else if (id == 'T') { if (idle) tapStart(); else macroStopNow(); }
+    }
+
+    /** Titik sasaran auto-tap: cincin kecil, tidak menerima sentuhan (sentuhan tembus ke game). */
+    private final class TargetMark extends View {
+        boolean seen;
+        private final Paint pt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        TargetMark(Context c) { super(c); }
+        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); seen = true; }
+        @Override protected void onDraw(Canvas c) {
+            float u = ctx.getResources().getDisplayMetrics().density, w = getWidth() / 2f;
+            pt.setStyle(Paint.Style.STROKE); pt.setStrokeWidth(u * 2f); pt.setColor(accColor(accResolved(ctx)));
+            c.drawCircle(w, w, w - u * 3, pt);
+            pt.setStyle(Paint.Style.FILL); c.drawCircle(w, w, u * 2.2f, pt);
+        }
+    }
+
+    /** Tombol bulat mengambang. Ketuk = aksi; T mode tahan: tahan = mengetuk berulang. Geser = pindah posisi. */
+    private final class PadView extends View {
+        boolean seen;
+        private final char id;
+        private final int slot;
+        private boolean dragging, moved, started;
+        private long downT;
+        private float dx0, dy0;
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), txt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Runnable startHold = new Runnable() { @Override public void run() { if (!moved && "0".equals(macroSt)) { started = true; tapStart(); } } };
+
+        PadView(Context c, char id, int slot) { super(c); this.id = id; this.slot = slot; txt.setTypeface(Typeface.DEFAULT_BOLD); txt.setTextAlign(Paint.Align.CENTER); }
+        @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); seen = true; }
+
+        void place(WindowManager.LayoutParams lp) {
+            int[] sc = screenSize();
+            SharedPreferences sp = ctx.getSharedPreferences(PREF, 0);
+            int rw = Math.max(1, sc[0] - lp.width), rh = Math.max(1, sc[1] - lp.height);
+            int fx = sp.getInt("pad_" + id + "_fx", -1), fy = sp.getInt("pad_" + id + "_fy", -1);
+            lp.x = fx < 0 ? Math.round(rw * 0.92f) : Math.round(rw * fx / 1000f);
+            lp.y = fy < 0 ? Math.round(rh * (0.30f + 0.2f * slot)) : Math.round(rh * fy / 1000f);
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            float u = ctx.getResources().getDisplayMetrics().density, r = getWidth() / 2f;
+            boolean on = id == 'R' ? macroSt.startsWith("r:") : macroSt.startsWith("p:");
+            int acc = accColor(accResolved(ctx));
+            fill.setStyle(Paint.Style.FILL); fill.setColor(on ? (id == 'R' ? 0xF0D32F2F : acc) : 0xC81D2230);
+            c.drawCircle(r, r, r - u, fill);
+            fill.setStyle(Paint.Style.STROKE); fill.setStrokeWidth(u * 1.5f); fill.setColor(on ? 0xFFFFFFFF : 0x55FFFFFF);
+            c.drawCircle(r, r, r - u, fill);
+            txt.setTextSize(u * 17f); txt.setColor(0xFFFFFFFF);
+            android.graphics.Paint.FontMetrics fm = txt.getFontMetrics();
+            c.drawText(String.valueOf(id), r, r - (fm.ascent + fm.descent) / 2f, txt);
+        }
+
+        @Override public boolean onTouchEvent(MotionEvent e) {
+            WindowManager.LayoutParams lp = (WindowManager.LayoutParams) getLayoutParams();
+            if (lp == null) return false;
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    dragging = true; moved = false; started = false; downT = System.currentTimeMillis();
+                    dx0 = e.getRawX() - lp.x; dy0 = e.getRawY() - lp.y;
+                    if (id == 'T' && padInt("tap_mode", 0) == 0) postDelayed(startHold, 170);
+                    return true;
+                case MotionEvent.ACTION_MOVE: {
+                    if (Math.abs(e.getRawX() - dx0 - lp.x) > dp(10) || Math.abs(e.getRawY() - dy0 - lp.y) > dp(10)) {
+                        if (!moved) { removeCallbacks(startHold); if (started) { started = false; macroStopNow(); } }
+                        moved = true;
+                    }
+                    if (!moved) return true;
+                    int[] sc = screenSize();
+                    lp.x = Math.max(0, Math.min(sc[0] - getWidth(), Math.round(e.getRawX() - dx0)));
+                    lp.y = Math.max(0, Math.min(sc[1] - getHeight(), Math.round(e.getRawY() - dy0)));
+                    try { wm().updateViewLayout(this, lp); } catch (Throwable ignored) { }
+                    return true;
+                }
+                case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL: {
+                    dragging = false;
+                    removeCallbacks(startHold);
+                    if (started) { started = false; macroStopNow(); return true; }
+                    if (moved) {
+                        int[] sc = screenSize();
+                        int rw = Math.max(1, sc[0] - getWidth()), rh = Math.max(1, sc[1] - getHeight());
+                        ctx.getSharedPreferences(PREF, 0).edit().putInt("pad_" + id + "_fx", Math.round(1000f * lp.x / rw)).putInt("pad_" + id + "_fy", Math.round(1000f * lp.y / rh)).apply();
+                        return true;
+                    }
+                    boolean holdMode = id == 'T' && padInt("tap_mode", 0) == 0;
+                    if (e.getActionMasked() == MotionEvent.ACTION_UP && !holdMode && System.currentTimeMillis() - downT < 600) padClick(id);
                     return true;
                 }
             }
@@ -1724,6 +1932,28 @@ public final class SwipePanel {
             ui.post(new Runnable() { @Override public void run() { try { macroPlayNow(name, speed, loops, gap); } catch (Throwable ignored) { } } });
         }
         @JavascriptInterface public void macroDel(final String name) { macroDelNow(name); }
+        /** Tombol mengambang makro: {"r","p","t","x","y","cps","hold","mode","mac"} */
+        @JavascriptInterface public String padGet() {
+            SharedPreferences sp = ctx.getSharedPreferences(PREF, 0);
+            return "{\"r\":" + sp.getInt("pad_r", 0) + ",\"p\":" + sp.getInt("pad_p", 0) + ",\"t\":" + sp.getInt("pad_t", 0)
+                    + ",\"x\":" + sp.getInt("tap_x", 500) + ",\"y\":" + sp.getInt("tap_y", 500) + ",\"cps\":" + sp.getInt("tap_cps", 10)
+                    + ",\"hold\":" + sp.getInt("tap_hold", 30) + ",\"mode\":" + sp.getInt("tap_mode", 0)
+                    + ",\"mac\":\"" + padMacroName() + "\"}";
+        }
+        @JavascriptInterface public void padSet(final String k, final int v) {
+            if (k == null || !k.matches("pad_r|pad_p|pad_t|tap_x|tap_y|tap_cps|tap_hold|tap_mode")) return;
+            int lo = 0, hi = 1;
+            if (k.equals("tap_x") || k.equals("tap_y")) { lo = 0; hi = 1000; }
+            else if (k.equals("tap_cps")) { lo = 1; hi = 40; }
+            else if (k.equals("tap_hold")) { lo = 10; hi = 500; }
+            ctx.getSharedPreferences(PREF, 0).edit().putInt(k, Math.max(lo, Math.min(hi, v))).apply();
+            refresh();
+        }
+        @JavascriptInterface public void padMac(String name) {
+            if (name == null || !name.matches("[A-Za-z0-9_-]{1,24}")) return;
+            ctx.getSharedPreferences(PREF, 0).edit().putString("pad_mac", name).apply();
+        }
+        @JavascriptInterface public void padTapTest() { ui.post(new Runnable() { @Override public void run() { try { if ("0".equals(macroSt)) tapStart(); else macroStopNow(); } catch (Throwable ignored) { } } }); }
         /** Ikon aplikasi (PNG 48px, base64) untuk rail & daftar pilih. */
         @JavascriptInterface public String fwIcon(String p) {
             if (p == null || !p.matches("[A-Za-z0-9._]+")) return "";

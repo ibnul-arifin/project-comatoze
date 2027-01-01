@@ -2218,6 +2218,13 @@ fl_on(){ # $1=paket $2=pid game. Dipanggil saat game dibuka: percepat pemuatan ~
   fl_warm $1
   glog "fast loading aktif $1"
 }
+gamelaunch(){ # <paket>: satu proses = Game Mode + tex cur, lalu start cepat (am start), pemanasan cache SESUDAH game dibuka
+  angle_pkg_ok "$1" || { echo "ERR|nama paket tidak valid"; return 1; }
+  gm_apply "$1"; tex_cur "$1"
+  _o=$(am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$1" 2>&1)
+  case $_o in *Error*|*"does not exist"*|*"No activity"*) monkey -p "$1" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1;; esac
+  if [ "$(getcfg F_fastload)" = on ]; then ( sleep 6; fl_warm "$1" ) </dev/null >/dev/null 2>&1 & fi
+  echo OK; }
 fastpre(){ gm_apply "$1"; [ "$(getcfg F_fastload)" = on ] && fl_warm $1; }   # dipanggil Game Space sebelum game diluncurkan (saat paling aman mengganti Game Mode Android)
 gm_num(){ case $1 in perf) echo 2;; std) echo 1;; batt) echo 3;; esac; }
 gm_apply(){ # <paket>: pasang Game Mode Android pilihan game ini. HANYA bila game TIDAK sedang berjalan (mengganti mode saat game dimuat bisa memuat ulang/mematikan game)
@@ -3530,6 +3537,7 @@ case "$1" in
   qact) qact $2;;
   gp_opt) gp_opt "$2" "$3" "$4";;
   fastpre) fastpre "$2";;
+  gamelaunch) gamelaunch "$2";;
   fpsdiag) $RS fpsdiag "$2" 2>&1 | tee /sdcard/UltraPower-fps.txt;;
   ramwl) ramwl "$2" "$3";;
   ramc) renice -n 10 -p $$ >/dev/null 2>&1; ramc;;

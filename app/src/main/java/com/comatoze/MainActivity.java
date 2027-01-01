@@ -70,14 +70,11 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.parseColor("#080C0A"));
         getWindow().setNavigationBarColor(Color.parseColor("#080C0A"));
         if (isSpace()) { immersive(); watchInsets(); }
-        if (getSharedPreferences("cz", MODE_PRIVATE).getBoolean("rootok", false)) {
-            // Root pernah diberikan: langsung buka manager, layar pemeriksaan tidak ditampilkan lagi.
-            fast = true;
-            startWeb();
-            checkRoot();
-        } else {
-            ensureGate();
-        }
+        // Tidak ada layar pemeriksaan terpisah: manager langsung terbuka dan onboarding di dalamnya
+        // yang memeriksa root/modul. Pemeriksaan root di latar tetap jalan (layanan, izin latar).
+        fast = true;
+        startWeb();
+        checkRoot();
     }
 
     /** Apakah ini APK Comatoze Space (paket com.comatoze.space)? Kode & aset dipakai bersama dengan manager. */
@@ -168,10 +165,8 @@ public class MainActivity extends Activity {
                         if (root && mod) getSharedPreferences("cz", MODE_PRIVATE).edit().putBoolean("rootok", true).apply();
                         if (fast) {
                             if (root && mod) return;
-                            // Akses root hilang / modul tidak ada: tampilkan layar pemeriksaan sekali, lalu lanjut seperti biasa.
+                            // Akses root hilang / modul tidak ada: cukup catat; statusnya tampil di onboarding/manager.
                             getSharedPreferences("cz", MODE_PRIVATE).edit().putBoolean("rootok", false).apply();
-                            fast = false; gateForced = true;
-                            ensureGate();
                             return;
                         }
                         if (!root) gateState("denied");
@@ -616,6 +611,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (wv != null && !getSharedPreferences("cz", MODE_PRIVATE).getBoolean("rootok", false)) checkRoot(); // root baru diberikan lewat onboarding
         if (spWant) {
             spWant = false;
             if (SwipePanel.canDraw(this)) SwipePanel.setEnabled(this, true);
