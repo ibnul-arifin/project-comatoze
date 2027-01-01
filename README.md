@@ -96,6 +96,15 @@ bila berkas tidak ada/basi, aplikasi otomatis memakai jalur lama (proses `su` + 
 - Saklar mati tidak lagi hitam (manager dan panel). Notifikasi mode: ringkas hanya judul+teks; pilihan mode (teks saja, tanpa latar) muncul setelah diperbesar. Navigasi manager: lingkaran berwarna di balik tiap ikon, latar blur tetap.
 - Migrasi skrip → Rust dilakukan bertahap; tahap pertama: daftar game.
 
+## Penyesuaian, Pengaturan, Sidepanel, Governor (v555)
+Semua layar utama ditata ulang dengan komponen sendiri (blok `v9` di `module/webroot/index.html`):
+- **Penyesuaian**: tile Sidepanel dan Telemetri FPS; Nonaktifkan Tweak, Mode Performa Ringan, Pengaturan FPSGO, Pramuat game, Jangan ganggu saat game, Pengaturan Governor, Preferensi, tile Refresh rate dan Renderer; pencarian dan tombol konfigurasi di header.
+- **Sidepanel**: saklar, posisi tepi (kiri/kanan), panjang bilah, tile fitur (Rekam Layar, Skema warna; Makro Sentuh dan Pengubah Suara belum ada backend, tampil abu-abu).
+- **Pengaturan Governor**: governor CPU/GPU dan penjadwal I/O per profil (`ultrapower govcfg get|set|cap`), batas frekuensi CPU 0-40%.
+- **Renderer** global (`ultrapower renderer get|set|apply`, diterapkan saat boot) dan **Mode Performa Ringan** / **Nonaktifkan Tweak** global (`feat perflite|tweakpause`).
+- **Personalisasi** (aksen, mode, kebulatan), **Skema warna** (hero + preset berwarna), **Pengaturan** (haptik, toast, ikon peluncur, mulai ulang layanan `svc_restart`, log verbose `feat vlog`, copot), sheet **Mulai ulang** dengan ikon.
+Belum diuji di perangkat: hanya dicoba di browser dengan data tiruan.
+
 ## Daftar aplikasi & Pengaturan aplikasi (v554)
 Dua layar ditata ulang: **Daftar aplikasi** dan **Pengaturan aplikasi** (per game).
 - Daftar: header avatar + ikon cari & filter (tanpa chip), kartu rapat berujung membulat; chip `Aktif` (hijau) / `Nonaktif` (merah) / `Direkomendasikan`.

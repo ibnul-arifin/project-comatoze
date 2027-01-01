@@ -50,6 +50,9 @@ cpu_top(){ # <dir policy>
   echo "$_im $_ct" > $_f 2>/dev/null; echo $_ct
 }
 cpu_mode(){
+  [ "$(getcfg F_tweakpause)" = on ] && return 0
+  _gk=$1; [ "$1" = perf ] && [ "$(getcfg F_perflite)" = on ] && set -- plite
+  _cf=$(getcfg CAPF)
   for p in $CPU/policy*; do
     [ -d $p ] || continue
     av=$(rd $p/scaling_available_governors); fr=$(rd $p/scaling_available_frequencies)
@@ -61,9 +64,12 @@ cpu_mode(){
       plite) g=$(pick "$av" schedutil walt interactive ondemand); mx=$(cap $((imax*82/100)) $fr); mn=$(cap $((imax*30/100)) $fr);;   # Performa Lite: lantai clock naik (responsif), atap 82% (tidak brutal, lebih hemat)
       *)    g=$(pick "$av" schedutil walt interactive ondemand); mx=$imax; mn=$imin;;
     esac
+    _go=$(getcfg "GOVC_$_gk"); [ -n "$_go" ] && case " $av " in *" $_go "*) g=$_go;; esac   # governor pilihan pengguna per profil
+    case $_cf in ''|0|*[!0-9]*) ;; *) mx=$(cap $((mx*(100-_cf)/100)) $fr); [ "$mn" -gt "$mx" ] 2>/dev/null && mn=$mx;; esac   # Batasi frek. CPU (% di bawah atap profil)
     [ -n "$g" ] && w $g $p/scaling_governor
     range $p/scaling_min_freq $p/scaling_max_freq $mn $mx
   done
+  _io=$(getcfg "GOVI_$_gk"); [ -n "$_io" ] && tune_w I $_io
 }
 GP=/proc/gpufreq
 gpu_live(){
@@ -94,6 +100,8 @@ gpu_opp_idx(){
   return 1
 }
 gpu_mode(){
+  [ "$(getcfg F_tweakpause)" = on ] && return 0
+  _gk=$1; [ "$1" = perf ] && [ "$(getcfg F_perflite)" = on ] && set -- plite
   V2=/proc/gpufreqv2/fix_target_opp_index
   if [ -f $V2 ]; then
     if [ "$1" = perf ]; then
@@ -116,6 +124,7 @@ gpu_mode(){
     plite) g=$(pick "$av" msm-adreno-tz simple_ondemand mali_ondemand); mn=$(cap $((top*30/100)) $fr); mx=$(cap $((top*80/100)) $fr);;
     *)    g=$(pick "$av" msm-adreno-tz simple_ondemand mali_ondemand); mn=$low; mx=$top;;
   esac
+  _go=$(getcfg "GOVG_$_gk"); [ -n "$_go" ] && case " $av " in *" $_go "*) g=$_go;; esac
   [ -n "$g" ] && w $g $GPU/governor
   range $GPU/min_freq $GPU/max_freq $mn $mx
   ged_floor "$1"
@@ -1773,7 +1782,7 @@ wl_apply(){ # on|off: WiFi latensi rendah + scan latar dimatikan + tanpa tidur (
     setcfg WLO_set 0
   fi
 }
-FEATS="headsup framepace f2fsgc gamefps gamethermal nothermal doze datasaver wifilatency bootapply dnd fastcharge autocut bypass gamebypass preload gamednd gameprofile gameclean touchboost perfx ecox lessdbg fpsgooff gmslimit aggrdoze hzlock120 hzforce bkt smooth fpsrec threadpin scrollboost chglock gamecam gamecall gpuoc  netboost fastload bootanim"
+FEATS="vlog perflite tweakpause headsup framepace f2fsgc gamefps gamethermal nothermal doze datasaver wifilatency bootapply dnd fastcharge autocut bypass gamebypass preload gamednd gameprofile gameclean touchboost perfx ecox lessdbg fpsgooff gmslimit aggrdoze hzlock120 hzforce bkt smooth fpsrec threadpin scrollboost chglock gamecam gamecall gpuoc  netboost fastload bootanim"
 gofeat(){ # terapkan/lepas fitur khusus game (dipanggil saat masuk/keluar game)
   case $1 in
     netboost) if [ "$2" = on ]; then nb_on >/dev/null 2>&1; : > $DIR/nb_game; else rm -f $DIR/nb_game; nb_off >/dev/null 2>&1; fi;;
@@ -1837,6 +1846,8 @@ feat(){ # name on|off
     doze) setcfg "F_$1" $2; doze_tune $2; return;;
     datasaver) setcfg "F_$1" $2; ds_apply $2; return;;
     bootapply) [ "$2" = on ] && rm -f $DIR/skip || touch $DIR/skip; return;;
+    vlog) setcfg "F_$1" $2; echo "OK|log verbose $2"; return;;
+    perflite|tweakpause) setcfg "F_$1" $2; _fm=$(curmode); case $_fm in perf|plite|balance|eco) cpu_mode $_fm; gpu_mode $_fm;; esac; echo "OK|$1 $2"; return;;   # Performa Ringan (atap clock di profil performa) / Jeda tweak (profil, governor, scheduler tidak diubah)
     hzforce) t=$(getcfg RHZ); [ -n "$t" ] || t=$(rlist | tail -1)
       if [ "$2" = on ]; then
         [ -n "$(sf_idx $t)" ] || { echo "ERR|daftar mode layar tidak terbaca atau $t Hz tidak ada di sana (lihat: probe)"; return; }
@@ -2121,7 +2132,7 @@ pid_top(){ # <pid>: proses di depan? (cpuctl top-app, cpuset /top-app, oom_score
 }
 game_fgp(){ $RS gamefg; }   # deteksi game di depan: biner Rust (cpuctl top-app + pid terbesar yang lolos pid_top)
 game_fg(){ set -- $(game_fgp); echo $1; }
-glog(){ echo "$(date +%H:%M:%S) $*" >> $DIR/game.log; [ "$(stat -c %s $DIR/game.log 2>/dev/null || echo 0)" -gt 4096 ] && { tail -n 20 $DIR/game.log > $DIR/game.log.t; mv -f $DIR/game.log.t $DIR/game.log; }; }
+glog(){ echo "$(date +%H:%M:%S) $*" >> $DIR/game.log; [ "$(getcfg F_vlog)" = on ] && log -t Comatoze "$*" 2>/dev/null; [ "$(stat -c %s $DIR/game.log 2>/dev/null || echo 0)" -gt 4096 ] && { tail -n 20 $DIR/game.log > $DIR/game.log.t; mv -f $DIR/game.log.t $DIR/game.log; }; }
 SCRIPT_VER=5
 ver_check(){
   echo "skrip_berjalan=$SCRIPT_VER ($SELF)"
@@ -2430,6 +2441,23 @@ tpin(){ _pid=$1; [ -d /proc/$_pid ] || return 0; command -v taskset >/dev/null 2
   rm -f $DIR/tpin.lock $DIR/tp.a $DIR/tp.b; }
 game_top_am(){ # cadangan: apakah paket $1 masih activity yang sedang di depan (dumpsys). Dipakai hanya saat deteksi cpuctl gagal sesaat.
   dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity|ResumedActivity' | grep -q " $1/"; }
+govcfg(){ # get | set <C|I|G> <balance|perf|eco> <nilai|-> | cap <0-40>   (pilihan governor/scheduler per profil + batas frekuensi CPU)
+  case $1 in
+    get) for _t in C I G; do for _m in balance perf eco; do echo "GOV|$_t|$_m|$(getcfg "GOV${_t}_$_m")"; done; done; echo "GOV|CAP|-|$(getcfg CAPF)";;
+    set) case $2 in C|I|G) ;; *) echo "ERR|jenis tidak dikenal"; return 1;; esac
+      case $3 in balance|perf|eco) ;; *) echo "ERR|profil tidak dikenal"; return 1;; esac
+      case $4 in -|"") setcfg "GOV$2_$3" "";; *[!A-Za-z0-9_.:-]*) echo "ERR|nilai tidak valid"; return 1;; *) setcfg "GOV$2_$3" "$4";; esac
+      _m=$(curmode); [ "$_m" = "$3" ] && { cpu_mode $_m; gpu_mode $_m; }; echo "OK|$2 $3";;
+    cap) case $2 in ''|*[!0-9]*) echo "ERR|angka 0-40"; return 1;; esac; [ "$2" -gt 40 ] && set -- cap 40
+      setcfg CAPF "$2"; _m=$(curmode); case $_m in perf|plite|balance|eco) cpu_mode $_m;; esac; echo "OK|cap $2";;
+  esac; }
+renderer(){ # get | set <default|skiavk|skiavk_threaded|skiagl|skiagl_threaded> | apply   (debug.hwui.renderer, berlaku untuk proses yang dibuka sesudahnya)
+  case $1 in
+    get) echo "RND|$(getcfg HWUI_R)|$(getprop debug.hwui.renderer)";;
+    set) case $2 in default|skiavk|skiavk_threaded|skiagl|skiagl_threaded) ;; *) echo "ERR|renderer tidak dikenal"; return 1;; esac
+      if [ "$2" = default ]; then setcfg HWUI_R ""; setprop debug.hwui.renderer "" 2>/dev/null; else setcfg HWUI_R "$2"; renderer apply; fi; echo "OK|$2";;
+    apply) _r=$(getcfg HWUI_R); [ -n "$_r" ] && { case $_r in *_threaded) setprop debug.renderengine.backend "${_r%_threaded}threaded" 2>/dev/null; _r=${_r%_threaded};; esac; setprop debug.hwui.renderer "$_r" 2>/dev/null; };;
+  esac; }
 tune_info(){ # daftar + nilai aktif: CPU governor, I/O scheduler, GPU governor
   _p=$(ls -d $CPU/policy* 2>/dev/null | head -n 1)
   echo "TUNE|C|$(rd $_p/scaling_available_governors)|$(rd $_p/scaling_governor)"
@@ -3381,6 +3409,7 @@ status(){
 }
 
 boot(){
+  renderer apply 2>/dev/null
   rm -f $DIR/fl.ra $DIR/fl.cpu $DIR/fl.on
   aud_boot
   rm -f $DIR/slp_w $DIR/slp_b $DIR/slp_d $DIR/slp_l
@@ -3441,6 +3470,9 @@ case "$1" in
   slp_wd) slp_wd;;
   ntf_wd) ntf_wd;;
   tune_info) tune_info;;
+  govcfg) govcfg $2 $3 $4 $5;;
+  svc_restart) [ -f $DIR/game.pid ] && kill $(cat $DIR/game.pid) 2>/dev/null; rm -f $DIR/game.pid; game_sync; echo "OK|layanan dimulai ulang";;
+  renderer) renderer $2 $3;;
   tune_get) tune_get "$2";;
   gp_tune) gp_tune "$2" "$3" "$4";;
   bsaver) bs_set $2; echo "OK|BSV|$(bs_get)";;

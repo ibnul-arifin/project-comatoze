@@ -4934,7 +4934,7 @@ load().then(()=>{try{if(window.SUBGO&&/^[A-Za-z0-9_:.-]+$/.test(window.SUBGO)){i
   return '<div class="az-setcard"><div class="az-setpreview"><span class="az-setlogo">C</span><i>v' + esc(VER) + '</i></div><div class="az-setmeta">' +
    row(en ? 'App name' : 'Nama aplikasi', 'Comatoze') +
    row(en ? 'Author' : 'Penulis', 'Project Comatoze') +
-   row(en ? 'Version code' : 'Kode versi', '5 · 554') +
+   row(en ? 'Version code' : 'Kode versi', '5 · 555') +
    row(en ? 'Package name' : 'Nama paket', 'com.comatoze') +
    row(en ? 'Device' : 'Perangkat', name) +
    row('Android', d.android ? 'Android ' + d.android : '—') +
@@ -5287,6 +5287,333 @@ html:not(.space) .dlg.gd:before{content:"";display:block;width:40px;height:4px;b
     await pgSet(p,'mode','');await pgSet(p,'hz','');try{await gfxAppSet(p,100);}catch(e){}try{await gpGmode(p,'');}catch(e){}}catch(e){}
    try{S.gpx&&delete S.gpx[p];}catch(e){}await load();fxE(LG('Setel ulang','Reset'),true,LG('semua kembali ke Default','everything back to Default'));renderSub();},
    LG('Semua pilihan khusus aplikasi ini kembali ke Default (ikut global).','Every app-specific choice goes back to Default (inherits global).'));};
+})();
+</script>
+<style id="v9">
+/* ===== v555: Penyesuaian, Pengaturan, Sidepanel, FPSGO, Governor, Preferensi, Personalisasi, Skema warna ===== */
+:root{--vr:26px}
+html[data-rad=soft]{--vr:18px}html[data-rad=mild]{--vr:12px}
+.v9g{display:flex;flex-direction:column;gap:3px;margin:0 0 6px}
+.v9g>*{background:var(--s1);border:1px solid var(--ln)}
+.v9g>*:first-child{border-radius:var(--vr) var(--vr) 8px 8px}
+.v9g>*:last-child{border-radius:8px 8px var(--vr) var(--vr)}
+.v9g>*:only-child{border-radius:var(--vr)}
+.v9g>*:not(:first-child):not(:last-child){border-radius:8px}
+.v9r{display:flex;align-items:center;gap:14px;padding:15px 18px;min-height:64px;width:100%;text-align:left;color:var(--tx);font:inherit;cursor:pointer;transition:background .15s}
+button.v9r:active,label.v9r:active{background:var(--s2)}
+.v9r .tx{flex:1;min-width:0}
+.v9r .tx b{display:block;font-size:16px;font-weight:600;line-height:1.25}
+.v9r .tx span{display:block;font-size:13px;color:var(--mu);margin-top:3px;line-height:1.35}
+.v9r .v9i{flex:none}
+.v9r .chv{color:var(--mu);display:flex}
+.v9r .chv svg{width:20px;height:20px}
+.v9r.dis{opacity:.45;pointer-events:none}
+.v9r .val{font-size:13px;font-weight:600;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--s2));border-radius:999px;padding:6px 12px;flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v9i{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c,var(--ac)) 16%,var(--s2));color:var(--c,var(--ac))}
+.v9i svg{width:22px;height:22px;fill:currentColor}
+.v9i.st svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v9sec{font-size:14px;font-weight:700;color:var(--ac);margin:22px 6px 10px}
+.v9sec.first{margin-top:6px}
+.v9n{background:var(--s1);border:1px solid var(--ln);border-radius:var(--vr);padding:16px 18px;margin:0 0 12px;display:flex;gap:14px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:var(--mu)}
+.v9n .v9i{width:34px;height:34px;flex:none}.v9n .v9i svg{width:19px;height:19px}
+.v9n b{color:var(--tx)}
+.v9tl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.v9t{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:var(--vr);background:var(--s1);border:1px solid var(--ln);color:var(--tx);font:inherit;text-align:left;min-height:118px;cursor:pointer;transition:transform .12s,background .15s}
+.v9t:active{transform:scale(.97);background:var(--s2)}
+.v9t b{font-size:15.5px;font-weight:600;line-height:1.2}
+.v9t span{font-size:13px;color:var(--mu);line-height:1.3}
+.v9t.dis{opacity:.45;pointer-events:none}
+.v9t .v9i{border-radius:14px}
+.v9tl.v9th .v9t{background:color-mix(in srgb,var(--ac) 12%,var(--s1))}
+.v9seg{display:flex;gap:4px;background:var(--s2);border-radius:999px;padding:4px}
+.v9seg button{flex:1;border:0;background:transparent;color:var(--mu);font:inherit;font-weight:600;font-size:13.5px;padding:10px 6px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .18s,color .18s}
+.v9seg button.on{background:var(--ac);color:var(--onac,#fff)}
+.v9seg svg{width:20px;height:20px;fill:currentColor}
+.v9blk{padding:16px 18px;display:block}
+.v9blk h4{margin:0 0 4px;font-size:16px;font-weight:600}
+.v9blk p{margin:0 0 12px;font-size:13px;color:var(--mu)}
+.v9prev{border-radius:var(--vr);background:var(--s2);border:1px solid var(--ln);padding:18px;margin:0 0 10px;display:flex;align-items:center;gap:16px;overflow:hidden}
+.v9prev .ph{width:84px;height:112px;border-radius:14px;background:var(--s1);border:2px solid var(--ln);position:relative;flex:none}
+.v9prev .ph i{position:absolute;top:0;bottom:0;width:7px;border-radius:4px;background:var(--ac);top:30%;height:38%}
+.v9prev .ph i.l{left:-1px}.v9prev .ph i.r{right:-1px}
+.v9prev .tx b{display:block;font-size:16px}.v9prev .tx span{font-size:13px;color:var(--mu)}
+.v9prev .chp{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;background:var(--s3);color:var(--mu)}
+.v9prev .chp.on{background:color-mix(in srgb,var(--gr,#2e7d32) 18%,var(--s2));color:var(--gr,#2e7d32)}
+.v9sw{display:flex;flex-wrap:wrap;gap:12px;padding:4px 0 2px}
+.v9sw button{width:48px;height:48px;border-radius:50%;border:3px solid transparent;background:var(--c1);position:relative;padding:0}
+.v9sw button.on{border-color:var(--tx)}
+.v9sw button.on::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:11px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:translateY(-3px) rotate(-45deg) scale(.8);height:10px;width:18px;top:-6px}
+.v9tabs{display:flex;gap:4px;background:var(--s2);border-radius:999px;padding:4px;margin:0 0 12px}
+.v9tabs button{flex:1;border:0;background:transparent;color:var(--mu);font:inherit;font-weight:600;font-size:13.5px;padding:10px;border-radius:999px}
+.v9tabs button.on{background:var(--s1);color:var(--tx);box-shadow:0 1px 3px #0002}
+.v9slr{display:flex;align-items:center;justify-content:space-between;margin:0 0 4px}
+.v9slr b{font-size:16px;font-weight:600}
+.v9slr .val{font-size:13px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--s2));border-radius:999px;padding:5px 12px}
+.v9slr .rs{width:34px;height:34px;border-radius:50%;border:0;background:var(--s2);color:var(--mu);display:flex;align-items:center;justify-content:center;padding:0}
+.v9slr .rs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v9lb{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-top:6px}
+.v9blk input.sl{--tone:var(--ac);width:100%}
+.v9pre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.v9pre button{display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;border:1px solid var(--ln);background:var(--s2);color:var(--tx);font:inherit;font-weight:600;font-size:13.5px}
+.v9pre button i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid #0003}
+.v9hero{border-radius:var(--vr);padding:22px 18px;margin:0 0 12px;color:#fff;position:relative;overflow:hidden;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;background:linear-gradient(135deg,#ff4d6d,#ffb703 30%,#2ec4b6 60%,#3a86ff 85%,#8338ec)}
+.v9hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0009,#0000 70%)}
+.v9hero>*{position:relative;z-index:1}
+.v9hero .cs{display:flex;gap:8px;flex-wrap:wrap}
+.v9hero .cs span{background:#0007;backdrop-filter:blur(6px);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700}
+.v9pw{display:none}
+.v9empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:48px 24px;color:var(--mu)}
+.v9empty .v9i{width:84px;height:84px;margin-bottom:8px}.v9empty .v9i svg{width:40px;height:40px}
+.v9empty b{color:var(--tx);font-size:18px}
+.v9empty span{font-size:14px;max-width:280px;line-height:1.45}
+.v9sb{margin:0 0 12px;display:flex;gap:8px}
+.v9sb[hidden]{display:none}
+.v9sb input{flex:1;height:48px;border-radius:999px;border:1px solid var(--ln);background:var(--s1);color:var(--tx);padding:0 20px;font:inherit;font-size:15px;outline:0}
+.v9sb input:focus{border-color:var(--ac)}
+.v9log{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,monospace;background:var(--s1);border:1px solid var(--ln);border-radius:var(--vr);padding:14px;color:var(--tx);margin:0}
+.v9red .tx b{color:var(--dg,#d32f2f)}.v9red .v9i{--c:var(--dg,#d32f2f)}
+.dlg .gd-ic svg{width:24px;height:24px}
+html[data-rad=soft] .card,html[data-rad=soft] .mlist{border-radius:18px}
+html[data-rad=mild] .card,html[data-rad=mild] .mlist{border-radius:12px}
+.bar .hb2{display:none;order:2;flex:none;width:46px;height:46px;border-radius:50%;background:transparent;border:0;color:var(--tx);align-items:center;justify-content:center;padding:0}
+.bar .hb2 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body[data-t=tweaks] #bSrch,body[data-t=tweaks] #bCld,body[data-t=set] #bSrch,body[data-t=set] #bLog{display:flex!important}
+body[data-t=tweaks] #tbSet,body[data-t=set] #tbSet{display:none!important}
+</style>
+<script>
+(function(){
+/* ---- ikon (path Material-style, buatan sendiri) ---- */
+const P={
+ bolt:'M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z',
+ search:'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
+ cloud:'M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z',
+ doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
+ palette:'M12 3a9 9 0 000 18c1.1 0 2-.9 2-2 0-.52-.2-.99-.52-1.34-.31-.35-.48-.8-.48-1.28 0-1.1.9-2 2-2h2.35A3.65 3.65 0 0021 10.7C21 6.4 17 3 12 3zM6.5 12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z',
+ vib:'M0 15h2V9H0v6zm3 2h2V7H3v10zm19-8v6h2V9h-2zm-3 8h2V7h-2v10zM16.5 3h-9C6.67 3 6 3.67 6 4.5v15c0 .83.67 1.5 1.5 1.5h9c.83 0 1.5-.67 1.5-1.5v-15c0-.83-.67-1.5-1.5-1.5zM16 19H8V5h8v14z',
+ notif:'M12 22c1.1 0 2-.9 2-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 00-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
+ timer:'M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0012 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a8.994 8.994 0 007.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z',
+ refresh:'M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+ save:'M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z',
+ bug:'M20 8h-2.81a5.985 5.985 0 00-1.82-1.96L17 4.41 15.59 3l-2.17 2.17a6.002 6.002 0 00-2.83 0L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z',
+ flask:'M7 2v2h1v5.17L3.4 16.8A2 2 0 005.1 20h13.8a2 2 0 001.7-3.2L16 9.17V4h1V2H7zm3 2h4v5.6l.3.5L16.3 13H7.7l2-2.9.3-.5V4z',
+ del:'M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+ info:'M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+ widgets:'M13 13v8h8v-8h-8zM3 21h8v-8H3v8zM3 3v8h8V3H3zm13.66-1.31L11 7.34 16.66 13l5.66-5.66-5.66-5.65z',
+ video:'M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4z',
+ pulse:'M3 13h2l3-8 4 16 3-8h6v-2h-4.6l-1.4 3.9L11.9 3 8.2 14H5z',
+ target:'M12 8a4 4 0 100 8 4 4 0 000-8zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z',
+ touch:'M9 11.24V7.5a2.5 2.5 0 015 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26a1 1 0 00-.44-.1h-.74V7.5a1.5 1.5 0 00-3 0v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z',
+ eq:'M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z',
+ speed:'M20.38 8.57l-1.23 1.85a8 8 0 01-.22 7.58H5.07A8 8 0 0115.58 6.85l1.85-1.23A10 10 0 003.35 19a2 2 0 001.72 1h13.85a2 2 0 001.74-1 10 10 0 00-.27-10.44zm-9.79 6.84a2 2 0 002.83 0l5.66-8.49-8.49 5.66a2 2 0 000 2.83z',
+ layers:'M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z',
+ gear:'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.6 3.6 0 0112 15.6z',
+ swap:'M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z',
+ height:'M13 6.99h3L12 3 8 6.99h3v10.02H8L12 21l4-3.99h-3z',
+ home:'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
+ pad:'M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 1.99-.9 1.99-2L23 8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm4-3a1.5 1.5 0 110-3 1.5 1.5 0 010 3z',
+ side:'M3 3h18a1 1 0 011 1v16a1 1 0 01-1 1H3a1 1 0 01-1-1V4a1 1 0 011-1zm14 2v14h3V5h-3z',
+ mic:'M12 14c1.66 0 3-1.34 3-3V5a3 3 0 00-6 0v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
+ sun:'M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z',
+ moon:'M10 2c-1.82 0-3.53.5-5 1.35C7.99 5.08 10 8.3 10 12s-2.01 6.92-5 8.65C6.47 21.5 8.18 22 10 22c5.52 0 10-4.48 10-10S15.52 2 10 2z',
+ auto:'M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zM12 18V6c3.31 0 6 2.69 6 6s-2.69 6-6 6z',
+ amoled:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 010-16v16z',
+ power:'M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A6.92 6.92 0 0119 12c0 3.87-3.13 7-7 7A6.995 6.995 0 017.58 6.58L6.17 5.17A8.932 8.932 0 003 12a9 9 0 0018 0c0-2.74-1.23-5.18-3.17-6.83z',
+ restart:'M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z',
+ user:'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
+ recov:'M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 117 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
+ boot:'M10 3H6a2 2 0 00-2 2v14a2 2 0 002 2h4V3zm2 0v18h6a2 2 0 002-2V5a2 2 0 00-2-2h-6zm3 5l3 4-3 4V8z',
+ dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+ ui:'M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z',
+ star:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+ undo:'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
+ x:'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+ chev:'M9 6l6 6-6 6',
+ shield:'M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z',
+ temp:'M15 13V5a3 3 0 00-6 0v8a5 5 0 106 0zm-4-8a1 1 0 012 0v3h-2V5z'
+};
+const V=window.V={P};
+V.i=(n,c,st)=>`<span class="v9i${st?' st':''}" ${c?`style="--c:${c}"`:''}><svg viewBox="0 0 24 24">${n==='chev'?'':''}<path d="${P[n]||P.gear}"/></svg></span>`;
+const E=s=>(typeof esc==='function'?esc(s):String(s));
+V.sec=(t,f)=>`<div class="v9sec${f?' first':''}">${t}</div>`;
+V.grp=h=>`<div class="v9g">${h}</div>`;
+V.note=(t,ic)=>`<div class="v9n">${V.i(ic||'info')}<div>${t}</div></div>`;
+V.chv=`<span class="chv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>`;
+V.nav=(ic,t,d,on,o)=>{o=o||{};return `<button class="v9r${o.dis?' dis':''}${o.cls?' '+o.cls:''}" onclick="${on}">${V.i(ic,o.c)}<div class="tx"><b>${t}</b><span>${d}</span></div>${o.val?`<span class="val">${E(o.val)}</span>`:''}${o.nochv?'':V.chv}</button>`;};
+V.tog=(ic,t,d,on,chg,o)=>{o=o||{};return `<label class="v9r${o.dis?' dis':''}">${ic?V.i(ic,o.c):''}<div class="tx"><b>${t}</b><span>${d}</span></div><span class="sw"><input type="checkbox" ${on?'checked':''} ${o.dis?'disabled':''} onchange="${chg}"><i></i></span></label>`;};
+V.tile=(ic,t,d,on,o)=>{o=o||{};return `<button class="v9t${o.dis?' dis':''}" onclick="${on||''}">${V.i(ic,o.c)}<div><b>${t}</b><br><span>${d}</span></div></button>`;};
+V.fe=(id,ic,t,d,o)=>V.tog(ic,t,d,!!((S.feat||{})[id]),`setFeat('${id}',this.checked)`,o);
+V.feInv=(id,ic,t,d,o)=>V.tog(ic,t,d,!((S.feat||{})[id]),`setFeat('${id}',!this.checked)`,o);
+/* sheet pilihan (judul + deskripsi) memakai gaya .gd yang sama dengan Pengaturan aplikasi */
+V.sheet=(title,sub,ic,items,cur,fn)=>{GD={fn};const d=$('#dlg');d.className='dlg gd tn-blue';
+ d.innerHTML=`<div class="gd-h"><span class="gd-ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="${P[ic]||P.gear}"/></svg></span><div><h3>${E(title)}</h3>${sub?`<p>${E(sub)}</p>`:''}</div></div><div class="gd-l">${items.map(([v,n,sb],i)=>`<button class="gd-o ${String(v)===String(cur)?'on':''}" style="--i:${i}" data-k="${E(v)}" onclick="gdPick(this)"><span class="gd-r"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span class="gd-t"><b>${E(n)}</b>${sb?`<small>${E(sb)}</small>`:''}</span></button>`).join('')}</div><div class="act"><button onclick="closeDlg()">Tutup</button></div>`;
+ $('#ov').classList.add('on');requestAnimationFrame(()=>d.classList.add('on'));};
+V.out=r=>((r&&r.out)||'').trim();
+V.ok=async(cmd,okMsg)=>{const r=await run(cmd);const o=V.out(r);if(/^OK/.test(o)){toast(okMsg||o.split('|')[1]||'Disimpan');return true;}toast('Gagal: '+(o.split('|')[1]||'tidak ada respon'));return false;};
+/* fitur baru terdaftar supaya setFeat punya nama */
+[['tweakpause','Nonaktifkan Tweak'],['perflite','Mode Performa Ringan'],['vlog','Log verbose daemon']].forEach(([id,name])=>{if(!FEATURES.some(f=>f.id===id))FEATURES.push({id,hide:1,ic:'bolt',tn:'amber',name,short:'',desc:''});});
+
+/* ---- header: tombol cloud (Penyesuaian) & log (Pengaturan), pencarian ikut tab ---- */
+(function(){const bar=document.getElementById('bar');if(!bar)return;
+ const mk=(id,svg,fn,lab)=>{if(document.getElementById(id))return;const b=document.createElement('button');b.className='ib hb2';b.id=id;b.setAttribute('aria-label',lab);b.setAttribute('onclick',fn);b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${svg}"/></svg>`;const ref=document.getElementById('tbSet')||bar.lastElementChild;bar.insertBefore(b,ref);};
+ mk('bCld','M7 18a5 5 0 01-.5-9.97A6.5 6.5 0 0119 9.5 4.25 4.25 0 0118.5 18H7zM12 16V10m0 0l-2.5 2.5M12 10l2.5 2.5','v9Cloud()','Konfigurasi');
+ mk('bLog','M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5zM14 3v5h5M9 13h6M9 17h6','openSub("log")','Log');
+ document.querySelectorAll('#bCld path,#bLog path').forEach(p=>p.setAttribute('fill','none'));
+})();
+const _sb0=window.setBar;
+window.setBar=function(){_sb0.apply(this,arguments);try{document.body.dataset.t=(typeof sub!=='undefined'&&sub)?'':(typeof tab!=='undefined'?tab:'');}catch(e){}};
+const _as0=window.appsSearch;
+window.appsSearch=function(){if(tab==='apps'||sub)return _as0&&_as0();const id='v9sb',pg=$('#p-'+tab);if(!pg)return;let b=$('#'+id);if(b){b.hidden=!b.hidden;if(!b.hidden)b.querySelector('input').focus();else{b.querySelector('input').value='';V.q('');}return;}
+ pg.insertAdjacentHTML('afterbegin',`<div class="v9sb" id="${id}"><input type="search" placeholder="Cari pengaturan…" oninput="V.q(this.value)" autocomplete="off"></div>`);$('#'+id+' input').focus();};
+V.q=v=>{v=(v||'').toLowerCase().trim();const pg=$('#p-'+tab);if(!pg)return;pg.querySelectorAll('.v9r,.v9t,.mrow,.row').forEach(e=>{e.style.display=!v||e.textContent.toLowerCase().includes(v)?'':'none';});};
+V.cfgSheet=null;
+window.v9Cloud=function(){V.sheet('Konfigurasi','Cadangan pengaturan game','save',[['exp','Ekspor konfigurasi game','Simpan profil per game ke penyimpanan'],['rec','Telemetri FPS','Buka daftar rekaman sesi']],'',k=>{if(k==='exp')gcExport();else openSub('rec');});};
+
+/* ===== TAB PENYESUAIAN ===== */
+V.rnd=null;V.rndLoad=()=>{if(V.rnd!==null)return;V.rnd={cfg:'default',prop:''};run('renderer get').then(r=>{const m=/RND\|([^|]*)\|([^|\n]*)/.exec(V.out(r));V.rnd={cfg:(m&&m[1]||'default').trim()||'default',prop:(m&&m[2]||'').trim()};if(tab==='tweaks'&&!sub)render();});};
+V.RN={default:['Default','Pakai bawaan ROM'],skiavk:['SkiaVK','Skia dengan Vulkan'],skiavk_threaded:['SkiaVK (Threaded)','Vulkan dengan thread render terpisah'],skiagl:['SkiaGL','Skia dengan OpenGL ES'],skiagl_threaded:['SkiaGL (Threaded)','OpenGL ES dengan thread render terpisah']};
+V.rndName=()=>{const c=(V.rnd||{}).cfg||'default';return c==='default'?'Default (SkiaGL)':(V.RN[c]||[c])[0];};
+window.v9Rnd=function(){V.sheet('Mesin rendering saat ini','Berlaku untuk aplikasi yang baru dibuka','gear',Object.keys(V.RN).map(k=>[k,V.RN[k][0],V.RN[k][1]]),(V.rnd||{}).cfg||'default',async k=>{if(await V.ok('renderer set '+k,'Renderer disimpan · mulai ulang aplikasi untuk efek'))V.rnd={cfg:k,prop:''},render();});};
+window.v9Hz=function(){const rt=RT(S);V.sheet('Refresh rate','Dipakai profil performa','refresh',rt.map(v=>[String(v),v+' Hz',v>=120?'Paling mulus':v>=90?'Mulus dan irit':'Hemat baterai']),String(((S.gpcfg||{}).hz)||''),async k=>{fxB('Refresh rate');const r=await run('refresh '+k);const o=V.out(r);if(/^OK/.test(o)){S.gpcfg=Object.assign({},S.gpcfg,{hz:+k});fxE('Refresh rate '+k+' Hz');render();}else toast('Gagal: '+(o.split('|')[1]||'tidak ada respon'));});};
+V.hzNow=()=>{const h=(S.gpcfg||{}).hz;return h?h+' Hz':'Otomatis';};
+const _pt0=window.pageTweaks;
+window.pageTweaks=function(s){V.rndLoad();const f=s.feat||{};
+ const old=(_pt0?_pt0(s):'').replace(/^<div class="az-info"[\s\S]*?<\/button><\/div>/,'');
+ const spv=spOK()?(spSt()===1?'Aktif':spSt()===-1?'Perlu izin':'Nonaktif'):'Butuh APK baru';
+ return `<div class="v9tl v9th">${V.tile('side','Sidepanel',spv,"openSub('swp')",{c:'#7c4dff'})}${V.tile('pulse','Telemetri FPS','Rekaman sesi',"openSub('rec')",{c:'#00897b'})}</div>
+ ${V.sec('Umum')}${V.grp(V.fe('tweakpause','power','Nonaktifkan Tweak','Jeda penyesuaian profil, governor CPU, dan pengaturan khusus penjadwal I/O',{c:'#d32f2f'}))}
+ ${V.sec('Performa')}${V.grp(V.fe('perflite','bolt','Mode Performa Ringan','Batasi frekuensi maksimum CPU di bawah profil performa, kurangi panas',{c:'#f9a825'})+V.nav('speed','Pengaturan FPSGO','Pengaturan terkait FPSGO MediaTek',"openSub('fpsgo')",{c:'#00897b'}))}
+ ${V.sec('Pengaturan tambahan')}${V.grp(V.fe('preload','dl','Pramuat game','Pramuat runtime library saat game dimulai',{c:'#00897b'})+V.fe('gamednd','moon','Jangan ganggu saat bermain game','Aktifkan Jangan Ganggu otomatis saat bermain game',{c:'#7c4dff'})+V.nav('gear','Pengaturan Governor','Konfigurasi Governor dan Penjadwal',"openSub('gov')",{c:'#3a86ff'})+V.nav('layers','Preferensi','Penjadwalan, frame pacing, dan lainnya',"openSub('pref')",{c:'#e91e63'}))}
+ <div class="v9tl" style="margin-top:10px">${V.tile('refresh','Refresh rate',V.hzNow(),'v9Hz()',{c:'#3a86ff'})}${V.tile('gear','Renderer',V.rndName(),'v9Rnd()',{c:'#f9a825'})}</div>
+ ${V.sec('Daya dan kontrol suhu')}${V.grp(V.nav('temp','Layanan kontrol suhu','Atur thermal, charging, dan pembatas suhu',"openSub('thermal')",{c:'#d32f2f'})+V.nav('bolt','Daya dan charging','Hemat daya sistem, batas charging',"openSub('chg')",{c:'#f9a825'}))}
+ ${V.sec('Lainnya')}<div class="v9old">${old}</div>`;};
+
+/* ===== Sidepanel ===== */
+SUBS.swp={t:'Sidepanel',f:s=>{
+ if(!spOK())return V.note('<b>Butuh APK Comatoze terbaru.</b> Sidepanel memakai jendela overlay dari aplikasi Comatoze. Pasang APK terbaru lalu buka ulang manager.','shield');
+ const t=spSt(),e=spEdgeOK()?spEdgeGet():{side:spSide(),len:50,sens:50};EDG.side=e.side;EDG.len=e.len;EDG.sens=e.sens;
+ const on=t===1,lenK=e.len<=30?15:e.len>=70?85:50;
+ const rc=(REC&&REC.sc)||{};
+ return `${V.grp(V.tog('side','Aktifkan Sidepanel','Tampilkan overlay Sidepanel di dalam game',t!==0,'swpToggle(this.checked)',{c:'#7c4dff'}))}
+ ${t===-1?V.note('<b>Izin belum diberikan.</b> Aktifkan "Tampil di atas aplikasi lain" untuk Comatoze, lalu kembali ke sini.','shield'):''}
+ ${V.sec('Sesuaikan Sidepanel')}
+ <div class="v9prev"><div class="ph"><i class="${e.side?'r':'l'}" style="height:${30+e.len*.4}%"></i></div><div class="tx"><b>Pratinjau bilah tepi</b><span>Sisi ${e.side?'kanan':'kiri'} · ${lenK===15?'ringkas':lenK===85?'panjang':'seimbang'}</span><br><span class="chp ${on?'on':''}">${on?'Aktif':'Nonaktif'}</span></div></div>
+ <div class="v9g"><div class="v9r v9blk"><h4>Posisi Tepi Tersemat</h4><p>Letak bilah tarik di layar. Posisi naik/turun: tahan bilah lalu geser.</p><div class="v9seg"><button class="${e.side?'':'on'}" onclick="edgeSide(0);renderSub()">Sisi Kiri</button><button class="${e.side?'on':''}" onclick="edgeSide(1);renderSub()">Sisi Kanan</button></div></div>
+ <div class="v9r v9blk"><h4>Panjang Bilah Tepi</h4><p>Seberapa tinggi area tarik di tepi layar.</p><div class="v9seg">${[[15,'Ringkas'],[50,'Seimbang'],[85,'Panjang']].map(([v,l])=>`<button class="${lenK===v?'on':''}" onclick="edgePick('len',${v});renderSub()">${l}</button>`).join('')}</div></div>
+ ${V.nav('widgets','Widget &amp; Spanduk','Warna aksen dan spanduk panel',"openSub('theme')",{c:'#3a86ff'})}</div>
+ ${V.sec('Fitur Sidepanel')}
+ <div class="v9tl">${V.tile('video','Rekam Layar',(rc.res||720)+'@'+(rc.fps||60),"openSub('rec')",{c:'#d32f2f'})}${V.tile('pulse','Monitor Langsung','Tombol di dalam panel',"",{c:'#00897b'})}${V.tile('palette','Skema warna','Warna layar',"openSub('color')",{c:'#8338ec'})}${V.tile('target','Crosshair','Tombol di dalam panel',"",{c:'#f9a825'})}${V.tile('touch','Makro Sentuh','Belum tersedia',"",{c:'#3a86ff',dis:1})}${V.tile('mic','Pengubah Suara','Tidak tersedia',"",{c:'#e91e63',dis:1})}</div>`;}};
+
+/* ===== FPSGO ===== */
+SUBS.fpsgo={t:'Pengaturan FPSGO',f:s=>{
+ return `${V.note('<b>FPSGO</b> adalah penjadwal frame kernel MediaTek. Saat aktif ia boleh menurunkan clock secara dinamis; matikan bila ingin clock lebih stabil di profil performa.','speed')}
+ ${V.grp(V.feInv('fpsgooff','speed','Aktifkan FPSGO dalam profil performa','Mati = FPSGO dimatikan lewat fpsgo_enable=0 selama Comatoze menjaga',{c:'#00897b'}))}
+ ${V.sec('Preferensi penyesuaian')}${V.grp(V.fe('framepace','pulse','Parameter FPSGO dan GED','Frame pacing: clock CPU ditahan, GPU lebih cepat naik saat game jalan',{c:'#3a86ff'}))}
+ ${gedCard(s)||V.note('GPU Boost (GED) tidak terdeteksi di kernel ini.','info')}`;}};
+
+/* ===== Governor ===== */
+V.G={C:{av:[],cur:''},I:{av:[],cur:''},G:{av:[],cur:''},cfg:{},cap:0,ld:0};
+V.gLoad=()=>{if(V.G.ld)return;V.G.ld=1;
+ run('tune_info').then(r=>{V.out(r).split('\n').forEach(l=>{const a=l.trim().split('|');if(a[0]==='TUNE'&&V.G[a[1]]!==undefined&&a[1].length===1)V.G[a[1]]={av:(a[2]||'').trim().split(/\s+/).filter(Boolean),cur:(a[3]||'').trim()};if(a[0]==='TUNE'&&a[1]==='H')V.G.G={av:(a[2]||'').trim().split(/\s+/).filter(Boolean),cur:(a[3]||'').trim()};});if(sub==='gov')renderSub();});
+ run('govcfg get').then(r=>{V.G.cfg={};V.out(r).split('\n').forEach(l=>{const a=l.trim().split('|');if(a[0]!=='GOV')return;if(a[1]==='CAP')V.G.cap=+a[3]||0;else V.G.cfg[a[1]+a[2]]=(a[3]||'').trim();});if(sub==='gov')renderSub();});};
+V.CAPS=[0,8,16,24,32,40];
+V.MD=[['balance','Seimbang','Keseimbangan performa dan baterai'],['perf','Performa','Respons paling cepat, lebih panas'],['eco','Hemat daya','Clock rendah, suhu dingin']];
+window.v9Gov=function(t,m){const key=t+m,av=(V.G[t]||{}).av||[],mn=V.MD.find(x=>x[0]===m)[1],ttl={C:'Governor CPU',I:'Penjadwal I/O',G:'Governor GPU Mali'}[t];
+ if(!av.length){toast('Daftar tidak terbaca dari kernel');return;}
+ V.sheet(ttl+' · '+mn,'Dipakai saat profil '+mn.toLowerCase()+' aktif','gear',[['-','Default','Pakai pilihan bawaan Comatoze']].concat(av.map(g=>[g,g,g===V.G[t].cur?'Sedang dipakai kernel':''])),V.G.cfg[key]||'-',async v=>{if(await V.ok(`govcfg set ${t} ${m} ${v}`,'Disimpan · berlaku di profil berikutnya')){V.G.cfg[key]=v==='-'?'':v;renderSub();}});};
+window.v9Cap=function(i){const v=V.CAPS[+i];V.G.cap=v;const l=$('#v9capv');if(l)l.textContent=v?v+'%':'Nonaktif';clearTimeout(V.ct);V.ct=setTimeout(()=>V.ok('govcfg cap '+v,'Batas frekuensi '+(v?v+'%':'dimatikan')),350);};
+V.gRows=t=>V.grp(V.MD.map(([m,n])=>{const v=V.G.cfg[t+m];return V.nav(t==='I'?'swap':'gear',n,'Profil '+n.toLowerCase(),`v9Gov('${t}','${m}')`,{val:v||'Default',nochv:1,c:t==='C'?'#3a86ff':t==='I'?'#00897b':'#f9a825'});}).join(''));
+SUBS.gov={t:'Pengaturan Governor',f:s=>{V.gLoad();const ci=Math.max(0,V.CAPS.indexOf(V.G.cap));
+ return `${V.note('Governor dan penjadwal dipasang tiap profil (Seimbang, Performa, Hemat daya). Pilih <b>Default</b> bila ragu. Mode Nonaktifkan Tweak menjeda semua ini.','info')}
+ ${V.sec('Pengaturan CPU')}${V.gRows('C')}
+ <div class="v9g"><div class="v9r v9blk"><div class="v9slr"><b>Batasi Frek. CPU</b><span class="val" id="v9capv">${V.G.cap?V.G.cap+'%':'Nonaktif'}</span></div><p>Turunkan frekuensi maksimum CPU di bawah batas kernel untuk mengurangi panas.</p>
+  <input class="sl" type="range" min="0" max="5" step="1" value="${ci}" oninput="v9Cap(this.value);_sliderInit()"><div class="v9lb"><span>Nonaktif</span><span>40%</span></div></div></div>
+ ${V.sec('Pengaturan I/O')}${V.gRows('I')}
+ ${V.sec('Pengaturan GPU Mali')}${V.gRows('G')}`;}};
+
+/* ===== Preferensi ===== */
+SUBS.pref={t:'Preferensi',f:s=>{
+ const it=[['threadpin','layers','Penyesuaian penjadwalan','Prioritas thread game'],['framepace','pulse','Frame pacing','Penstabil FPS saat game'],['scrollboost','speed','Scroll &amp; render boost','Scroll lebih responsif'],['smooth','shield','Anti kill proses latar','Cegah app latar ditutup'],['fastload','dl','Fast loading','Percepat loading game'],['bkt','gear','Kernel tweaks','Scheduler, memori dan jaringan'],['lessdbg','bug','Kurangi overhead debug','Matikan sebagian log sistem']];
+ return `${V.note('Preferensi sistem yang bisa diatur di perangkat ini. Pengaturan yang tidak punya dukungan kernel (mis. WALT hanya untuk Snapdragon) tidak ditampilkan.','info')}
+ ${V.grp(it.map(([id,ic,t,d])=>V.fe(id,ic,t,d,{c:'#e91e63'})).join(''))}`;}};
+
+/* ===== Personalisasi ===== */
+V.pt='acc';V.RAD=[['round','Membulat'],['soft','Halus'],['mild','Lembut']];
+V.rad=()=>lsGet('ux_rad')||'round';
+V.applyRad=v=>{if(v==='round')delete document.documentElement.dataset.rad;else document.documentElement.dataset.rad=v;lsSet('ux_rad',v);};
+window.v9Pt=function(k){V.pt=k;renderSub();};
+window.v9Mode=function(k){applyTheme(k);try{renderSub();}catch(e){}};
+window.v9Acc=function(k){applyAcc(k);renderSub();};
+window.v9Rad=function(k){V.applyRad(k);renderSub();};
+SUBS.pers={t:'Personalisasi',f:s=>{const th=curTheme(),ca=curAcc();
+ const sw=ACC_OPTS.map(([k])=>{const c=ACC_SW[k]||ACC_SW.mawar;return `<button class="${ca===k?'on':''}" style="--c1:${c[0]}" onclick="v9Acc('${k}')" aria-label="${k}"></button>`;}).join('');
+ return `<div class="v9prev"><div class="ph" style="border-color:var(--ac)"><i class="l"></i></div><div class="tx"><b>Pratinjau</b><span>Warna aksen dan bentuk mengikuti pilihanmu</span><br><span class="chp on">${(ACC_OPTS.find(x=>x[0]===ca)||['',ca])[1]}</span></div></div>
+ ${V.sec('Warna')}<div class="v9tabs"><button class="${V.pt==='acc'?'on':''}" onclick="v9Pt('acc')">Warna aksen</button><button class="${V.pt==='skin'?'on':''}" onclick="v9Pt('skin')">Gaya tampilan</button></div>
+ ${V.pt==='acc'?`<div class="v9g"><div class="v9r v9blk"><div class="v9sw">${sw}</div></div></div>`:skinPicker()}
+ <div class="v9g"><div class="v9r v9blk"><h4>Mode</h4><p>Ikuti sistem, terang, gelap, atau gelap total untuk layar AMOLED.</p><div class="v9seg">${[['auto','auto','Auto'],['light','sun','Terang'],['dark','moon','Gelap'],['amoled','amoled','AMOLED']].map(([k,ic,l])=>`<button class="${th===k?'on':''}" onclick="v9Mode('${k}')" aria-label="${l}"><svg viewBox="0 0 24 24"><path d="${P[ic]}"/></svg></button>`).join('')}</div></div></div>
+ ${V.sec('Bentuk &amp; ukuran')}<div class="v9g"><div class="v9r v9blk"><h4>Kebulatan</h4><p>Sudut kartu dan daftar.</p><div class="v9seg">${V.RAD.map(([k,l])=>`<button class="${V.rad()===k?'on':''}" onclick="v9Rad('${k}')">${l}</button>`).join('')}</div></div></div>
+ ${V.sec('Lanjutan')}${V.grp(V.nav('palette','Banner dan latar','Gambar spanduk, efek, kartu karakter',"openSub('theme')",{c:'#8338ec'})+V.nav('game','Karakter','Pendamping di aplikasi',"openSub('chr')",{c:'#00897b'}))}`;}};
+if(V.rad()!=='round')V.applyRad(V.rad());
+
+/* ===== Skema warna ===== */
+V.CD=['#cfcfcf','#ffb74d','#ff8a65','#64b5f6','#e040fb','#ffd54f','#81c784'];
+const _cs0=SUBS.color.f;
+SUBS.color={t:'Skema warna',f:s=>{const c=s.color||{sat:100,r:100,g:100,b:100,con:100,bri:100,wrm:0};
+ const same=COL_PRE.findIndex(p=>p[1]===c.sat&&p[2]===c.r&&p[3]===c.g&&p[4]===c.b&&p[5]===c.con&&p[6]===c.bri&&p[7]===c.wrm);
+ const nm=same>=0?COL_PRE[same][0]:'Kustom';
+ let h=_cs0(s);
+ h=h.replace(/<button class="chip" onclick="colorPre\((\d+)\)">/g,(m,i)=>`<button class="chip" onclick="colorPre(${i})"><i style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:${V.CD[+i%V.CD.length]};border:1px solid #0003"></i>`);
+ return `<div class="v9hero"><div class="cs"><span>${nm}</span><span>R ${c.r*10} · G ${c.g*10} · B ${c.b*10} · S ${c.sat*10}</span></div></div>${h}`;}};
+
+/* ===== Telemetri FPS (judul) ===== */
+const _rs0=SUBS.rec.f;
+SUBS.rec={t:'Telemetri FPS',f:s=>{let h=_rs0(s);if(/Belum ada rekaman/.test(h))h=h.replace(/<div class="card"><div class="note"><b>Belum ada rekaman\.<\/b>[\s\S]*?<\/div><\/div>/,`<div class="v9empty">${V.i('pulse')}<b>Belum ada rekaman</b><span>Sesi framerate yang direkam akan muncul di sini.</span></div>`);return h;}};
+
+/* ===== Log ===== */
+V.log='';V.logLd=0;
+SUBS.log={t:'Log',f:s=>{if(!V.logLd){V.logLd=1;run('tail -n 160 /data/adb/ultrapower/game.log 2>/dev/null').then(r=>{V.log=V.out(r)||'(log kosong)';V.logLd=0;if(sub==='log')renderSub();});}
+ return `<pre class="v9log">${E(V.log||'Memuat…')}</pre><div style="height:12px"></div><button class="btn ghost" onclick="V.log='';renderSub()">${IC.x||''} Muat ulang</button>`;}};
+
+/* ===== TAB PENGATURAN ===== */
+const hap=()=>lsGet('ux_hap')==='1',fxOn=()=>lsGet('ux_fx')!=='0';
+window.v9Hap=function(on){lsSet('ux_hap',on?'1':'0');if(on)try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}};
+window.v9Fx=function(on){lsSet('ux_fx',on?'1':'0');toast(on?'Notifikasi toast aktif':'Notifikasi toast dimatikan',1400);};
+document.addEventListener('click',e=>{if(hap()&&e.target.closest&&e.target.closest('button,label,.chip'))try{navigator.vibrate&&navigator.vibrate(8);}catch(x){}},true);
+V.spic=lsGet('ux_spic')!=='0';
+V.lic=(()=>{try{return typeof ksu!=='undefined'&&ksu.launcherOn?!!ksu.launcherOn():true;}catch(e){return true;}})();
+window.v9Lic=async function(on){V.lic=on;await obSetIcon(on);};
+window.v9Spic=async function(on){V.spic=on;await obSetSpace(on);};
+window.v9Svc=async function(){fxB('Mulai ulang layanan');const r=await run('svc_restart');const o=V.out(r);if(/^OK/.test(o))fxE('Layanan dimulai ulang');else toast('Gagal: '+(o.split('|')[1]||'tidak ada respon'));};
+window.v9Save=async function(){toast('Membuat laporan…');const r=await run('probe');toast(/\S/.test(V.out(r))?'Tersimpan: /sdcard/UltraPower-probe.txt':'Laporan kosong');};
+window.v9Uninst=function(){V.sheet('Copot pemasangan?','Modul dihapus saat perangkat dinyalakan ulang','del',[['n','Batal','Tidak ada yang diubah'],['y','Ya, copot modul','Menandai modul untuk dihapus di reboot berikutnya']],'n',async k=>{if(k!=='y')return;const r=await run('touch /data/adb/modules/ultrapower/remove && echo OK');toast(/OK/.test(V.out(r))?'Modul akan dicopot saat reboot':'Gagal menandai modul');});};
+window.v9About=function(){V.sheet('Comatoze v'+(typeof VER!=='undefined'?VER:''),'Modul performa dan Game Space','info',[['tg','Channel Telegram','t.me/ProjectComatoze'],['ob','Ulangi pengenalan','Tampilkan layar sambutan lagi']],'',k=>{if(k==='tg')openTg();else obReplay();});};
+window.pageSet=function(s){const d=s.dev||{},f=s.feat||{};
+ const inv=!f.gameprofile;
+ return `${V.grp(V.nav('palette','Personalisasi','Warna aksen, gambar spanduk, dan bentuk',"openSub('pers')",{c:'#8338ec'}))}
+ ${V.sec('Fitur')}${V.grp(
+  V.tog('vib','Umpan Balik Haptik','Getar ringan saat menyentuh tombol',hap(),'v9Hap(this.checked)',{c:'#e91e63'})+
+  V.tog('notif','Tampilkan notifikasi Toast','Pesan singkat saat menerapkan pengaturan',fxOn(),'v9Fx(this.checked)',{c:'#f9a825'})+
+  V.tog('timer','Nonaktifkan mode otomatis','Profil tidak berganti sendiri saat game dibuka',inv,"setFeat('gameprofile',!this.checked)",{c:'#3a86ff'})+
+  V.tog('eq','Suara klik','Bunyi keyboard saat mengetuk',!!SND.on,'sndTog()',{c:'#00897b'}))}
+ ${V.sec('Lainnya')}${V.grp(
+  V.tog('home','Tampilkan ikon aplikasi di layar utama','Ikon Comatoze di peluncur',V.lic,'v9Lic(this.checked)',{c:'#3a86ff'})+
+  V.tog('pad','Tampilkan Space di Peluncur','Ikon Game Space di peluncur',V.spic,'v9Spic(this.checked)',{c:'#7c4dff'})+
+  V.nav('refresh','Mulai ulang layanan','Mulai ulang daemon Comatoze',"v9Svc()",{c:'#00897b',nochv:1})+
+  V.nav('save','Simpan log','Simpan laporan ke /sdcard/UltraPower-probe.txt',"v9Save()",{c:'#3a86ff',nochv:1})+
+  V.tog('bug','Log verbose daemon','Kirim log daemon ke logcat',!!f.vlog,"setFeat('vlog',this.checked)",{c:'#f9a825'})+
+  V.nav('flask','Eksperimental','Fitur uji coba, berisiko',"openSub('exp')",{c:'#8338ec'})+
+  V.nav('gear','Fitur Sistem','Terapkan saat boot, boost touch, kernel tweaks',"openSub('sys')",{c:'#3a86ff'})+
+  V.nav('info','Perangkat &amp; Laporan',E((typeof devName==='function'&&devName(d))||'Info perangkat'),"openSub('dev')",{c:'#00897b'})+
+  V.nav('pad','T minal','Terminal root',"openSub('sh')",{c:'#00897b'})+
+  V.nav('swap','Bahasa',LANG()==='en'?'English':'Bahasa Indonesia',"langDlg()",{c:'#3a86ff'})+
+  V.nav('del','Copot pemasangan','Hapus modul saat reboot',"v9Uninst()",{cls:'v9red',nochv:1})+
+  V.nav('info','Tentang','Versi '+(typeof VER!=='undefined'?VER:''),"v9About()",{c:'#3a86ff'}))}`;};
+
+/* ===== Mulai ulang (power sheet) ===== */
+PWR.off='reboot -p';PWR.systemui='killall com.android.systemui';
+window.pwrMenu=function(e){if(e&&e.stopPropagation)e.stopPropagation();const pm=$('#pm');if(pm)pm.hidden=true;
+ V.sheet('Mulai ulang','Pilih cara memulai ulang perangkat','power',[['reboot','Mulai ulang','Nyalakan ulang seluruh sistem'],['soft','Mulai ulang ke ruang pengguna','Hanya restart framework (soft reboot)'],['systemui','Mulai ulang SystemUI','Segarkan bilah status dan panel'],['recovery','Mode Recovery','Masuk ke recovery'],['bootloader','Bootloader','Masuk ke fastboot'],['download','Mode Download','Masuk ke mode download'],['off','Matikan','Matikan perangkat'],['ref','Segarkan data','Muat ulang status modul']],'',k=>{
+  if(k==='ref'||k==='systemui'||k==='soft'){pwrDo(k);return;}
+  setTimeout(()=>V.sheet('Lanjutkan?','Perangkat akan segera '+(k==='off'?'mati':'mulai ulang'),'power',[['n','Batal',''],['y','Ya, lanjutkan','Pastikan pekerjaan sudah tersimpan']],'n',v=>{if(v==='y')pwrDo(k);}),330);});};
 })();
 </script>
 </body>
