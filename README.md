@@ -96,6 +96,20 @@ bila berkas tidak ada/basi, aplikasi otomatis memakai jalur lama (proses `su` + 
 - Saklar mati tidak lagi hitam (manager dan panel). Notifikasi mode: ringkas hanya judul+teks; pilihan mode (teks saja, tanpa latar) muncul setelah diperbesar. Navigasi manager: lingkaran berwarna di balik tiap ikon, latar blur tetap.
 - Migrasi skrip → Rust dilakukan bertahap; tahap pertama: daftar game.
 
+## Revisi v560
+- Backend `ultrapower` kini Rust (`rust/src/up/`), skrip shell tinggal pintu masuk.
+- Mulai game: aplikasi menjalankan `ultrapowerd up gameprep` lalu membuka game lewat `startActivity` (tanpa skrip shell dan `am start`).
+- Navbar menguncup jadi bulatan di tengah saat scroll turun, melebar lagi saat scroll naik.
+- `module.prop`: `versionCode=` diperbaiki; `ver` tidak lagi mencari `SCRIPT_VER=`.
+
+## Revisi v559
+- Tab Penyesuaian: kartu ber-ikon (Fitur Sistem, CPU & GPU, Tweak Ekstra, Thermal, Hemat Daya, Pembersih RAM, Spoof, ZRAM, I/O, DNS, Grafis UE, Eksperimental, Perawatan, Utilitas). Halaman "Fitur Sistem" hanya 8 saklar sistem.
+- Pilihan gaya tampilan (Klasik/Blockcraft/GTA Pixel/Rack) dihapus beserta CSS-nya; Tema tinggal warna aksen, mode, banner.
+- Comatoze Space digabung ke APK utama (`SpaceActivity` + alias `SpaceLauncher`, on/off lewat pengaturan tanpa root). Modul `space/`, `space.apk`, gate root native dihapus; Game Space tidak meminta root sendiri.
+
+## Perbaikan v558
+- "Halaman web tidak tersedia (ERR_HTTP_RESPONSE_CODE_FAILURE)" saat APK dibuka: UI dibaca dari modul lewat root, jadi gagal bila root belum diberikan / modul belum ada (sejak layar pemeriksaan dihapus). Salinan `index.html` sekarang ikut di dalam APK (`assets` menunjuk `module/webroot`) dan dipakai sebagai cadangan; bila modul terbaca, versi modul tetap diutamakan.
+
 ## Revisi v557
 - Manager: Telemetri FPS hanya daftar aplikasi lalu hasil rekaman; pengaturan rekam (resolusi, bitrate, fps, saklar) ada di overlay Game Space.
 - Penyesuaian dipadatkan; fitur lama pindah ke Fitur Sistem; menu Daya/kontrol suhu ganda dihapus. Pengaturan dipecah jadi sub-halaman (Ikon & peluncur, Layanan & log, Sistem & perangkat).

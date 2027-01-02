@@ -50,7 +50,6 @@ import java.util.regex.Pattern;
 public class MainActivity extends Activity {
     private static final String HOST = "comatoze.local";
     private WebView wv;
-    private WebView gate;
     private boolean checking = false;
     private FrameLayout rootView;
     private final ExecutorService pool = Executors.newCachedThreadPool();
@@ -71,14 +70,13 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.parseColor("#080C0A"));
         if (isSpace()) { immersive(); watchInsets(); }
         // Tidak ada layar pemeriksaan terpisah: manager langsung terbuka dan onboarding di dalamnya
-        // yang memeriksa root/modul. Pemeriksaan root di latar tetap jalan (layanan, izin latar).
-        fast = true;
+        // yang memeriksa root/modul. Game Space tidak meminta root sendiri (izin root milik aplikasi yang sama).
         startWeb();
         checkRoot();
     }
 
-    /** Apakah ini APK Comatoze Space (paket com.comatoze.space)? Kode & aset dipakai bersama dengan manager. */
-    private boolean isSpace() { return getPackageName().endsWith(".space"); }
+    /** Mode Game Space? Ya bila dibuka lewat SpaceActivity (ikon Comatoze Space); UI & kode dipakai bersama manager. */
+    protected boolean isSpace() { return false; }
 
     /** Alamat halaman + parameter: space=1 (mode Game Space), lang/th/acc (sinkron dari manager), sub (buka sub-halaman manager). */
     private String webUrl() {
@@ -100,26 +98,6 @@ public class MainActivity extends Activity {
         super.onNewIntent(i);
         setIntent(i);
         if (wv != null && (i.hasExtra("sub") || i.hasExtra("lang"))) wv.loadUrl(webUrl());
-    }
-
-    private boolean fast = false;
-    private boolean gateForced = false;
-
-    private void ensureGate() {
-        if (gate != null) return;
-        gate = new WebView(this);
-        gate.setBackgroundColor(Color.parseColor("#080C0A"));
-        gate.getSettings().setJavaScriptEnabled(true);
-        gate.addJavascriptInterface(new GateBridge(), "Gate");
-        gate.setWebViewClient(new WebViewClient() {
-            @Override public void onPageFinished(WebView v, String url) { checkRoot(); }
-        });
-        rootView.addView(gate, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        gate.loadUrl("file:///android_asset/gate.html");
-    }
-
-    private void gateState(final String st) {
-        ui.post(new Runnable() { @Override public void run() { if (gate != null) gate.evaluateJavascript("setState('" + st + "')", null); } });
     }
 
     /** Pastikan bebas optimasi baterai: root sudah mencoba (appperm); bila sistem masih membatasi, minta izin resmi (maks. 2 kali). */
@@ -145,53 +123,27 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) { }
     }
 
+    /** Cek root + modul di latar (tanpa layar penghalang; status tampil di onboarding/manager). Tidak dipakai di Game Space. */
     private void checkRoot() {
-        if (checking) return;
+        if (checking || isSpace()) return;
         checking = true;
-        if (!fast) gateState("wait");
         pool.execute(new Runnable() {
             @Override public void run() {
                 final boolean root = Root.available();
-                if (root && !fast) gateState("mod");
                 final boolean mod = root && Root.exec("test -f " + Root.MOD + "/webroot/index.html").code == 0;
-                if (root && mod) Root.exec(Root.BIN + " appperm");
-                if (root && mod) {
+                if (mod) {
+                    Root.exec(Root.BIN + " appperm");
                     try { startForegroundService(new Intent(MainActivity.this, StatusService.class)); } catch (Throwable ignored) { }
+                    askBackground();
                 }
-                if (root && mod) askBackground();
                 ui.post(new Runnable() {
                     @Override public void run() {
                         checking = false;
-                        if (root && mod) getSharedPreferences("cz", MODE_PRIVATE).edit().putBoolean("rootok", true).apply();
-                        if (fast) {
-                            if (root && mod) return;
-                            // Akses root hilang / modul tidak ada: cukup catat; statusnya tampil di onboarding/manager.
-                            getSharedPreferences("cz", MODE_PRIVATE).edit().putBoolean("rootok", false).apply();
-                            return;
-                        }
-                        if (!root) gateState("denied");
-                        else if (!mod) gateState("nomod");
-                        else {
-                            gateState("ok");
-                            ui.postDelayed(new Runnable() { @Override public void run() {
-                                if (wv == null) startWeb();
-                                else if (gateForced) {
-                                    gateForced = false;
-                                    if (gate != null) { rootView.removeView(gate); gate.destroy(); gate = null; }
-                                    wv.reload();
-                                }
-                            } }, 800);
-                        }
+                        getSharedPreferences("cz", MODE_PRIVATE).edit().putBoolean("rootok", mod).apply();
                     }
                 });
             }
         });
-    }
-
-    private class GateBridge {
-        @JavascriptInterface public void retry() {
-            ui.post(new Runnable() { @Override public void run() { checkRoot(); } });
-        }
     }
 
     private static final int REQ_PICK = 4107;
@@ -270,11 +222,6 @@ public class MainActivity extends Activity {
         });
         rootView.addView(wv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         wv.loadUrl(webUrl());
-        ui.postDelayed(new Runnable() {
-            @Override public void run() {
-                if (gate != null && !gateForced) { rootView.removeView(gate); gate.destroy(); gate = null; }
-            }
-        }, 900);
     }
 
     /** Space: layar benar-benar penuh (status bar + nav bar disembunyikan, konten sampai ke area kamera/cutout). */
@@ -388,8 +335,17 @@ public class MainActivity extends Activity {
                 if (p == null || p.equals("/") || p.isEmpty()) p = "/index.html";
                 if (p.contains("..") || !p.matches("/[A-Za-z0-9_./-]+")) return notFound();
                 Root.Res r = Root.exec("cat " + Root.MOD + "/webroot" + p);
-                if (r.code != 0 || r.raw.length == 0) return notFound();
-                return new WebResourceResponse(mime(p), "utf-8", new ByteArrayInputStream(r.raw));
+                if (r.code == 0 && r.raw.length > 0) return new WebResourceResponse(mime(p), "utf-8", new ByteArrayInputStream(r.raw));
+                // Root belum diberikan / modul belum terpasang: pakai salinan UI yang ikut di dalam APK
+                try {
+                    java.io.InputStream in = getAssets().open(p.substring(1));
+                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                    in.close();
+                    return new WebResourceResponse(mime(p), "utf-8", new ByteArrayInputStream(bo.toByteArray()));
+                } catch (Exception e2) { return notFound(); }
             }
         } catch (Exception ignored) { }
         return null;
@@ -543,6 +499,47 @@ public class MainActivity extends Activity {
         }
 
         /** Apakah ikon peluncur APK ini sedang tampil? */
+        /**
+         * Mulai game secepat mungkin: persiapan root (biner Rust langsung, dibatasi 2 dtk) lalu dibuka lewat startActivity,
+         * tanpa skrip shell dan tanpa `am start`. false = game tidak punya activity peluncur (JS memakai jalur root).
+         */
+        @JavascriptInterface
+        public boolean launchGame(final String pkg) {
+            if (pkg == null || !pkg.matches("[A-Za-z0-9._]+")) return false;
+            final Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i == null) return false;
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            pool.execute(new Runnable() {
+                @Override public void run() {
+                    Root.exec(Root.RS + " up gameprep " + pkg + " >/dev/null 2>&1", 2);
+                    ui.post(new Runnable() { @Override public void run() {
+                        try { startActivity(i); } catch (Throwable ignored) { }
+                    } });
+                }
+            });
+            return true;
+        }
+
+        /** Ikon peluncur Comatoze Space (alias SpaceLauncher) tampil? */
+        @JavascriptInterface
+        public boolean spaceLauncherOn() {
+            try {
+                return getPackageManager().getComponentEnabledSetting(new android.content.ComponentName(MainActivity.this, "com.comatoze.SpaceLauncher"))
+                        != android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            } catch (Throwable t) { return true; }
+        }
+
+        /** Tampilkan/sembunyikan ikon Comatoze Space di layar utama (tanpa root). Mengembalikan kondisi akhir. */
+        @JavascriptInterface
+        public boolean setSpaceLauncher(boolean on) {
+            try {
+                getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(MainActivity.this, "com.comatoze.SpaceLauncher"),
+                        on ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        android.content.pm.PackageManager.DONT_KILL_APP);
+            } catch (Throwable t) { }
+            return spaceLauncherOn();
+        }
+
         @JavascriptInterface
         public boolean launcherOn() {
             try {
@@ -555,9 +552,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean openSpace(String lang, String th, String acc) {
             try {
-                Intent i = new Intent().setClassName("com.comatoze.space", "com.comatoze.MainActivity");   // eksplisit: tetap jalan walau ikon peluncur Space disembunyikan
-                if (i.resolveActivity(getPackageManager()) == null) i = getPackageManager().getLaunchIntentForPackage("com.comatoze.space");
-                if (i == null) return false;
+                Intent i = new Intent(MainActivity.this, SpaceActivity.class);   // eksplisit: tetap jalan walau ikon peluncur Space disembunyikan
                 i.putExtra("lang", lang).putExtra("th", th).putExtra("acc", acc);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 startActivity(i);
@@ -569,8 +564,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean openManager(String sub) {
             try {
-                Intent i = getPackageManager().getLaunchIntentForPackage("com.comatoze");
-                if (i == null) return false;
+                Intent i = new Intent(MainActivity.this, MainActivity.class);
                 if (sub != null && sub.length() > 0) i.putExtra("sub", sub);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 startActivity(i);
@@ -611,7 +605,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (wv != null && !getSharedPreferences("cz", MODE_PRIVATE).getBoolean("rootok", false)) checkRoot(); // root baru diberikan lewat onboarding
+        if (wv != null && !isSpace() && !getSharedPreferences("cz", MODE_PRIVATE).getBoolean("rootok", false)) checkRoot(); // root baru diberikan lewat onboarding
         if (spWant) {
             spWant = false;
             if (SwipePanel.canDraw(this)) SwipePanel.setEnabled(this, true);

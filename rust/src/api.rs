@@ -19,7 +19,7 @@ use std::os::unix::process::CommandExt;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant, SystemTime};
 
-const APPS: [&str; 2] = ["com.comatoze", "com.comatoze.space"];
+const APPS: [&str; 1] = ["com.comatoze"];
 const WANT_TTL: Duration = Duration::from_secs(6);
 
 /// Daftar folder tujuan tulis: (folder, pemilik untuk chown bila salinan di data aplikasi).
@@ -226,10 +226,9 @@ pub fn run_daemon() {
     }
 }
 
-fn start() {
+fn start_impl() -> Result<Option<i64>, String> {
     if let Some(p) = running_pid() {
-        println!("OK|running|{}", p);
-        return;
+        return Ok(Some(p));
     }
     let exe = std::env::current_exe().unwrap_or_else(|_| std::path::PathBuf::from("/data/adb/modules/ultrapower/bin/ultrapowerd"));
     let mut c = std::process::Command::new(exe);
@@ -243,10 +242,23 @@ fn start() {
     match c.spawn() {
         Ok(ch) => {
             std::mem::forget(ch);
-            println!("OK|started");
+            Ok(None)
         }
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+fn start() {
+    match start_impl() {
+        Ok(Some(p)) => println!("OK|running|{}", p),
+        Ok(None) => println!("OK|started"),
         Err(e) => println!("ERR|gagal memulai: {}", e),
     }
+}
+
+/// Mulai daemon tanpa mencetak apa pun (dipakai `boot`).
+pub fn start_quiet() {
+    let _ = start_impl();
 }
 
 fn stop() {
@@ -259,12 +271,16 @@ fn stop() {
     }
 }
 
-fn status_cmd() {
+pub fn status_line() -> String {
     let age = fs::metadata(dpath("api/st")).and_then(|m| m.modified()).ok().and_then(|t| SystemTime::now().duration_since(t).ok()).map(|d| d.as_secs() as i64).unwrap_or(-1);
     match running_pid() {
-        Some(p) => println!("API|alive|{}|{}", p, age),
-        None => println!("API|dead|0|{}", age),
+        Some(p) => format!("alive|{}|{}", p, age),
+        None => format!("dead|0|{}", age),
     }
+}
+
+fn status_cmd() {
+    println!("API|{}", status_line());
 }
 
 pub fn cli(a: &[&str]) {

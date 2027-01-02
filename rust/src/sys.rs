@@ -13,6 +13,18 @@ fn names(dir: &str, prefix: &str) -> Vec<String> {
 
 const CPUF: &str = "/sys/devices/system/cpu/cpufreq";
 
+/// Nilai field /proc/meminfo dalam kB (mis. "MemTotal"), 0 bila tidak ada.
+pub fn meminfo_kb(key: &str) -> i64 {
+    let s = std::fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    for l in s.lines() {
+        let mut it = l.split_whitespace();
+        if it.next() == Some(&format!("{}:", key)) {
+            return it.next().and_then(|x| x.parse::<i64>().ok()).unwrap_or(0);
+        }
+    }
+    0
+}
+
 /// Frekuensi CPU tertinggi saat ini / maksimum (kHz).
 pub fn cpu_freq_max(file: &str) -> i64 {
     let mut m = 0;

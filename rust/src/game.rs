@@ -52,22 +52,21 @@ fn pid_top(pid: i64, top: &[i64]) -> bool {
     fs::read_to_string(format!("/proc/{}/cgroup", pid)).map(|c| c.contains("top-app")).unwrap_or(false)
 }
 
-/// Cetak "paket pid" game di depan (kosong bila tidak ada). Prioritas: pid langsung di top-app, lalu pid terbesar yang lolos pid_top.
-pub fn gamefg() {
+/// Cari game di depan: (paket, pid). Prioritas: pid langsung di top-app, lalu pid terbesar yang lolos pid_top.
+pub fn gamefg_find() -> Option<(String, i64)> {
     let games: Vec<String> = match fs::read_to_string(dpath("games.txt")) {
         Ok(s) => s.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect(),
-        Err(_) => return,
+        Err(_) => return None,
     };
     if games.is_empty() {
-        return;
+        return None;
     }
     let top = top_tasks();
     let all: Vec<(String, Vec<i64>)> = games.into_iter().map(|g| { let p = pids_of(&g); (g, p) }).collect();
     for (g, ps) in &all {
         for p in ps {
             if top.contains(p) {
-                println!("{} {}", g, p);
-                return;
+                return Some((g.clone(), *p));
             }
         }
     }
@@ -79,7 +78,12 @@ pub fn gamefg() {
             }
         }
     }
-    if let Some((g, p)) = best {
+    best.map(|(g, p)| (g.to_string(), p))
+}
+
+/// Cetak "paket pid" game di depan (kosong bila tidak ada).
+pub fn gamefg() {
+    if let Some((g, p)) = gamefg_find() {
         println!("{} {}", g, p);
     }
 }

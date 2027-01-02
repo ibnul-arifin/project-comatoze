@@ -16,7 +16,6 @@
             <action android:name="android.intent.action.MAIN"/>
             <category android:name="android.intent.category.LAUNCHER"/>
         </intent>
-        <package android:name="com.comatoze.space"/>
     </queries>
 
     <application
@@ -41,6 +40,32 @@
             android:name=".Launcher"
             android:targetActivity=".MainActivity"
             android:icon="@mipmap/ic_launcher"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Comatoze Space: layar penuh landscape, tugas terpisah; ikon peluncurnya alias yang bisa di-on/off dari manager -->
+        <activity
+            android:name=".SpaceActivity"
+            android:label="Comatoze Space"
+            android:icon="@mipmap/ic_space"
+            android:theme="@style/SpaceTheme"
+            android:taskAffinity="com.comatoze.space"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode|smallestScreenSize|screenLayout"
+            android:windowSoftInputMode="adjustResize">
+        </activity>
+        <activity-alias
+            android:name=".SpaceLauncher"
+            android:targetActivity=".SpaceActivity"
+            android:label="Comatoze Space"
+            android:icon="@mipmap/ic_space"
             android:enabled="true"
             android:exported="true">
             <intent-filter>

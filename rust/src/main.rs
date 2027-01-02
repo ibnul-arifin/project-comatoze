@@ -14,6 +14,7 @@ mod status;
 mod sys;
 mod term;
 mod util;
+mod up;
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
@@ -53,6 +54,7 @@ fn main() {
         "gamecfg" => gamecfg::cli(&a.iter().skip(2).map(String::as_str).collect::<Vec<_>>()),
         "rr" => rr::cli(arg(2)),
         "soc" => soc::cli(),
+        "up" => up::dispatch(&a[2..]),
         "term_run" => term::run(arg(2), arg(3), arg(4)),
         "version" => println!("ultrapowerd {}", env!("CARGO_PKG_VERSION")),
         _ => {

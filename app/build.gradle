@@ -6,12 +6,13 @@ android {
         applicationId 'com.comatoze'
         minSdk 26
         targetSdk 33
-        versionCode 557
+        versionCode 560
         versionName '5'
     }
     buildTypes {
         release { minifyEnabled false; signingConfig signingConfigs.debug }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    sourceSets { main { assets.srcDirs = ['src/main/assets', '../module/webroot'] } }   // salinan UI dibawa di dalam APK sebagai cadangan bila modul/root belum siap
     lint { abortOnError false; checkReleaseBuilds false }
 }
