@@ -520,6 +520,18 @@ public class MainActivity extends Activity {
             return true;
         }
 
+        /** Versi modul yang aktif, dibaca dari properti sistem yang dipasang modul saat boot. Tidak butuh root; "" = tidak ada. */
+        @JavascriptInterface
+        public String moduleVer() {
+            try {
+                Process p = Runtime.getRuntime().exec(new String[]{"getprop", "debug.comatoze.module"});
+                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
+                    String v = r.readLine();
+                    return v == null ? "" : v.trim();
+                } finally { p.destroy(); }
+            } catch (Throwable t) { return ""; }
+        }
+
         /** Ikon peluncur Comatoze Space (alias SpaceLauncher) tampil? */
         @JavascriptInterface
         public boolean spaceLauncherOn() {
@@ -605,6 +617,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (wv != null) wv.evaluateJavascript("window.czResume&&czResume()", null); // baru kembali dari KernelSU: cek ulang
         if (wv != null && !isSpace() && !getSharedPreferences("cz", MODE_PRIVATE).getBoolean("rootok", false)) checkRoot(); // root baru diberikan lewat onboarding
         if (spWant) {
             spWant = false;

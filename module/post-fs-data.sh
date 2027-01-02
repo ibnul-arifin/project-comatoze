@@ -2,6 +2,9 @@
 MODDIR=${0%/*}
 DIR=/data/adb/ultrapower
 
+# penanda "modul aktif" yang boleh dibaca aplikasi tanpa root (hilang sendiri bila modul dimatikan/dihapus + reboot)
+resetprop -n debug.comatoze.module "$(sed -n 's/^versionCode=//p' $MODDIR/module.prop)"
+
 mkdir -p $DIR 2>/dev/null
 bn=$(cat $DIR/boot_try 2>/dev/null); bn=$(( ${bn:-0} + 1 )); echo $bn > $DIR/boot_try
 if [ $bn -ge 3 ]; then

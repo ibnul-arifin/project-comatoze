@@ -2428,7 +2428,7 @@ const LBL={};
 function exec(cmd){return new Promise(res=>{
   if(typeof ksu==='undefined'){res({code:-1,out:''});return;}
   const cb='cb_'+Date.now()+Math.floor(Math.random()*1e6);
-  window[cb]=(c,o)=>{delete window[cb];res({code:c,out:o||''});};
+  window[cb]=(c,o,e)=>{delete window[cb];res({code:c,out:o||'',err:e||''});};
   ksu.exec(cmd,'{}',cb);});}
 const run=a=>exec(BIN+' '+a+' </dev/null');
 /* Jalur cepat (uplite) + batas waktu: halaman Rekaman FPS / Unreal tidak lagi 'Memuat…' selamanya. Gagal/kosong -> coba skrip utama sekali. */
@@ -4585,7 +4585,7 @@ async function _load(){
   const f=_force;_force=false;
   const r=await run('status');
   if(!r.out&&S){$('#sub').textContent='Backend tidak terbaca (data lama)';return;}
-  if(!r.out){$('#sub').textContent='Backend tidak terbaca';$('#p-home').innerHTML='<div class="card"><div class="note"><b class="dg">Backend tidak terbaca.</b><br>Buka lewat WebUI KernelSU / APatch / MMRL dan pastikan modul aktif.</div></div>';return;}
+  if(!r.out){czFail(r);return;}
   if(!f&&r.out===_lastOut)return;_lastOut=r.out;
   try{localStorage.setItem(UXK,r.out);}catch(e){}
   const prev=S;S=parse(r.out);
@@ -4741,7 +4741,7 @@ load().then(()=>{try{if(window.SUBGO&&/^[A-Za-z0-9_:.-]+$/.test(window.SUBGO)){i
   return '<div class="az-setcard"><div class="az-setpreview"><span class="az-setlogo">C</span><i>v' + esc(VER) + '</i></div><div class="az-setmeta">' +
    row(en ? 'App name' : 'Nama aplikasi', 'Comatoze') +
    row(en ? 'Author' : 'Penulis', 'Project Comatoze') +
-   row(en ? 'Version code' : 'Kode versi', '5 · 560') +
+   row(en ? 'Version code' : 'Kode versi', '5 · 561') +
    row(en ? 'Package name' : 'Nama paket', 'com.comatoze') +
    row(en ? 'Device' : 'Perangkat', name) +
    row('Android', d.android ? 'Android ' + d.android : '—') +
@@ -4845,7 +4845,27 @@ const OBI={bell:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2 
  spark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>'};
 const OB={p:0,set:{icon:true,space:false,toast:true,noauto:false},chk:{}};
 const obOk=()=>{try{return localStorage.getItem('ux_onb')==='1';}catch(e){return true;}};
-function obInit(){if(window.SPACE||obOk())return;const o=$('#onb');if(!o)return;
+/* ---- pemeriksaan root & modul (dipakai pengenalan, layar gerbang, dan pesan gagal) ---- */
+const czT=async c=>{try{const r=await execT(c,15000);return ((r&&r.out)||'').trim();}catch(e){return '';}};
+const czModProp=()=>{try{return typeof ksu!=='undefined'&&ksu.moduleVer?String(ksu.moduleVer()||''):'';}catch(e){return '';}};
+async function czProbe(){const root=(await czT('id -u'))==='0';
+ const mod=!!czModProp()||(root&&(await czT('test -f /data/adb/modules/ultrapower/system/bin/ultrapower && test -f /data/adb/modules/ultrapower/bin/ultrapowerd && echo 1'))==='1');
+ return{root,mod};}
+const czRootHint=()=>LG('Buka KernelSU Next → Superuser → Comatoze, lalu aktifkan','Open KernelSU Next → Superuser → Comatoze and allow it');
+const czModHint=()=>LG('Flash modul di KernelSU Next lalu reboot','Flash the module in KernelSU Next, then reboot');
+async function czFail(r){$('#sub').textContent=LG('Backend tidak terbaca','Backend not readable');const q=await czProbe();if(S)return;
+ const why=!q.root?[LG('Akses root belum diberikan','Root access not granted'),czRootHint()]:!q.mod?[LG('Modul belum terpasang / aktif','Module not installed or disabled'),czModHint()]:
+  [LG('Perintah modul gagal','Module command failed'),'kode '+r.code+' · '+(String(r.err||'').trim().slice(0,300)||LG('tanpa keluaran','no output'))];
+ $('#p-home').innerHTML=`<div class="card"><div class="note"><b class="dg">${why[0]}</b><br>${esc(why[1])}</div><button class="btn tonal" style="margin-top:12px;width:100%" onclick="load()">${LG('Coba lagi','Try again')}</button></div>`;}
+/* kembali dari KernelSU: cek ulang tanpa harus menutup aplikasi */
+window.czResume=function(){const o=$('#onb');if(o&&!o.hidden){if(OB.p===1){OB.chkd=0;obCheck();}return;}if(!S)load();};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.czResume();});
+setInterval(()=>{if(!S&&!document.hidden&&!window.SPACE){const o=$('#onb');if(!o||o.hidden)loadQuiet();}},5000);
+/* sudah pernah pengenalan tapi root/modul belum beres: tampilkan lagi halaman pemeriksaan */
+async function obGate(){const q=await czProbe();if(q.root&&q.mod)return;const o=$('#onb');if(!o||!o.hidden)return;
+ OB.gate=1;OB.chkd=0;o.hidden=false;o.innerHTML=obHtml();o.dataset.gate=1;obGo(1,1);}
+function obClose(){const o=$('#onb');OB.gate=0;o.classList.add('out');setTimeout(()=>{o.hidden=true;o.innerHTML='';o.classList.remove('out');delete o.dataset.gate;if(!S)load();},380);}
+function obInit(){if(window.SPACE)return;if(obOk()){obGate();return;}const o=$('#onb');if(!o||!o.hidden)return;
  let p=0;try{p=+localStorage.getItem('ux_onbp')||0;localStorage.removeItem('ux_onbp');}catch(e){}
  try{if(typeof ksu!=='undefined'&&ksu.launcherOn)OB.set.icon=!!ksu.launcherOn();}catch(e){}
  o.hidden=false;o.innerHTML=obHtml();OB.p=Math.min(3,p);obGo(OB.p,1);obSwipe(o);}
@@ -4865,24 +4885,29 @@ function obHtml(){const th=curTheme(),lg=(localStorage.getItem('ux_lang')||'id')
    <h2 style="margin-bottom:12px">${LG('Semua sudah siap','All set')}</h2><div class="ob-sub">${LG('Comatoze sudah siap!','Comatoze is ready!')}</div></div></section>
  </div>
  <div class="ob-dots" id="obdots"><i></i><i></i><i></i><i></i></div>
- <div class="ob-btns"><button class="ob-b" onclick="obGo(OB.p-1)">${LG('Kembali','Back')}</button><button class="ob-n" id="obn" onclick="obNext()">${LG('Berikutnya','Next')}</button></div>`;}
+ <div class="ob-btns"><button class="ob-b" onclick="OB.gate?obClose():obGo(OB.p-1)">${OB.gate?LG('Lewati','Skip'):LG('Kembali','Back')}</button><button class="ob-n" id="obn" onclick="obNext()">${LG('Berikutnya','Next')}</button></div>`;}
 function obGo(p,first){p=Math.max(0,Math.min(3,p));OB.p=p;const o=$('#onb');o.dataset.p=p;
  $('#obt').style.transform=`translateX(${-25*p}%)`;
  document.querySelectorAll('#obdots i').forEach((e,i)=>e.classList.toggle('on',i===p));
  document.querySelectorAll('#onb .ob-pg').forEach((e,i)=>e.classList.toggle('cur',i===p));
  $('#obn').textContent=p===3?LG('Mulai','Start'):LG('Berikutnya','Next');
+ if(OB.gate)$('#obn').textContent=LG('Cek lagi','Check again');
  if(p===1)obCheck();}
-function obNext(){if(OB.p<3)obGo(OB.p+1);else obFinish();}
+function obNext(){if(OB.gate){if(OB.ok)obClose();else{OB.chkd=0;obCheck();}return;}if(OB.p<3)obGo(OB.p+1);else obFinish();}
 function obSwipe(o){let x=0,y=0;o.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;},{passive:true});
- o.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)dx<0?(OB.p<3&&obGo(OB.p+1)):obGo(OB.p-1);},{passive:true});}
+ o.addEventListener('touchend',e=>{if(OB.gate)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)dx<0?(OB.p<3&&obGo(OB.p+1)):obGo(OB.p-1);},{passive:true});}
 function obTheme(v){applyTheme(v);document.querySelectorAll('#obth button').forEach(b=>b.classList.toggle('on',b.textContent.toLowerCase()===(v==='light'?LG('Terang','Light'):v==='dark'?LG('Gelap','Dark'):'AMOLED').toLowerCase()));}
 function obLang(l){try{localStorage.setItem('ux_onbp','1');}catch(e){}langSet(l);}
 function obSt(id,ok,t){const e=$('#obs-'+id);if(!e)return;e.className='ob-st '+(ok?'ok':'no');e.innerHTML=ok?'✓ '+LG('Siap','Ready'):'✕ '+(t||LG('Tidak ada','Missing'));}
+function obDesc(id,t){const e=$('#obd-'+id);if(e)e.textContent=t;}
 async function obCheck(){if(OB.chkd)return;OB.chkd=1;
- const t=async c=>{try{const r=await exec(c);return ((r&&r.out)||'').trim();}catch(e){return '';}};
- obSt('root',(await t('id -u'))==='0');
- obSt('mod',(await t('test -f /data/adb/modules/ultrapower/system/bin/ultrapower && test -f /data/adb/modules/ultrapower/webroot/index.html && echo 1'))==='1');
- obSt('svc',!!(S&&S.gwd&&S.gwd.alive)||(await t('[ -f /data/adb/ultrapower/game.pid ] && kill -0 $(cat /data/adb/ultrapower/game.pid) 2>/dev/null && echo 1'))==='1',LG('Belum jalan','Not running'));}
+ const q=await czProbe();OB.ok=q.root&&q.mod;
+ obSt('root',q.root);obDesc('root',q.root?LG('Akses root aktif','Root access granted'):czRootHint());
+ obSt('mod',q.mod);obDesc('mod',q.mod?LG('Modul terpasang','Module installed'):czModHint());
+ const svc=q.root&&(!!(S&&S.gwd&&S.gwd.alive)||(await czT('[ -f /data/adb/ultrapower/game.pid ] && kill -0 $(cat /data/adb/ultrapower/game.pid) 2>/dev/null && echo 1'))==='1');
+ obSt('svc',q.root,LG('Butuh root','Needs root'));if(q.root&&!svc&&$('#obs-svc'))$('#obs-svc').textContent='✓ '+LG('Siaga','Standby');
+ obDesc('svc',LG('Berjalan saat ada fitur game yang aktif','Runs while a game feature is on'));
+ if(OB.gate&&$('#obn'))$('#obn').textContent=OB.ok?LG('Lanjut','Continue'):LG('Cek lagi','Check again');}
 async function obApply(){const st=OB.set;
  try{if(typeof ksu!=='undefined'&&ksu.setLauncher)ksu.setLauncher(st.icon);else await exec('pm '+(st.icon?'enable':'disable')+' --user 0 com.comatoze/com.comatoze.Launcher');}catch(e){}
  try{const q=await spaceLauncher(st.space);if(q.ok)lsSet('ux_spic',st.space?'1':'0');}catch(e){}
@@ -4917,8 +4942,8 @@ window.addEventListener('DOMContentLoaded',obInit);if(document.readyState!=='loa
 #onb .ob-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;background:var(--ac);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 #onb .ob-bg i:nth-child(1){width:70vmax;height:70vmax;left:-30vmax;top:-20vmax;opacity:.28}
 #onb .ob-bg i:nth-child(2){width:60vmax;height:60vmax;right:-28vmax;bottom:-18vmax;opacity:.22;background:color-mix(in srgb,var(--ac) 55%,#d9a0c4)}
-#onb .ob-track{position:relative;flex:1;display:flex;width:400%;transition:transform .5s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
-#onb .ob-pg{width:25%;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 40px) 22px 24px;display:flex;flex-direction:column;overflow-y:auto}
+#onb .ob-track{position:relative;flex:1;min-height:0;display:flex;width:400%;transition:transform .5s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
+#onb .ob-pg>*{flex-shrink:0}#onb .ob-pg{width:25%;min-height:0;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 40px) 22px 24px;display:flex;flex-direction:column;overflow-y:auto}
 #onb .ob-c{margin:auto 0;text-align:center}
 #onb .ob-k{font-weight:800;letter-spacing:.34em;font-size:clamp(13px,3.6vw,17px);color:var(--mu);text-transform:uppercase}
 #onb .ob-big{font-size:clamp(46px,16vw,76px);font-weight:900;letter-spacing:-.03em;line-height:1.05;color:var(--ac);margin:14px 0 22px}
@@ -4949,6 +4974,8 @@ window.addEventListener('DOMContentLoaded',obInit);if(document.readyState!=='loa
 #onb .ob-btns button{height:64px;border:0;border-radius:24px;font-family:inherit;font-weight:800;font-size:19px;cursor:pointer;transition:transform .15s,flex .35s}
 #onb .ob-btns button:active{transform:scale(.97)}
 #onb .ob-b{background:var(--s3);color:var(--mu);flex:1}#onb .ob-n{background:var(--ac);color:var(--on);flex:1}
+#onb .ob-dots,#onb .ob-btns{flex-shrink:0}#onb[data-gate] .ob-dots{visibility:hidden;height:0;padding:6px 0}
+@media (max-height:820px){#onb .ob-pg{padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:10px}#onb h2{font-size:25px;margin-bottom:14px}#onb .ob-row{padding-top:11px;padding-bottom:11px}#onb .ob-dots{padding:4px 0 12px}#onb .ob-dots i{width:10px;height:10px}#onb .ob-dots i.on{width:32px}#onb .ob-btns{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}#onb .ob-btns button{height:52px;font-size:17px}}
 #onb[data-p="0"] .ob-b{display:none}#onb[data-p="0"] .ob-n{flex:0 0 46%}
 @media not all and (orientation:landscape) and (max-height:640px){html body #toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}}
 .mlist.svc .mrow{background:var(--s1)}.mlist.svc.on .mrow{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ac) 45%,transparent)}

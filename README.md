@@ -96,6 +96,12 @@ bila berkas tidak ada/basi, aplikasi otomatis memakai jalur lama (proses `su` + 
 - Saklar mati tidak lagi hitam (manager dan panel). Notifikasi mode: ringkas hanya judul+teks; pilihan mode (teks saja, tanpa latar) muncul setelah diperbesar. Navigasi manager: lingkaran berwarna di balik tiap ikon, latar blur tetap.
 - Migrasi skrip → Rust dilakukan bertahap; tahap pertama: daftar game.
 
+## Revisi v561
+- Aplikasi tahu modul terpasang tanpa root (properti `debug.comatoze.module`, dipasang `post-fs-data.sh`; perlu reboot setelah flash).
+- Halaman pemeriksaan muncul lagi selama root/modul belum beres, dan cek ulang otomatis saat kembali dari KernelSU.
+- Tombol "Berikutnya" tidak lagi terdorong keluar layar.
+- Pesan "Backend tidak terbaca" kini menyebut sebabnya (root / modul / perintah gagal).
+
 ## Revisi v560
 - Backend `ultrapower` kini Rust (`rust/src/up/`), skrip shell tinggal pintu masuk.
 - Mulai game: aplikasi menjalankan `ultrapowerd up gameprep` lalu membuka game lewat `startActivity` (tanpa skrip shell dan `am start`).
